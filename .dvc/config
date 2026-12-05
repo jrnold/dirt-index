@@ -1,0 +1,7 @@
+# No remote is configured here: the stage outputs (fits, resampling refits, checks) are not
+# distributed. Build them with `dvc repro`. To cache them in your own remote, add one locally:
+#   dvc remote add -d --local <name> <url>
+# which writes .dvc/config.local (gitignored).
+[core]
+    autostage = true
+    analytics = false

@@ -1,0 +1,185 @@
+model_id,di_model,source,repo,sha,results_file,local_name,run,license,gated
+OmniJev__OneJev1.6-0.8B,OneJev1.6-0.8B,hf,OmniJev/onejev-decision-index-results,07c6bc39b61cdff658ff8a8e146892df58acaf7c,runs/onejev1.6-0.8b/results.jsonl.gz,,runs/onejev1.6-0.8b,apache-2.0,false
+OmniJev__OneJev1.6-27B,OneJev1.6-27B,hf,OmniJev/onejev-decision-index-results,07c6bc39b61cdff658ff8a8e146892df58acaf7c,runs/onejev1.6-27b/results.jsonl.gz,,runs/onejev1.6-27b,apache-2.0,false
+OmniJev__OneJev1.6-4B,OneJev1.6-4B,hf,OmniJev/onejev-decision-index-results,07c6bc39b61cdff658ff8a8e146892df58acaf7c,runs/onejev1.6-4b/results.jsonl.gz,,runs/onejev1.6-4b,apache-2.0,false
+OmniJev__OneJev1.6-9B,OneJev1.6-9B,hf,OmniJev/onejev-decision-index-results,07c6bc39b61cdff658ff8a8e146892df58acaf7c,runs/onejev1.6-9b/results.jsonl.gz,,runs/onejev1.6-9b,apache-2.0,false
+PelaAI__KnowLine-26B-A4B-Gen2,KnowLine 26B-A4B Gen2.5,hf,PelaAI/KnowLine-26B-A4B-Gen2.5-decision-index,d1a93be22d97788a32d3e2c29feb53eabac5e7f8,runs/KnowLine-26B-A4B-Gen2.5/results.jsonl.gz,,runs/KnowLine-26B-A4B-Gen2.5,,false
+PelaAI__KnowLine-35B-A3B-Gen1,KnowLine 35B-A3B Gen1.5,hf,PelaAI/KnowLine-35B-A3B-Gen1.5-decision-index,3bb1747f1ede130b38fa04a2a20a944e6ddb91af,runs/KnowLine-35B-A3B-Gen1.5/results.jsonl.gz,,runs/KnowLine-35B-A3B-Gen1.5,,false
+PelaAI__KnowLine-4B-Gen5,KnowLine 4B Gen5.5,hf,PelaAI/KnowLine-4B-Gen5.5-decision-index,6feb2694c7396d62e7237ed127145bce6a0c8a3a,runs/KnowLine-4B-Gen5.5/results.jsonl.gz,,runs/KnowLine-4B-Gen5.5,,false
+di__adjudex08bv5,Adjudex-0.8B v5,hf,newsbang/decision-index-results,93bbb0a61b266363fdcc36f3fb786245eee338f4,runs/adjudex-0.8b-v5/results.jsonl.gz,,runs/adjudex-0.8b-v5,,false
+di__adjudex9bv5,Adjudex-9B v5,hf,newsbang/decision-index-results,93bbb0a61b266363fdcc36f3fb786245eee338f4,runs/adjudex-9b-v5/results.jsonl.gz,,runs/adjudex-9b-v5,,false
+di__ainvestdecision27bv10,Ainvest-Decision-27B v1.0,hf,Ainvest-World/Ainvest-Decision-27b-v1.0-decision-index-results,c4199e6304a5cd19d6eb2bcb44d1870fc15d3226,runs/m02/results.jsonl.gz,,runs/m02,other,false
+di__ajevlm6q,AJev lm6q (Gemma 4 31B),hf,andyzhang232/ajev-gemma4-31b-lm6q-decision-index,64cca1e8bcba847953f3684929f971f4fd752009,runs/ajev-lm6q-l70/results.compact.jsonl.gz,,runs/ajev-lm6q-l70,apache-2.0,false
+di__aleriajudge111,Aleria Judge 1.1.1 (Gemma 4 31B),hf,Aleria-AI/aleria-judge-1.1.1-decision-index,3b4198381b709b60811bd3caa70e72a8309ab2ef,runs/aleria-judge-1.1.1-text/results.jsonl.gz,,runs/aleria-judge-1.1.1-text,apache-2.0,false
+di__allecoavg,allec-oavg (Gemma 4 31B),hf,plantwaterer/allec-oavg-decision-index,946fdac55d2cd9f0e8e7a518c21b94b9227d0c53,runs/allec-oavg/results.jsonl.gz,,runs/allec-oavg,apache-2.0,false
+di__amber04bv2,Amber 0.4B v2,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-0.4b-v2/results.jsonl.gz,,runs/amber-0.4b-v2,,false
+di__amber150m,Amber 150M,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-150m/results.jsonl.gz,,runs/amber-150m,,false
+di__amber17m,Amber 17M,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-17m/results.jsonl.gz,,runs/amber-17m,,false
+di__amber32m,Amber 32M,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-32m/results.jsonl.gz,,runs/amber-32m,,false
+di__amber4b,Amber 4B,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-4b/results.jsonl.gz,,runs/amber-4b,,false
+di__amber68m,Amber 68M,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-68m/results.jsonl.gz,,runs/amber-68m,,false
+di__amberhybrid4b,Amber Hybrid 4B,hf,MLukauskas/decision-index-results,2967800475a05203d502537b7c98fd8b4c28e398,runs/amber-hybrid-4b/results.jsonl.gz,,runs/amber-hybrid-4b,,false
+di__anyjevl0gemma431b,AnyJev L0 · Gemma-4-31B,hf,morriszjm/decision-index-results,d82c491a187b0f015b589ba813084fb695d98b78,runs/anyjev-l0-gemma-4-31b/results.jsonl.gz,,runs/anyjev-l0-gemma-4-31b,,false
+di__anyjevtacitus31b,AnyJev Tacitus 31B,hf,morriszjm/decision-index-results,d82c491a187b0f015b589ba813084fb695d98b78,runs/anyjev-tacitus-31b-v1/results.jsonl.gz,,runs/anyjev-tacitus-31b-v1,,false
+di__aurelis2b,Aurelis-2B,hf,Leptos-ai/aurelis-decision-index,4427cd93b7cc4ac74ec00e3fb1a4039494446117,runs/aurelis-2b/results.jsonl.gz,,runs/aurelis-2b,apache-2.0,false
+di__autotrustjev27bv11,AutoTrust-JEV-27B v1.1,hf,autotrust/jev-decision-index-results,086ec7a0a804eae0f9e27a0fdd7e6501e8cf4777,runs/autotrust-jev-27b-v1.1/results.jsonl.gz,,runs/autotrust-jev-27b-v1.1,apache-2.0,false
+di__basedecisiondyno,BaseDecision-Dyno (4B),hf,onlyaady/BaseDecision-Dyno-decision-index-results,894f5c06df7dbf8b25851fa1ebd3ec4bea71971c,runs/BaseDecision-Dyno/results.jsonl,,runs/BaseDecision-Dyno,,false
+di__bobcat13,Bobcat 1.3 (31B),hf,sanghwa-na/bobcat-1.3-decision-index-0.3,7cba886739d85f7c349c3c4c035fac3544ba9625,runs/bobcat-1.3/results.jsonl.gz,,runs/bobcat-1.3,apache-2.0,false
+di__cam1,Cam1,hf,cbuk10001/Cam1-decision-index,4b22aa7fde934190dc5bcd7beeec490a2b9004f8,runs/Cam1-evaluated-fp32-v1/results.jsonl,,runs/Cam1-evaluated-fp32-v1,,false
+di__cerno27bv11,Cerno 27B v1.1,hf,apertixai/cerno-decision-index,8c1c53e6e0dcb577e34123be729cfb6de7b42dac,runs/cerno-27b-v1.1/results.jsonl.gz,,runs/cerno-27b-v1.1,mit,false
+di__cerno4bv12,Cerno 4B v1.2,hf,apertixai/cerno-decision-index,8c1c53e6e0dcb577e34123be729cfb6de7b42dac,runs/cerno-4b-v1.2/results.jsonl.gz,,runs/cerno-4b-v1.2,mit,false
+di__cerno9bv12,Cerno 9B v1.2,hf,apertixai/cerno-decision-index,8c1c53e6e0dcb577e34123be729cfb6de7b42dac,runs/cerno-9b-v1.2/results.jsonl.gz,,runs/cerno-9b-v1.2,mit,false
+di__chinesedecisionpointer4b,chinese-decision-pointer-4b,hf,quincyqiang/chinese-decision-index-results,0ab81f0fbf37e2a1722748c132f058855e39aba5,runs/chinese-decision-pointer-4b/results.jsonl.gz,,runs/chinese-decision-pointer-4b,,false
+di__chon1131b,Chon-1.1-31B,hf,ninhnv/chon-1.1-31b-decision-index,b3a4c975876a2484ee0d8ce74465af336b43cc00,runs/chon-1.1-31b/results.jsonl,,runs/chon-1.1-31b,,false
+di__cocodecision244b,CoCo-Decision-4B 2.4,hf,corners-ai/CoCo-Decision-2.4-4B-decision-index,318daa4c0815607ff76fafd22d4a3419d67e2993,runs/CoCo-Decision-2.4-4B-2.4.0/results.jsonl,,runs/CoCo-Decision-2.4-4B-2.4.0,,false
+di__copernicus31b,Copernicus-31B,hf,Poindexter-Labs/copernicus-decision-index-public,a8e56bf299366768c5f38ec49af2987d91baf97d,runs/public-03/results.jsonl.gz,,runs/public-03,other,false
+di__copernicus57bfla,Copernicus-57B,hf,Poindexter-Labs/copernicus-57b-decision-index-public,453511fc7febc59d53f84d9610127440636ccda2,runs/public-03/results.jsonl.gz,,runs/public-03,other,false
+di__crivo150mv2,Crivo-150M v2,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/crivo-150m-v2/results.jsonl.gz,,runs/crivo-150m-v2,cc-by-4.0,false
+di__crivo17m,Crivo-17M,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/crivo-17m/results.jsonl.gz,,runs/crivo-17m,cc-by-4.0,false
+di__crivo1b,Crivo-1B,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/crivo-1b/results.jsonl.gz,,runs/crivo-1b,cc-by-4.0,false
+di__crivo32mv2,Crivo-32M v2,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/crivo-32m-v2/results.jsonl.gz,,runs/crivo-32m-v2,cc-by-4.0,false
+di__crivo400m,Crivo-400M,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/crivo-400m/results.jsonl.gz,,runs/crivo-400m,cc-by-4.0,false
+di__crivo68m,Crivo-68M,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/crivo-68m/results.jsonl.gz,,runs/crivo-68m,cc-by-4.0,false
+di__crystal08b,crystal-0.8b,hf,Kyunghwan-kim/crystal-0.8b-decision-index,bb6fdaa908d5adf6b7d0e780c82bdcd7cfcc01e6,runs/crystal-0.8b/results.jsonl.gz,,runs/crystal-0.8b,,false
+di__d12b,LiquidAI d1-2B,hf,LiquidAI/d1-decision-index,6f18997c83bd96a9026b87bfff9951be2345e383,runs/d1-2B/results.jsonl.gz,,runs/d1-2B,other,false
+di__d13b,LiquidAI d1-3B,hf,LiquidAI/d1-decision-index,6f18997c83bd96a9026b87bfff9951be2345e383,runs/d1-3B/results.jsonl.gz,,runs/d1-3B,other,false
+di__d1omni2b,LiquidAI d1-Omni-2B,hf,LiquidAI/d1-decision-index,6f18997c83bd96a9026b87bfff9951be2345e383,runs/d1-Omni-2B/results.jsonl.gz,,runs/d1-Omni-2B,other,false
+di__d1omni600m,LiquidAI d1-omni-600M,hf,LiquidAI/d1-decision-index,6f18997c83bd96a9026b87bfff9951be2345e383,runs/d1-omni-600M/results.jsonl.gz,,runs/d1-omni-600M,other,false
+di__darwin27brsidecision,Darwin-27B-RSI-Decision,hf,FINAL-Bench/Darwin-27B-RSI-Decision-decision-index,b1dc6f4713cbf36854e7310a609486dda435a29f,runs/darwin-27b-rsi-decision/results.jsonl.gz,,runs/darwin-27b-rsi-decision,mit,false
+di__decision4bv16,FlyMy.AI Decision 4B v1.6,hf,flymy-ai/decision-index-results,1743d914d31e2e05d3fb162a280dd3069ca60d11,runs/decision-4b-v1.6-0.3/results.jsonl.gz,,runs/decision-4b-v1.6-0.3,,false
+di__decisiontune10,DecisionTune 1.0,hf,decision-tune/decisiontune-1.0-decision-index,6545f34f7168e6eb91541d4d0288807d9bd22c0e,runs/decisiontune-1.0-0.3/results.jsonl,,runs/decisiontune-1.0-0.3,apache-2.0,false
+di__decypreview,decy-preview (31B),hf,PNPM244/decy-preview-decision-index,67fbdfc616d86a42d6c5ae46be5838ea15c37117,runs/decy-preview/results.jsonl,,runs/decy-preview,,false
+di__dexydecision9bv2,Dexy-Decision-9B-V2,hf,Patrick-18/Dexy-Decision-9B-V2-decision-index,be8dfb364317968ca356cbb7d516317a8cee1d0c,runs/dexy-text/results.jsonl.gz,,runs/dexy-text,,false
+di__dinah1,Dinah-1,hf,Lukitaduarte/dinah-1-decision-index-results,99884c9911f2819ceced75c75e92820c48499a88,runs/dinah-1-uncalibrated/results.jsonl,,runs/dinah-1-uncalibrated,cc-by-4.0,false
+di__drexmaxv1,Nace.AI Drex Max v1 (27B),hf,nace-ai/drex-max-v1-decision-index-results,f59dcd6d60cbbab4a3292f12bbbdcd8a2ee021fb,runs/drex-max-v1/results.jsonl.gz,,runs/drex-max-v1,other,false
+di__drexv15,Nace.AI Drex v1.5,hf,nace-ai/drex-v1.5-decision-index-results,75ae76d966447ac7d903f422bca88527eb6a1f5d,runs/drex-v1.5/results.jsonl.gz,,runs/drex-v1.5,,false
+di__drexv20,Nace.AI Drex v2.0 (35B-A3B),hf,nace-ai/drex-v2.0-decision-index-results,b4abe64523cc02335325ca2b9823579a3e4ea3d7,runs/drex-v2.0/results.jsonl.gz,,runs/drex-v2.0,,false
+di__embeddinggemma2systemone,EmbeddingGemma 2 System-One,hf,Ajeet-001/embeddinggemma2-decision-index-results,15a5e19afb2a30547c4fbb5692a92baee0abad53,runs/embeddinggemma2-text-0.3/results.jsonl.gz,,runs/embeddinggemma2-text-0.3,,false
+di__eshbarlulilla,eshbar-lulilla (Gemma 4 31B),hf,plantwaterer/eshbar-lulilla-decision-index,cf4bc376937e4425aa4ffd10eaceac4b52caa6cf,runs/eshbar-lulilla/results.jsonl.gz,,runs/eshbar-lulilla,apache-2.0,false
+di__flexdmgemma431b,FlexDM · Gemma-4-31B,hf,1000luca/FlexDM-decision-index,3cae92233fbe07688119eea5e96fd5091531b274,runs/flexdm-l1-full/results.jsonl.gz,,runs/flexdm-l1-full,mit,false
+di__flexdmlora21gemma431b,FlexDM-LoRA 2.1 · Gemma-4-31B,hf,1000luca/FlexDM-LoRA-v2.1-decision-index,0236738c480632075b187fb9dac4de10181e8a4b,runs/flexdm-l2-sub3/results.jsonl.gz,,runs/flexdm-l2-sub3,mit,false
+di__garas,garas (Gemma 4 31B),hf,plantwaterer/garas-decision-index,557760894aa2a50208a32072d9daa27ed550122e,runs/garas/results.jsonl.gz,,runs/garas,apache-2.0,false
+di__garum,garum (Gemma 4 31B),hf,plantwaterer/garum-decision-index,d6d44ccad5995184b1b69413f8aa5468fdda4c9a,runs/garum/results.jsonl.gz,,runs/garum,apache-2.0,false
+di__gliclassv41edge,GLiClass v4.1 edge (0.4B),hf,knowledgator/decision-index-results,664d77bce9149d8758d8c8e51bd5ab74e0d4ac43,runs/gliclass-v4.1-edge/results.jsonl,,runs/gliclass-v4.1-edge,,false
+di__glide04b,GLiDE 0.4B,hf,fastino/GLiDE-0.4B-decision-index,b10049502b16e0e7ade3fab972c9577998e1a688,runs/glide-0.4b/results.jsonl.gz,,runs/glide-0.4b,,false
+di__glide08b,GLiDE 0.8B,hf,fastino/GLiDE-0.8B-decision-index,da3b40c7343b4a745e6100d6b9ba36b5bece6078,runs/glide-0.8b/results.jsonl.gz,,runs/glide-0.8b,,false
+di__glide2b,GLiDE 2B,hf,fastino/GLiDE-2B-decision-index,54568d9a5987415acfee0d330a7f66a9f9c14f8f,runs/glide-2b/results.jsonl.gz,,runs/glide-2b,,false
+di__glide9b,GLiDE 9B,hf,fastino/GLiDE-9B-decision-index,8adf0da5eb0b32785385047574403b193aa4bee6,runs/glide-9b/results.jsonl.gz,,runs/glide-9b,,false
+di__glidev121loop,GLiDE 27B,hf,fastino/GLiDE-V1.2.1-Loop-decision-index,aa491d17b524a3329a93b4392c635a12e15d1a15,runs/glide-v1.2.1-loop/results.jsonl.gz,,runs/glide-v1.2.1-loop,,false
+di__h2olightning31bv130,H2O Lightning 31B v1.3.0,hf,h2oai/h2o-lightning-31b-decision-index,9383d920fc9adc0fe71be7c9e001fe156b7d9002,runs/h2o-lightning-31b/results.jsonl.gz,,runs/h2o-lightning-31b,,false
+di__h2olightningbolt74bv11,H2O Lightning Bolt 74B v1.1,hf,h2oai/h2o-lightning-bolt-74b-decision-index,62a6cf969955392ca2749523121cf2e3d960bbb0,runs/h2o-lightning-74b-bolt/results.jsonl.gz,,runs/h2o-lightning-74b-bolt,other,false
+di__h2olightninge4bv101,H2O Lightning E4B v1.0.1,hf,h2oai/h2o-lightning-e4b-decision-index,5438930b4efcf3e2db625e0d5bd8f8c6778ef6d7,runs/h2o-lightning-gemma4-e4b/results.jsonl.gz,,runs/h2o-lightning-gemma4-e4b,other,false
+di__jdiptr1408b,jdi-ptr14-0.8b,hf,AnamK/decision-index-results,20844ea936c62259276fba4502abac7bcdf3ebd3,runs/ptr14nosyn-soup3/results.jsonl.gz,,runs/ptr14nosyn-soup3,cc-by-nc-4.0,false
+di__jeffan27b1211,Jeffan-27B-1211,hf,tattrongvu/Jeffan-27B-1211-decision-index,1029b1a4fb9b9bba86e50e717178061422feea93,runs/Jeffan-27B-1211/results.jsonl.gz,,runs/Jeffan-27B-1211,,false
+di__jeffan31b1710,Jeffan-31b-1710,hf,tattrongvu/Jeffan-31b-1710-decision-index,8eb60531212bf16b92be6f1274f06f4649f6f97f,runs/Jeffan-31b-1710/results.jsonl.gz,,runs/Jeffan-31b-1710,,false
+di__jeffan4b2010,Jeffan-4B-2010,hf,tattrongvu/Jeffan-4B-2010-decision-index,b7ec00542285df7291b619dbe65d2876402f64d3,runs/Jeffan-4B-2010/results.jsonl.gz,,runs/Jeffan-4B-2010,,false
+di__jeffan9b1211,Jeffan-9B-1211,hf,tattrongvu/Jeffan-9B-1211-decision-index,73cfa81c2fb273fc41b17ed2c13119811682153e,runs/Jeffan-9B-1211/results.jsonl.gz,,runs/Jeffan-9B-1211,,false
+di__jegue02,Jegue 0.2 (9B),hf,fdemelo/jegue-0.2-results,5a35c88cc6e4aa98e26997acec2424bdf793dc6a,runs/jegue-0.2/results.jsonl,,runs/jegue-0.2,,false
+di__jev1140,Jev 1.14,local,,,,jev,runs/jev,,false
+di__jev35b,JEV-35B,hf,autotrust/jev-decision-index-results,086ec7a0a804eae0f9e27a0fdd7e6501e8cf4777,runs/jev-35b/results.jsonl.gz,,runs/jev-35b,apache-2.0,false
+di__jevbraingemma431b,jev-brain · Gemma-4-31B,hf,wcole3/jev-brain-decision-index,d1dccc861ca70d3f2607b0457c6dd0e23e31b733,runs/jev-brain-gemma-4-31b/results.jsonl.gz,,runs/jev-brain-gemma-4-31b,,false
+di__jevettin150m,JEV Ettin 150M,hf,Elfsong/jev-decision-index-v16,c62b567a90936ac5ecdfbb2c61f46815334ac009,runs/jev-ettin-150m-v16/results.jsonl.gz,,runs/jev-ettin-150m-v16,,false
+di__jevettin400m,JEV Ettin 400M,hf,Elfsong/jev-decision-index-20261013-v0,a4022fffc96d13d07760ff16eeccbfca0ae7c046,runs/jev-ettin-20261013-v0/results.jsonl.gz,,runs/jev-ettin-20261013-v0,,false
+di__jevora9bv16,Jevora 9B v1.6,hf,kadirbekovvv/jevora-decision-index,76e7c6aa8e08941de20e92e245cb0088fdab7677,runs/jevora-v16/results.jsonl,,runs/jevora-v16,,false
+di__jevstyle2bv42,Jev-Style 2B v4.2,hf,chaoliangUNSW/decision-index-results-v4.2,d9b4e77a61a906b50cb129e15e25d5a0581c4b93,runs/jev-style-2b-decision-v4.2/results.jsonl.gz,,runs/jev-style-2b-decision-v4.2,,false
+di__jevt5342mpublicv2,JEV FLAN-T5 Large public v2 (342M),hf,Elfsong/jev-decision-index-20261017-public-v2,ddc0510c86a2734d20f2b89da6953f710f510936,runs/jev-t5-20261017-public-v2/results.jsonl.gz,,runs/jev-t5-20261017-public-v2,,false
+di__karpodecision31b,karpo-decision-31B,hf,MachinePulseAI/karpo-decision-31B-decision-index,5592492efb68b13a32caa9c637973adac14b6191,runs/karpo-decision-31B/results.jsonl.gz,,runs/karpo-decision-31B,,false
+di__knowline08bgen1,KnowLine 0.8B Gen1,hf,PelaAI/KnowLine-0.8B-Gen1-decision-index,4f04c4378d4bda40f34d35a21f36b3566061fc9a,runs/KnowLine-0.8B-Gen1/results.jsonl.gz,,runs/KnowLine-0.8B-Gen1,,false
+di__knowline2bgen1,KnowLine 2B Gen1,hf,PelaAI/KnowLine-2B-Gen1-decision-index,a75cebf1d1998ae25bf5612b22452dc9efac40c5,runs/KnowLine-2B-Gen1/results.jsonl.gz,,runs/KnowLine-2B-Gen1,,false
+di__knowline31bgen15,KnowLine 31B Gen1.5,hf,PelaAI/KnowLine-31B-Gen1.5-decision-index,d22d773d8ba3a02bb94047871d67ec1e7a743306,runs/KnowLine-31B-Gen1.5/results.jsonl.gz,,runs/KnowLine-31B-Gen1.5,,false
+di__knowline9bgen1,KnowLine 9B Gen1,hf,PelaAI/KnowLine-9B-Gen1-decision-index,5de4790da7009622b7b0a8522a42717e688d312e,runs/KnowLine-9B-Gen1/results.jsonl.gz,,runs/KnowLine-9B-Gen1,,false
+di__linnefern10,linne-fern 1.0 (27B),hf,PNPM244/linne-fern-1-0-decision-index,8dc57655898aae583fd631e876a2ae6b5c6a0e5f,runs/linne-fern-1-0/results.jsonl,,runs/linne-fern-1-0,,false
+di__liquamen,liquamen (Gemma 4 31B),hf,plantwaterer/liquamen-decision-index,01e270beb292e728469e4128bd0de3fd7c4934b3,runs/liquamen/results.jsonl.gz,,runs/liquamen,apache-2.0,false
+di__logitssigma1,Logits Sigma-1,hf,logitshq/logits-sigma-1-decision-index,51fe749c15ab5a61e7c91237c91c6ef80559b4ed,runs/logits-sigma-1-kvfp8/results.jsonl.gz,,runs/logits-sigma-1-kvfp8,,false
+di__logitssigma1duo,Logits Sigma-1 Duo,hf,logitshq/logits-sigma-1-duo-decision-index,202db5f059665729f8ecca706a4fdb7d0db549e4,runs/logits-sigma-1-duo/results.jsonl.gz,,runs/logits-sigma-1-duo,,false
+di__lummafev27b,Lumma-fev-27B,hf,rohitsali/lumma-fev-27b-decision-index,d9e250f77be671d3527a5adca503f85ca9774ea4,runs/lumma-fev-27b/results.jsonl.gz,,runs/lumma-fev-27b,other,false
+di__lychee27b,Lychee-27B,hf,LycheeAI/lychee-27b-decision-index,cc17da8a52d258f591d492c6850a00797bf963e7,runs/lychee-27b/results.jsonl.gz,,runs/lychee-27b,,false
+di__matildadecisionv1,Matilda Decision v1,hf,Maincode/matilda-jev-decision-index,b4d737b85e55671bf16a3aeeae7dda56ebd0b405,runs/matilda-decision-v1/results.jsonl.gz,,runs/matilda-decision-v1,,false
+di__model,MoDe-L,hf,newrexlabs/decision-index-results,140e08c1620f83d945393b6398fa81a5d4e1e3bd,runs/mode-l/results.jsonl.gz,,runs/mode-l,,false
+di__modem,MoDe-M,hf,newrexlabs/decision-index-results,140e08c1620f83d945393b6398fa81a5d4e1e3bd,runs/mode-m/results.jsonl.gz,,runs/mode-m,,false
+di__modes,MoDe-S,hf,newrexlabs/decision-index-results,140e08c1620f83d945393b6398fa81a5d4e1e3bd,runs/mode-s/results.jsonl.gz,,runs/mode-s,,false
+di__mola150m,Mola-150M,hf,codavidgarcia/mola-decision-index-results,83545645071305d13a9afdf0f0eb089b1abffe20,runs/mola-150m/results.jsonl.gz,,runs/mola-150m,cc-by-nc-4.0,false
+di__mola68m,Mola-68M,hf,codavidgarcia/mola-decision-index-results,83545645071305d13a9afdf0f0eb089b1abffe20,runs/mola-68m/results.jsonl.gz,,runs/mola-68m,cc-by-nc-4.0,false
+di__muria,muria (Gemma 4 12B),hf,plantwaterer/muria-decision-index,957077a309146396462ed2b6729c6b6db165c67c,runs/muria/results.jsonl.gz,,runs/muria,apache-2.0,false
+di__naridecision4bv32,Nari Decision 4B v3.2,hf,blackmallangcow/nari-decision-index,3a41618062c422a5247c6e5567de05ec1432bde2,runs/nari-decision-4b-v32/results.jsonl.gz,,runs/nari-decision-4b-v32,apache-2.0,false
+di__nimblev4maxv41,Bespoke Nimble v4.1 Max (27B),hf,bespokelabs/nimble-v4-max-decision-index,293b569eb9f46a3e6175e45302abf5fdbe4212dc,runs/nimble-v4.1-max/results.jsonl.gz,,runs/nimble-v4.1-max,cc-by-nc-4.0,false
+di__nirnaya04b,Nirnaya 0.4B,hf,kshitijthakkar/nirnaya-decision-index-0.3-results,12bce81014162a383e89592c746eeeda2fbb5463,runs/nirnaya-decision-index-0.3/results.jsonl.gz,,runs/nirnaya-decision-index-0.3,,false
+di__ntelehybrid27bv1,NTele-Hybrid-27B-v1,hf,ZTE-AIM/NTele-Hybrid-27B-v1-decision-index-results,dce22fd9dda5416a32b37497545718367786b932,runs/NTele-Hybrid-27B-v1/results.jsonl.gz,,runs/NTele-Hybrid-27B-v1,,false
+di__oak11,MISA AI 2.0 Decision Plus · oak 1.1 (31B),hf,PNPM244/oak1.1-decision-index,99891a8e48441c2c026dff7b3fea01991be9cdea,runs/oak1.1/results.jsonl,,runs/oak1.1,,false
+di__oenogarum,oenogarum (Gemma 4 31B),hf,plantwaterer/oenogarum-decision-index,1469023963c1e1d6d9ed3b3e64d452c3bf1d9745,runs/oenogarum/results.jsonl.gz,,runs/oenogarum,apache-2.0,false
+di__onejev16g31b,OneJev1.6g-31B,hf,OmniJev/onejev-decision-index-results,07c6bc39b61cdff658ff8a8e146892df58acaf7c,runs/onejev1.6g-31b/results.jsonl.gz,,runs/onejev1.6g-31b,apache-2.0,false
+di__oneshot27b,OneShot 27B,hf,OneShotOrg/OneShot_decision_index_results,5cbb07c22b676dcea19dae523d895e20503c1698,runs/oneshot/results.jsonl.gz,,runs/oneshot,,false
+di__piccolo27b,Piccolo 27B,hf,agentscope-ai/Piccolo_decision_index_results,6286b9df2276abbd93fb61e0acb1c2ea366c5faa,Piccolo-27B-1028/results.jsonl,,Piccolo-27B-1028,,false
+di__piccolo4b,Piccolo 4B,hf,agentscope-ai/Piccolo_decision_index_results,6286b9df2276abbd93fb61e0acb1c2ea366c5faa,Piccolo-4B-1028/results.jsonl,,Piccolo-4B-1028,,false
+di__piccolo9b,Piccolo 9B,hf,agentscope-ai/Piccolo_decision_index_results,6286b9df2276abbd93fb61e0acb1c2ea366c5faa,Piccolo-9B-1028/results.jsonl,,Piccolo-9B-1028,,false
+di__pick150mv5,PICK-150M v5,hf,lCREEl/pick-v5-decision-index-submission,3fd57877aaf168c8a3f01dfb59b0c35deff5a08f,runs/pick-150m-v5/results.jsonl.gz,,runs/pick-150m-v5,,false
+di__pkukclmeteor08b,PKU-KCL-Meteor-0.8B,hf,chiranko/decision-index-results,3863ad108e5d2bd4d44aec1f73cdf991a975db1c,runs/pku-kcl-meteor-0.8b/results.jsonl.gz,,runs/pku-kcl-meteor-0.8b,,false
+di__pkukclmeteor2b,PKU-KCL-Meteor-2B,hf,chiranko/decision-index-results,3863ad108e5d2bd4d44aec1f73cdf991a975db1c,runs/pku-kcl-meteor-2b/results.jsonl.gz,,runs/pku-kcl-meteor-2b,,false
+di__pplxdeciderflashv13,Perplexity Decider Flash v1.3 (4B),local,,,,pplxflash13,runs/pplxflash13,,false
+di__pplxdeciderv13,Perplexity Decider v1.3 (27B),local,,,,pplx13,runs/pplx13,,false
+di__prumo,Prumo,hf,tardellirs/decision-index-results,840d606c28c7d05a182cf91987466e4444969009,runs/prumo/results.jsonl.gz,,runs/prumo,cc-by-4.0,false
+di__purplemistflash10,PurpleMIST-Flash-1.0,hf,olaverse/decision-index-results,6afbf05964ab969178eb14e27cc820e071c240f2,runs/purplemist-flash-1.0/results.jsonl.gz,,runs/purplemist-flash-1.0,apache-2.0,false
+di__purplemistmini20,PurpleMIST-Mini-2.0,hf,olaverse/decision-index-results,6afbf05964ab969178eb14e27cc820e071c240f2,runs/purplemist-mini-2.0/results.jsonl.gz,,runs/purplemist-mini-2.0,apache-2.0,false
+di__qwendecision27bnoncausal,Qwen Decision 27B noncausal LoRA,hf,jsaurabh/qwen-decision-27b-decision-index-0.3,11a97b664e02ceb8428cdc1e42a2ce7905c152b3,runs/noncausal-step1533/results.jsonl.gz,,runs/noncausal-step1533,mit,false
+di__reax13,REAX 1.3,hf,decisionmodels/REAX-1.3-decision-index,ed690ece351a37b0c77dad648852b826947a24d3,runs/reax13-public-0.3-20261103/results.jsonl,,runs/reax13-public-0.3-20261103,,false
+di__reflex27bpmscr,reflex Qwen3.8-27B-FP8 (pmscr),hf,Kshetrajna/reflex-27b-pmscr-decision-index-03,29ba3778540115c07d840b2b7aedef0c352d9f7b,runs/reflex-27b-pmscr-di03/results.jsonl.gz,,runs/reflex-27b-pmscr-di03,,false
+di__rsijevv70vl3b,RSI-Jev v7.0 VL 3B,hf,shgao/rsi-jev-benchmarks,263d9ad3deddffeb00f85009c8a5a325802d3fd3,decision-index/runs/RSI-Jev-v7.0-VL-3B-0.3/results.jsonl.gz,,decision-index/runs/RSI-Jev-v7.0-VL-3B-0.3,mit,false
+di__rsijevv70vl4b,RSI-Jev v7.0 VL 4B,hf,shgao/rsi-jev-benchmarks,263d9ad3deddffeb00f85009c8a5a325802d3fd3,decision-index/runs/RSI-Jev-v7.0-VL-4B-0.3/results.jsonl.gz,,decision-index/runs/RSI-Jev-v7.0-VL-4B-0.3,mit,false
+di__saif08blightningv03,Saif 0.8B Lightning v0.3,hf,GyrTechnology/decision-index-results,262df3ad031f8b8004888c50cfdd47011ff7d45d,runs/saif-0.8b-lightning-v0.3/results.jsonl.gz,,runs/saif-0.8b-lightning-v0.3,,false
+di__saif4bv2,Saif 4B v2,hf,GyrTechnology/decision-index-results,262df3ad031f8b8004888c50cfdd47011ff7d45d,runs/saif-4b-v2/results.jsonl.gz,,runs/saif-4b-v2,,false
+di__sainahelm2omni,Saina Helm 2 Omni (0.8B),hf,run-saina/saina-decision-index-results,1e13e3a0d59386f59836405c9a3ed250ea0e637b,runs/aea9ac53af6fdfac7e5da48d0cbf3213e18a7b40/results.jsonl,,runs/aea9ac53af6fdfac7e5da48d0cbf3213e18a7b40,apache-2.0,false
+di__sainahelm2v2,Saina Helm 2.0 v2,hf,run-saina/saina-decision-index-results,1e13e3a0d59386f59836405c9a3ed250ea0e637b,runs/723490269872074d677c491f449a32cffe919c84/results.jsonl,,runs/723490269872074d677c491f449a32cffe919c84,apache-2.0,false
+di__saracuraptbr4b,Saracura PT-BR 4B,hf,felhen-ai/decision-index-results,a7eebd8bc26e229b24973c3021989ff7e6f125fc,runs/saracura-ptbr-4b/results.jsonl.gz,,runs/saracura-ptbr-4b,apache-2.0,false
+di__seb9bv2,Seb-9B v2,hf,ironbcc/seb-9b-v2-decision-index,8e2a0d1db38208e129dfce380f0a587879ca8773,runs/seb-9b-v2-0.3/results.jsonl.gz,,runs/seb-9b-v2-0.3,apache-2.0,false
+di__senova4bv4,Senova-4B v4,hf,WangSenQWQ/Senova-4B-v4-decision-index-results,3022a2ff5c4e4214f3ee4615110cf90bc8bf8479,runs/senova_4b_v4_readtwice/results.jsonl.gz,,runs/senova_4b_v4_readtwice,mit,false
+di__shisade21repeat,Shisa DE-2.1 (repeat),hf,shisa-ai/decision-index-0.3-shisa-de-2.1,f25949b7a9b88592a00507453b42272ecf3def99,runs/shisa-de-2.1-repeat/results.jsonl.gz,,runs/shisa-de-2.1-repeat,,false
+di__sieve08b,Sieve 0.8B,hf,sthanika-ai/Sieve-0.8B-decision-index-results,47a92a92fc1cfd2d9e803219ee2004d7fa4cb7c7,runs/Sieve-0.8B/results.jsonl.gz,,runs/Sieve-0.8B,apache-2.0,false
+di__sieve27bv2,Sieve 27B v2,hf,sthanika-ai/Sieve-27B-v2-decision-index-results,486b5b25f5b723ff9ce1446296676b0ec1a151f7,runs/Sieve-27B-v2/results.jsonl.gz,,runs/Sieve-27B-v2,apache-2.0,false
+di__sieve2bv3,Sieve 2B v3,hf,sthanika-ai/Sieve-2B-v3-decision-index-results,f9f887341829047fa86697e7e7cb289b57471d19,runs/Sieve-2B-v3/results.jsonl.gz,,runs/Sieve-2B-v3,apache-2.0,false
+di__sieve31bv3,Sieve 31B v3,hf,sthanika-ai/Sieve-31B-v3-decision-index-results,62fe0997d176f73267923661dee73dde9c899e94,runs/Sieve-31B-v3/results.jsonl.gz,,runs/Sieve-31B-v3,apache-2.0,false
+di__sieve4b,Sieve 4B,hf,sthanika-ai/Sieve-4B-decision-index-results,0769bc190e8d6ca85060a0336adc2b8af1203ec8,runs/Sieve-4B/results.jsonl.gz,,runs/Sieve-4B,apache-2.0,false
+di__sieve9bplus,Sieve 9B v2,hf,sthanika-ai/Sieve-9B-v2-decision-index-results,9d004439b711854af6b87f750139c91dc6f61203,runs/Sieve-9B-Plus/results.jsonl.gz,,runs/Sieve-9B-Plus,apache-2.0,false
+di__span02,span-02 (Gemma 4 26B-A4B),hf,lihe07/decision-index-results,d88604aa7739339648315730e4899fd2c42adf7b,runs/span-02/results.jsonl.gz,,runs/span-02,,true
+di__standardone35bshv1,Standard One 35B SH (v1),hf,StandardThinking/StandardOne-SH-decision-index,4738e42c85439968274fb30fbed65c7287a1ed4d,runs/standardone-35b-sh-v1/results.jsonl,,runs/standardone-35b-sh-v1,other,false
+di__standardone3bshv4,Standard One 3B SH (v4),hf,StandardThinking/StandardOne-SH-decision-index,4738e42c85439968274fb30fbed65c7287a1ed4d,runs/standardone-3b-sh-v4/results.jsonl,,runs/standardone-3b-sh-v4,other,false
+di__standardone8bshv4,Standard One 8B SH (v4),hf,StandardThinking/StandardOne-SH-decision-index,4738e42c85439968274fb30fbed65c7287a1ed4d,runs/standardone-8b-sh-v4/results.jsonl.gz,,runs/standardone-8b-sh-v4,other,false
+di__startluxdecisionv1108binstant,StartLux-Decision v1.1 0.8B,hf,startlux-models/decision-index-results,c8c1a581e280e158f7ebd120d509722c25611703,runs/StartLux-Decision-v1.1-0.8B-Instant/results.jsonl.gz,,runs/StartLux-Decision-v1.1-0.8B-Instant,,false
+di__startluxdecisionv112binstant,StartLux-Decision v1.1 2B,hf,startlux-models/decision-index-results,c8c1a581e280e158f7ebd120d509722c25611703,runs/StartLux-Decision-v1.1-2B-Instant/results.jsonl.gz,,runs/StartLux-Decision-v1.1-2B-Instant,,false
+di__startluxdecisionv114binstant,StartLux-Decision v1.1 4B,hf,startlux-models/decision-index-results,c8c1a581e280e158f7ebd120d509722c25611703,runs/StartLux-Decision-v1.1-4B-Instant/results.jsonl.gz,,runs/StartLux-Decision-v1.1-4B-Instant,,false
+di__startluxdecisionv119binstant,StartLux-Decision v1.1 9B,hf,startlux-models/decision-index-results,c8c1a581e280e158f7ebd120d509722c25611703,runs/StartLux-Decision-v1.1-9B-Instant/results.jsonl.gz,,runs/StartLux-Decision-v1.1-9B-Instant,,false
+di__tasksourcedecidernanov5,tasksource Decider nano v5 (150M),hf,tasksource/decision-index-results,49d7bcbbf84f2a57b1463f36a724d11c045313f7,runs/tasksource-decider-nano/results.jsonl.gz,,runs/tasksource-decider-nano,,false
+di__tern35ba3b,Tern-35B-A3B,hf,matthewagi/Tern-35B-A3B-Decision-Index,db3ecfe3a2758431de339a26895a614060ba9e96,runs/step1674-rtx-top8/results.jsonl.gz,,runs/step1674-rtx-top8,,false
+di__turionjev31b,Turion Jev 31B,hf,turion-ai/turion-jev-31b-decision-index-results,cd7b034e9d249ea5556565286234b1393de2fb0c,runs/turion-jev-31b/results.jsonl.gz,,runs/turion-jev-31b,,false
+di__valen1508b,Valen-Decision 1.5 0.8B,hf,Valen-Team/Valen-Decision-Index-Results,3d06f85fd2f37456a4734fc74fd18fecc5e42877,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-0.8B/DecisionIndex_Text/decision-index-results.jsonl.gz,,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-0.8B/DecisionIndex_Text,apache-2.0,false
+di__valen1527b,Valen-Decision 1.5 27B,hf,Valen-Team/Valen-Decision-Index-Results,3d06f85fd2f37456a4734fc74fd18fecc5e42877,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-27B/DecisionIndex_Text/decision-index-results.jsonl.gz,,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-27B/DecisionIndex_Text,apache-2.0,false
+di__valen152b,Valen-Decision 1.5 2B,hf,Valen-Team/Valen-Decision-Index-Results,3d06f85fd2f37456a4734fc74fd18fecc5e42877,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-2B/DecisionIndex_Text/decision-index-results.jsonl.gz,,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-2B/DecisionIndex_Text,apache-2.0,false
+di__valen154b,Valen-Decision 1.5 4B,hf,Valen-Team/Valen-Decision-Index-Results,3d06f85fd2f37456a4734fc74fd18fecc5e42877,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-4B/DecisionIndex_Text/decision-index-results.jsonl.gz,,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-4B/DecisionIndex_Text,apache-2.0,false
+di__valen159b,Valen-Decision 1.5 9B,hf,Valen-Team/Valen-Decision-Index-Results,3d06f85fd2f37456a4734fc74fd18fecc5e42877,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-9B/DecisionIndex_Text/decision-index-results.jsonl.gz,,Valen-Decision-1.5-main16k/runs/Valen-Decision-1.5-9B/DecisionIndex_Text,apache-2.0,false
+di__vela3fast,"vLLM-SR vela3-fast (Vela 3.0, 0.4B)",hf,vllm-sr/vela3-fast-decision-index,ebf751d9eb5db814c1592ca5b4375b77ae3e1823,runs/vela3-fast/results.jsonl.gz,,runs/vela3-fast,,false
+di__veracore2,vera-core-2,hf,scar-ai/decision-index-results,f8452fb453a1ea5063ef9654e7ee0be70b27de14,runs/vera-core-2/results.jsonl.gz,,runs/vera-core-2,mit,false
+di__veralarge2o,vera-large-2o,hf,scar-ai/decision-index-results,f8452fb453a1ea5063ef9654e7ee0be70b27de14,runs/vera-large-2o/results.jsonl.gz,,runs/vera-large-2o,mit,false
+di__veramediumomni,vera-medium-omni,hf,scar-ai/decision-index-results,f8452fb453a1ea5063ef9654e7ee0be70b27de14,runs/vera-medium-omni/results.jsonl.gz,,runs/vera-medium-omni,mit,false
+di__veraspark,vera-spark,hf,scar-ai/decision-index-results,f8452fb453a1ea5063ef9654e7ee0be70b27de14,runs/vera-spark/results.jsonl.gz,,runs/vera-spark,mit,false
+di__verdin4bv11,Verdin-4B v1.1,hf,victorbennett/decision-index-results,c5c68d83ac8a426255c980307102fc145feee0d9,runs/Verdin-4B-v1.1/results.jsonl.gz,,runs/Verdin-4B-v1.1,,false
+di__vev4bv2,vev-4b-v2,hf,CountingSheep/vev-4b-v2-decision-index,b87adfb0fb991021237406225eddeec98e4ea9e4,runs/vev-4b-v2-text/results.jsonl.gz,,runs/vev-4b-v2-text,cc-by-4.0,false
+di__visionjev100,VisionJEV 1.0.0 (27B),hf,taoszhang/VisionJEV,0f05503cb3dbd45ecb25a93bb2ba92fb7ae92495,runs/visionjev-v1.0.0-text/results.jsonl,,runs/visionjev-v1.0.0-text,,false
+di__vllmsrd3turbov11,vLLM-SR d3-turbo v1.1 (27B),hf,vllm-sr/d3-turbo-decision-index,1431a76c44a0679e4f588cc4a6fe7d1976d28140,runs/d3-turbo-v1.1/results.jsonl.gz,,runs/d3-turbo-v1.1,,false
+di__vllmsrd3ultra,"vLLM-SR d3-ultra (Decision 3.0, 27B)",hf,vllm-sr/d3-ultra-decision-index,de1289830e68ff45cfb4be71aa3ccfc7020ce605,runs/d3-ultra/results.jsonl.gz,,runs/d3-ultra,,false
+di__wald26ba4b,Wald-26B-A4B,hf,org2ai/Wald-26B-A4B-decision-index-results,7629ef1d50aad82149d4df0786cc99d791da2dfb,runs/wald-26b-a4b-05901-c33-onepass/results.jsonl.gz,,runs/wald-26b-a4b-05901-c33-onepass,,false
+di__wemmjev27b,WeMM-JEV-27B,hf,Rover00/WeMM-JEV-Results,b0d28418fd323b82c9cfc5f3dc08e11247abcb29,runs/wemm-jev-text/results.jsonl.gz,,runs/wemm-jev-text,apache-2.0,false
+di__wyat1800m,wyat-1-800m,hf,teilomillet/wyat-1-800m-decision-index-0.3,a0b54dfbd3a899af9af6c1bfc97cd3655151ce16,runs/wyat-1-800m-public03/results.jsonl.gz,,runs/wyat-1-800m-public03,,false
+eljiwo__jiwo-0.8b,jiwo 0.8B v2,hf,eljiwo/decision-index-results,960a30940884014b3b299167e73e257694416d61,runs/jiwo-0.8b-v2-0.3/results.jsonl.gz,,runs/jiwo-0.8b-v2-0.3,apache-2.0,false
+eljiwo__jiwo-4b,jiwo 4B v2,hf,eljiwo/decision-index-results,960a30940884014b3b299167e73e257694416d61,runs/jiwo-4b-v2-0.3/results.jsonl.gz,,runs/jiwo-4b-v2-0.3,apache-2.0,false
+empiriolabsai__aplomb-1,Aplomb 1,hf,empiriolabsai/decision-index-results-aplomb-1,490b0a103e0c4febacdb56b6456b12f34e5426d2,runs/aplomb-1-0.3/results.jsonl.gz,,runs/aplomb-1-0.3,,false
+frontier-infra__jebadiah-27b,frontier-infra Jebadiah 27B v2.1 (t1e),hf,frontier-infra/jebadiah-v2-1-decision-index-results,fec5485aa43b818b6b14fada6d4b520e22633d31,runs/jebadiah-27b-v2-1-t1e-678f6e2-v03/results.jsonl.gz,,runs/jebadiah-27b-v2-1-t1e-678f6e2-v03,apache-2.0,false
+frontier-infra__jebadiah-9b-v2,frontier-infra Jebadiah 9B v2.1 (t1e),hf,frontier-infra/jebadiah-v2-1-decision-index-results,fec5485aa43b818b6b14fada6d4b520e22633d31,runs/jebadiah-9b-v2-1-t1e-678f6e2-v03/results.jsonl.gz,,runs/jebadiah-9b-v2-1-t1e-678f6e2-v03,apache-2.0,false
+juspay__Xor-26B-A4B,Xor 26B-A4B v1.2,hf,juspay/xor-26b-a4b-v1.2-decision-index,0083301484ad8aa5830515efcf056a6e7bc4f8ff,runs/xor-26b-a4b-v1.2/results.jsonl.gz,,runs/xor-26b-a4b-v1.2,apache-2.0,false
+mukaddamzaid__amos-1-large,Amos 1 Large (27B),hf,mukaddamzaid/amos-1-decision-index-results,8aec0e2d21cb33a48d747e15d05aa7fe65a2aa48,runs/amos-1-large-0.3/results.jsonl.gz,,runs/amos-1-large-0.3,apache-2.0,false
+shgao__rsi-jev-v6.1-vl-27b,RSI-Jev v6.1 VL 27B (effort auto),hf,shgao/rsi-jev-benchmarks,263d9ad3deddffeb00f85009c8a5a325802d3fd3,decision-index/runs/RSI-Jev-v6.1-VL-27B-auto-0.3/results.jsonl.gz,,decision-index/runs/RSI-Jev-v6.1-VL-27B-auto-0.3,mit,false
+startlux-models__StartLux-Decision-v1.1-27B-Instant,StartLux-Decision v1.1 27B,hf,startlux-models/decision-index-results,c8c1a581e280e158f7ebd120d509722c25611703,runs/StartLux-Decision-v1.1-27B-Instant/results.jsonl.gz,,runs/StartLux-Decision-v1.1-27B-Instant,,false
+vllm-sr__d3,vLLM-SR d3 (27B),hf,vllm-sr/d3-decision-index,0cfbfd61699fd4c614658d0112616cd5fea11a89,runs/d3/results.jsonl.gz,,runs/d3,,false
+vllm-sr__d3-edge,vLLM-SR d3-edge (0.6B),hf,vllm-sr/d3-edge-decision-index,f19bd46e12aac44022a1f50e8a69c9ec2e4e2f68,runs/d3-edge/results.jsonl.gz,,runs/d3-edge,,false
+vllm-sr__d3-flash,vLLM-SR d3-flash (9B),hf,vllm-sr/d3-flash-decision-index,b2acb6afc467e91b5f85e0c08a6cff85be252420,runs/d3-flash/results.jsonl.gz,,runs/d3-flash,,false
+vllm-sr__d3-lite,vLLM-SR d3-lite (0.8B),hf,vllm-sr/d3-lite-decision-index,fd08aec438ad8ddd7badfecccbba187873fd93ed,runs/d3-lite/results.jsonl.gz,,runs/d3-lite,,false
+vllm-sr__d3-mini,vLLM-SR d3-mini (4B),hf,vllm-sr/d3-mini-decision-index,5f7068bacba93972219f721eb3e2b09cb33caf91,runs/d3-mini/results.jsonl.gz,,runs/d3-mini,,false
+vllm-sr__d3-nano,vLLM-SR d3-nano (2B),hf,vllm-sr/d3-nano-decision-index,9d844b0e594777bcd074ae73ad48f3e89a460877,runs/d3-nano/results.jsonl.gz,,runs/d3-nano,,false

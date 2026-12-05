@@ -1,0 +1,47 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=10240]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: ^(site/index\.html|dvc\.lock)$
+      - id: trailing-whitespace
+        exclude: ^(site/index\.html|dvc\.lock)$
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: ruff
+        name: ruff
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ty
+        name: ty (types)
+        entry: uv run --frozen ty check
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
+      # With a DVC remote configured (in .dvc/config.local), blocks a git push while any stage
+      # output is in the local cache but not on that remote. Without one it passes.
+      - id: dvc-pushed
+        name: DVC outputs are on the remote
+        language: system
+        entry: >-
+          bash -c '[ -z "$(uv run --frozen dvc remote list)" ] && exit 0;
+          out="$(uv run --frozen dvc status --cloud --json)" || exit 1;
+          if grep -q "\"new\"" <<<"${out}"; then
+          echo "Run dvc push first. Not on the remote: ${out}"; exit 1; fi'
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

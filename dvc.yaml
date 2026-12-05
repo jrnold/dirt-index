@@ -1,0 +1,193 @@
+# The pipeline from the suite and the run files to the page in site/. Run stages singly
+# (`dvc repro <stage>`); fit, the bootstraps and coverage take minutes to an hour.
+stages:
+  # Stages depend on the runtime packages only, so adding a dev tool doesn't make them stale.
+  runtime-lock:
+    cmd: uv export --no-dev --frozen --no-header --no-emit-project -o requirements.lock
+    deps:
+      - uv.lock
+    outs:
+      - requirements.lock:
+          cache: false
+
+  # The suite is rebuilt outside DVC with scripts/rebuild_suite.sh (the kit, about an hour); this
+  # stage copies it in after checking the kit's published hashes. Never distributed.
+  suite:
+    cmd: >-
+      uv run --frozen python scripts/import_suite.py --kit ${local.kit} --work ${local.kit_work}
+    deps:
+      - scripts/import_suite.py
+      - src/skill_index/scoring/suite.py
+    params:
+      - local
+    outs:
+      - data/suite
+
+  runs:
+    cmd: uv run --frozen python scripts/fetch_runs.py
+    deps:
+      - data/raw/runs.csv
+      - scripts/fetch_runs.py
+    outs:
+      # 16 GB, and every file can be downloaded again at its pinned commit
+      - data/runs:
+          push: false
+
+  # Our own three runs, made through the kit with API keys. Frozen: paid and not deterministic.
+  local-runs:
+    cmd: uv run --frozen python scripts/run_local_models.py --kit ${local.kit}
+    frozen: true
+    deps:
+      - data/suite
+      - scripts/run_local_models.py
+    outs:
+      - data/local_runs
+
+  score:
+    cmd: uv run --frozen python scripts/score.py
+    deps:
+      - data/suite
+      - data/runs
+      - data/local_runs
+      - data/raw/runs.csv
+      - src/skill_index/scoring
+      - scripts/score.py
+      - requirements.lock
+    outs:
+      - data/scores
+
+  cells:
+    cmd: uv run --frozen python scripts/build_cells.py
+    deps:
+      - data/scores
+      - data/raw/runs.csv
+      - src/skill_index/scoring
+      - scripts/build_cells.py
+      - requirements.lock
+    outs:
+      - data/cells
+
+  fit:
+    cmd: >-
+      uv run --frozen python scripts/fit.py --out data/fits/index
+      --seed ${fit.seed} --draws ${fit.draws} --tune ${fit.tune}
+    deps:
+      - data/cells
+      - src/skill_index
+      - scripts/fit.py
+      - requirements.lock
+    params:
+      - fit
+    outs:
+      - data/fits/index.nc
+      - data/fits/index_summary.parquet
+      - data/fits/index_train.npy
+
+  holdout:
+    cmd: >-
+      uv run --frozen python scripts/fit.py --out data/fits/holdout --holdout ${holdout.share}
+      --seed ${holdout.seed} --draws ${holdout.draws} --tune ${holdout.tune}
+      && uv run --frozen python scripts/holdout_check.py --fit data/fits/holdout.nc
+    deps:
+      - data/cells
+      - src/skill_index
+      - scripts/fit.py
+      - scripts/holdout_check.py
+      - requirements.lock
+    params:
+      - holdout
+    outs:
+      - data/fits/holdout.nc
+      - data/fits/holdout_summary.parquet
+      - data/fits/holdout_train.npy
+      - data/checks/holdout.parquet
+
+  boot:
+    foreach: [family, area]
+    do:
+      cmd: >-
+        uv run --frozen python scripts/bootstrap.py --group ${item} --out data/boot/${item}.nc
+        --n-boot ${boot.n_boot} --seed ${boot.seed}
+      deps:
+        - data/cells
+        - src/skill_index
+        - scripts/bootstrap.py
+        - requirements.lock
+      params:
+        - boot
+      outs:
+        - data/boot/${item}.nc
+
+  domain-fit:
+    cmd: >-
+      uv run --frozen python scripts/domain_fit.py --draws ${domain_fit.draws}
+      --seed ${domain_fit.seed}
+    deps:
+      - data/fits/index.nc
+      - src/skill_index
+      - scripts/domain_fit.py
+      - requirements.lock
+    params:
+      - domain_fit
+    outs:
+      - data/checks/domain_fit.parquet
+      - data/checks/domain_fit_models.parquet
+
+  coverage:
+    cmd: >-
+      uv run --frozen python scripts/coverage_check.py --n-seeds ${coverage.n_seeds}
+      --draws ${coverage.draws} --tune ${coverage.tune}
+    deps:
+      - data/fits/index.nc
+      - src/skill_index
+      - scripts/coverage_check.py
+      - scripts/fit.py
+      - requirements.lock
+    params:
+      - coverage
+    outs:
+      - data/checks/coverage_draws
+      - data/checks/coverage.parquet
+
+  validation:
+    cmd: >-
+      uv run --frozen python scripts/validation.py --n-rep ${validation.n_rep}
+      --mask ${validation.mask} --n-mask ${validation.n_mask}
+    deps:
+      - data/fits/index.nc
+      - data/cells
+      - data/raw/kit
+      - data/raw/runs.csv
+      - src/skill_index
+      - scripts/validation.py
+      - requirements.lock
+    params:
+      - validation
+    outs:
+      - data/checks/validation
+
+  site:
+    cmd: >-
+      uv run --frozen python scripts/build_site.py --anchor ${site.anchor} --built ${site.built}
+      --release data/release
+    deps:
+      - data/fits/index.nc
+      - data/boot/family.nc
+      - data/boot/area.nc
+      - data/checks/domain_fit.parquet
+      - data/checks/domain_fit_models.parquet
+      - data/cells
+      - data/raw/runs.csv
+      - data/raw/kit/index-0.3.json
+      - src/skill_index
+      - scripts/build_site.py
+      - scripts/holdout_check.py
+      - site/index.template.html
+      - requirements.lock
+    params:
+      - site
+    outs:
+      - site/index.html:
+          cache: false
+      # The public dataset (scripts/upload_release.py): aggregates and posterior draws only.
+      - data/release

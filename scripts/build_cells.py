@@ -1,0 +1,150 @@
+"""Per-cell scores on the common questions, and the per-benchmark reference scores.
+
+    uv run python scripts/build_cells.py
+
+From data/scores/: keep the questions at least 95% of the index models answered (GSM8K whole),
+drop cells covering under half their benchmark's kept questions, and summarize each (model,
+benchmark) cell. Also, on the kept questions: each benchmark's mean Brier score of the uniform
+guess (1/K on every option) and its share correct when always picking the most common answer.
+
+Writes data/cells/ (cells, uniform_brier and base_accuracy parquet) and compares each table with
+the snapshot first built in system1-bench (data/reference/), printing the largest differences.
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import duckdb
+import numpy as np
+import polars as pl
+
+from skill_index.paths import CELL_DIR, REFERENCE, RUNS, SCORES, persistent
+from skill_index.scoring.score import cells, kept_questions, thin_cells
+
+COLS = [
+    "model_id",
+    "benchmark_id",
+    "n",
+    "n_cases",
+    "accuracy",
+    "s_pri",
+    "c_pri",
+    "ss_pri",
+    "se_ss_pri",
+    "dscn_pri",
+    "mcbn_pri",
+]
+
+
+def compare(name: str, new: pl.DataFrame, keys: list[str]) -> None:
+    """Print how a built table differs from its reference snapshot."""
+    ref_path = REFERENCE / f"{name}.parquet"
+    if not ref_path.exists():
+        return
+    ref = pl.read_parquet(ref_path)
+    j = new.join(ref, on=keys, how="full", suffix="_ref", coalesce=True)
+    only = j.filter(pl.any_horizontal(pl.col(c).is_null() for c in ref.columns if c not in keys))
+    diffs = {}
+    for c in ref.columns:
+        if c in keys or c not in new.columns:
+            continue
+        a, b = j[c].cast(pl.Float64).to_numpy(), j[f"{c}_ref"].cast(pl.Float64).to_numpy()
+        ok = ~np.isnan(a) & ~np.isnan(b)
+        diffs[c] = float(np.abs(a[ok] - b[ok]).max()) if ok.any() else float("nan")
+    worst = max(diffs.values()) if diffs else 0.0
+    print(
+        f"{name} vs reference: {new.height} rows ({ref.height} in reference), "
+        f"{only.height} unmatched; largest difference {worst:.2e} "
+        + ", ".join(f"{k} {v:.1e}" for k, v in diffs.items() if v > 0)
+    )
+
+
+def main() -> None:
+    """Build and compare."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=CELL_DIR)
+    a = ap.parse_args()
+    out = persistent(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    n_models = pl.read_csv(RUNS).height
+    con = duckdb.connect()
+    # One thread: parallel float sums change the last bits from run to run, and a change of 1e-12
+    # in the cells sends the sampler down a different path (same posterior, different draws).
+    con.sql("set memory_limit='7GB'; set threads=1")
+    counts = cast_pl(
+        con.sql(
+            f"select benchmark_id, item_id, count(*) m from '{SCORES}/item_scores.parquet' "  # noqa: S608
+            "group by 1, 2"
+        )
+    )
+    kept = kept_questions(counts, n_models)
+    print(f"{n_models} models; kept {kept.height:,} of {counts.height:,} questions")
+    items = pl.read_parquet(SCORES / "items.parquet").join(
+        kept.select("item_id"), on="item_id", how="semi"
+    )
+    con.register("items", items.select("benchmark_id", "item_id", "case_id").to_arrow())
+    con.register("kept", kept.select("item_id").to_arrow())
+    con.sql(
+        f"create view item_scores as select s.* from '{SCORES}/item_scores.parquet' s "  # noqa: S608
+        "join kept using (item_id)"
+    )
+    n = cast_pl(con.sql("select model_id, benchmark_id, count(*) n from item_scores group by 1, 2"))
+    thin = thin_cells(n, kept)
+    print(f"thin cells dropped: {thin.height}")
+    parts = []
+    for bid in sorted(items["benchmark_id"].unique().to_list()):
+        lit = bid.replace("'", "''")
+        parts.append(cells(con, f"benchmark_id = '{lit}'"))
+    cell = (
+        pl.concat(parts)
+        .join(thin.select("model_id", "benchmark_id"), on=["model_id", "benchmark_id"], how="anti")
+        .select(COLS)
+        .sort("benchmark_id", "model_id")
+    )
+    cell.write_parquet(out / "cells.parquet", compression="zstd")
+    print(
+        f"cells: {cell.height:,} cells, {cell['model_id'].n_unique()} models, "
+        f"{cell['benchmark_id'].n_unique()} benchmarks"
+    )
+
+    con.register("kitems", items.select("benchmark_id", "item_id", "option_ids", "gold_probs"))
+    uniform = cast_pl(
+        con.sql(
+            "select benchmark_id, count(*) n_items, "
+            "avg(list_sum(list_transform(gold_probs, lambda g: g * g)) - 1.0 / len(option_ids)) U "
+            "from kitems group by 1 order by 1"
+        )
+    )
+    uniform.write_parquet(out / "uniform_brier.parquet", compression="zstd")
+    base = cast_pl(
+        con.sql(
+            """
+            with u as (select benchmark_id, item_id, unnest(option_ids) o, unnest(gold_probs) g
+                       from kitems),
+            top as (select benchmark_id, arg_max(o, p) o
+                    from (select benchmark_id, o, avg(g) p from u group by all) group by all)
+            select u.benchmark_id, sum(g) filter (where u.o = top.o) / count(distinct item_id) acc0
+            from u join top using (benchmark_id) group by all order by 1
+            """
+        )
+    )
+    base.write_parquet(out / "base_accuracy.parquet", compression="zstd")
+    compare("cells", cell, ["model_id", "benchmark_id"])
+    compare("uniform_brier", uniform, ["benchmark_id"])
+    compare("base_accuracy", base, ["benchmark_id"])
+
+
+def cast_pl(rel: duckdb.DuckDBPyRelation | None) -> pl.DataFrame:
+    """A DuckDB relation as a polars DataFrame."""
+    if rel is None:
+        raise RuntimeError("query returned nothing")
+    df = rel.pl()
+    if not isinstance(df, pl.DataFrame):
+        raise TypeError("expected a polars DataFrame")
+    return df
+
+
+if __name__ == "__main__":
+    main()

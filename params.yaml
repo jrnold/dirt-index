@@ -1,0 +1,32 @@
+# Settings for every stage; each stage lists the ones it reads.
+# Where the kit checkout and its rebuilt suite are (scripts/rebuild_suite.sh). Change these to your
+# own paths; they are outside the repo because the suite is never distributed.
+local:
+  kit: ~/data/decision-index/kit
+  kit_work: ~/data/decision-index/work
+fit:
+  seed: 1
+  draws: 1000
+  tune: 3000
+holdout:
+  share: 0.1
+  seed: 0
+  draws: 1000
+  tune: 2000
+boot:
+  n_boot: 500
+  seed: 1
+domain_fit:
+  draws: 100
+  seed: 0
+coverage:
+  n_seeds: 20
+  draws: 1000
+  tune: 3000
+validation:
+  n_rep: 5
+  mask: 0.4
+  n_mask: 10
+site:
+  anchor: di__jev1140
+  built: "2026-12-01"
