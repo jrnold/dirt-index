@@ -96,7 +96,7 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `validation` | Held-out benchmarks and domains, and the private Full score | 7 min |
 | `site` | Embed everything into the page | seconds |
 
-With a remote configured: after a stage runs, `dvc push`, then `git commit` and `git push`. The
+With a remote configured: after a stage runs, `dvc push`, then `git commit` and a pull request to `main`. The
 pre-push hook checks this, and passes when no remote is configured.
 
 ### Gotchas
@@ -137,10 +137,12 @@ row counts, Spearman with Full, package versions) in step with the build.
 
 ## Deploy
 
-`.github/workflows/pages.yml` publishes `site/index.html` to GitHub Pages on a push to `main` that
-changes it. The job is skipped while the repository is private, because Pages on the free plan
-needs a public repository. To deploy: make the repository public and enable Pages with the
-"GitHub Actions" source (both in `tf/github` of `jrnold/projects`), then run the workflow.
+The page is served at <https://jrnold.github.io/dirt-index/>. `.github/workflows/pages.yml`
+publishes `site/index.html` to GitHub Pages on a push to `main` that changes it; run it by hand with
+`gh workflow run pages.yml`. The repository's visibility and its Pages source ("GitHub Actions") are
+set in `tf/github` of `jrnold/projects`.
+
+`main` takes changes only through pull requests (no approvals needed) and can't be force-pushed.
 
 ## Provenance
 

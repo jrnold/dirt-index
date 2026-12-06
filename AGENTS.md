@@ -19,7 +19,7 @@ This project follows the data baseline (`git show main:data-baseline/README.md` 
 - No remote in `.dvc/config`: stage outputs are not distributed, and users build them with
   `dvc repro`. Jeff's remote, a GCS bucket, is set only in his
   `.dvc/config.local`. On a GCS auth error, ask him to run `! gcloud auth application-default login`.
-- After a stage runs: `dvc push` (when a remote is set), `git commit`, `git push`.
+- After a stage runs: `dvc push` (when a remote is set), `git commit`, then a pull request (`main` takes no direct pushes).
 - Never run `dvc gc`, and never `git add` a DVC-tracked path.
 
 Exceptions to the baseline, one line each:
