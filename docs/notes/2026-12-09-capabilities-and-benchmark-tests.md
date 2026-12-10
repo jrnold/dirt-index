@@ -12,7 +12,9 @@ and tracks calibration on near-chance benchmarks, so it is a trait, not a capabi
 shared factors, each benchmark carries a large reliable component of its own. As tests, most
 benchmarks are reliable and valid, but four are not: in SGD/SGD-X and HLE, stronger models do
 worse on 45% and 30% of questions, and neither benchmark tracks either capability (R^2 of 0.04
-and 0.07). Six more are saturated at the top, and eleven have a second dimension inside them.
+and 0.07). Answer audits, in `2026-12-09-benchmark-answer-audits.md`, traced SGD/SGD-X to a build
+bug in the published questions and HLE to its adversarial selection. Six more benchmarks are
+saturated at the top, and eleven have a second dimension inside them.
 
 Part 1 covers the capabilities, part 2 the benchmarks as tests, and the last section the
 limits and next steps. Scripts: `scripts/explore_dimensions.py`,
@@ -72,7 +74,7 @@ loadings track the median number of options (Spearman -0.05 and 0.08).
 
 The domains don't line up with the capabilities. Knowledge & reasoning is almost all factor 1;
 Retrieval & classification is mostly factor 2; Language understanding and Tools & automation
-split, with ANLI, NLI4CT and HellaSwag on factor 1 and ContractNLI, ACOS, VAST and iSarcasmEval on
+split, with ANLI, NLI4CT, and HellaSwag on factor 1 and ContractNLI, ACOS, VAST, and iSarcasmEval on
 factor 2. Within each domain, parallel analysis finds one dimension in Arts, Language, and Tools,
 and two in Knowledge and Retrieval; the second in each is carried by the benchmarks that fit no
 factor (HLE and SimpleBench; SGD/SGD-X and PhishNChips).
@@ -82,9 +84,9 @@ factor (HLE and SimpleBench; SGD/SGD-X and PhishNChips).
 The rank-3 fit predicts held-out cells with a mean squared error of 0.38 in standardized units,
 while the cells' own sampling noise is 0.019. Nearly all of the error is reliable variance
 specific to each benchmark: at rank 2, about a third (34%) of the average benchmark's variance
-across models is neither noise nor shared. The largest specific shares at rank 2 are SGD/SGD-X (0.93), HLE
-(0.87), cfcolor (0.75), Humicroedit (0.64), and PhishNChips (0.52 and 0.58). The smallest are
-MMLU (0.05), ANLI (0.05), MMLU-Pro (0.06), and NLI4CT (0.08). A benchmark with a large specific
+across models is neither noise nor shared. The largest specific shares at rank 2 are SGD/SGD-X
+(0.93), HLE (0.87), cfcolor (0.75), Humicroedit (0.64), and PhishNChips (0.52 and 0.58). The
+smallest are MMLU (0.05), ANLI (0.05), MMLU-Pro (0.06), and NLI4CT (0.08). A benchmark with a large specific
 share either measures a distinct skill or measures something other than skill; part 2 separates
 the two.
 
@@ -137,14 +139,19 @@ residual eigenvalue ratio compares the first eigenvalue of the 3PL's residual co
 the same from data simulated from the fit; well above 1 means a second dimension inside the
 benchmark.
 
-SGD/SGD-X is the clearest problem. Its scores are reliable (1.00) and almost entirely its own:
-nearly half its questions favor weaker models, and it has the strongest internal dimension of any
-benchmark. Something systematic, such as an answer-order or label-mapping problem, is more likely
-than hard questions. HLE is near the floor (mean accuracy 0.14) and also favors weaker models on
-30% of questions; together with its split-half reliability of 0.88, that makes it mostly noise
-plus a hedging effect. SimpleBench has too few questions to be a test (split-half 0.67).
-Humicroedit (18% stronger-worse, R^2 0.31, ratio 9.1) is a weaker case of the same, plausibly
-because its labels (funniness ratings) are subjective.
+The answer audits (`2026-12-09-benchmark-answer-audits.md`) found a different cause for each:
+
+- SGD/SGD-X: a bug in the DecisionIndex kit shows every question the whole dialogue, though the
+  key is for one turn. Strong models answer for the end of the dialogue (NONE) and lose. The
+  published 0.3 questions, still used by the 0.4 board, carry the bug; six board models were run
+  on corrected questions and aren't comparable on SGD.
+- HLE: built correctly, but its questions were chosen to defeat strong models. Every quarter of
+  models scores at or below chance, and on questions where strong models agree, they agree on a
+  wrong option 93% of the time.
+- SimpleBench: ten questions are too few to be a test (split-half 0.67).
+- cfcolor and Humicroedit (18% stronger-worse, R^2 0.31): correct keys with a low ceiling. Strong
+  models converge on the common judgment and lose where the key is one user's taste or a small
+  difference between raters.
 
 ### Six benchmarks are saturated at the top
 
@@ -190,8 +197,8 @@ benchmark. Prumo and DecisionTune 10 are each high on three benchmarks.
 
 MMLU, MMLU-Pro, ANLI, BBH, New Yorker caption matching, and WinoGrande have R^2 of 0.84 or more on
 the two capabilities, split-half reliability of 0.99 or more, and 5% or fewer questions where
-stronger models do worse. NLI4CT fits as well (R^2 0.90) but has 8% such questions and 11% traps. Among factor 2 benchmarks, ContractNLI (R^2 0.76) and When2Call
-(0.72) are the cleanest.
+stronger models do worse. NLI4CT fits as well (R^2 0.90) but has 8% such questions and 11%
+traps. Among factor 2 benchmarks, ContractNLI (R^2 0.76) and When2Call (0.72) are the cleanest.
 
 ## Limits and next steps
 
@@ -207,17 +214,16 @@ These limits apply to every result above:
 
 I recommend these next steps, in this order:
 
-1. Inspect SGD/SGD-X and HLE question by question: the answer keys, option order, and what the
-   strongest models choose on the stronger-models-worse questions. This needs each model's chosen
-   option, which the scoring step computes but doesn't store.
+1. Follow the answer audits' next steps: the SGD/SGD-X and HLE decision, a comment on kit issue
+   #274, and a Humicroedit grade-gap filter.
 2. Check the internal dimensions against each benchmark's task labels (SATA-Bench, BPoMP,
    PhishNChips, RAGTruth).
 3. Ask the developers of the flagged models (Dinah-1, OneJev 1.6) whether CRUXEval or MuSR data
    was in training, or test with held-out paraphrases.
 4. Collect training metadata from model cards for the 184 models, to test the post-training
    reading of factor 2 directly.
-5. Decide whether the index should keep benchmarks that measure neither capability (SGD/SGD-X,
-   HLE, SimpleBench), and whether the saturated ones need harder replacements. Those are changes to
+5. Decide whether the index should keep SimpleBench, and whether the saturated benchmarks need
+   harder replacements. Those are changes to
    the index and need their own proposal.
 
 ## Reproduce
