@@ -173,7 +173,7 @@ details.more-math[open] { padding-bottom: 8px; }
   <h1>DIRT Index <span class="status">Alpha</span></h1>
 
   <p class="lede" id="lede">
-    The DIRT (Decision IRT) Index measures the underlying skill of decision models across many kinds of task. It combines each model's scores on the 39 benchmarks of the <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> into one number, in which the benchmarks that do most to tell models apart have the most influence.
+    The DIRT (Decision IRT) Index measures the underlying skill of decision models across many kinds of task. It combines each model's scores on 34 of the 39 benchmarks of the <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> into one number, in which the benchmarks that do most to tell models apart have the most influence.
   </p>
   <p class="muted" id="version"></p>
   <div class="facts" id="facts"></div>
@@ -195,7 +195,7 @@ details.more-math[open] { padding-bottom: 8px; }
       <select id="lb-org" aria-label="Filter by organization"></select>
       <div class="ivgroup"><span class="muted" id="iv-label">90% interval</span>
       <div class="seg" role="group" aria-labelledby="iv-label">
-        <button data-iv="post" aria-pressed="true" title="Posterior intervals from the model fit on the 39 benchmarks in the index">Same benchmarks</button>
+        <button data-iv="post" aria-pressed="true" title="Posterior intervals from the model fit on the 34 benchmarks in the index">Same benchmarks</button>
         <button data-iv="boot" aria-pressed="false" title="Approximate posterior intervals from reweighting the benchmark families at random (a Bayesian bootstrap) and refitting. Allows for new benchmarks in the same domains.">New benchmarks</button>
         <button data-iv="area" aria-pressed="false" title="Approximate posterior intervals from reweighting the five domains at random (a Bayesian bootstrap) and refitting. Allows for new domains.">New domains</button>
       </div></div>
@@ -321,7 +321,7 @@ details.more-math[open] { padding-bottom: 8px; }
       <label for="c-b" class="muted">Model B</label><select id="c-b"></select>
       <div class="ivgroup"><span class="muted" id="civ-label">90% interval</span>
       <div class="seg" role="group" aria-labelledby="civ-label">
-        <button data-civ="post" aria-pressed="true" title="Posterior intervals from the model fit on the 39 benchmarks in the index">Same benchmarks</button>
+        <button data-civ="post" aria-pressed="true" title="Posterior intervals from the model fit on the 34 benchmarks in the index">Same benchmarks</button>
         <button data-civ="boot" aria-pressed="false" title="Approximate posterior intervals from reweighting the benchmark families at random (a Bayesian bootstrap) and refitting. Allows for new benchmarks in the same domains.">New benchmarks</button>
         <button data-civ="area" aria-pressed="false" title="Approximate posterior intervals from reweighting the five domains at random (a Bayesian bootstrap) and refitting. Allows for new domains.">New domains</button>
       </div></div>
@@ -341,7 +341,7 @@ details.more-math[open] { padding-bottom: 8px; }
   <section id="v-method" hidden class="method">
     <div class="prose" id="method-body">
     <h2>How the index is built</h2>
-    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general skill for decision models, built from 39 benchmarks. It estimates how hard each benchmark is and how skilled each model is together, by comparing models wherever they ran the same benchmarks. Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 39 to be placed on the scale.</p>
+    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general skill for decision models, built from 34 benchmarks. It estimates how hard each benchmark is and how skilled each model is together, by comparing models wherever they ran the same benchmarks. Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 34 to be placed on the scale.</p>
     <p>This estimation methodology is based on <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory (IRT)</a>, hence the extremely clever acronym for this index. IRT has previously been applied to LLM benchmarks in the <a href="https://epoch.ai/eci?view=graph&amp;tab=release-date" target="_blank" rel="noopener">Epoch Capabilities Index (ECI)</a>.</p>
     <p>There are three steps: score each model on each benchmark, estimate skill from those scores, and put skill on a 0 to 100 scale.</p>
 
@@ -473,26 +473,26 @@ details.more-math[open] { padding-bottom: 8px; }
     <p>No one sets a benchmark's influence, and the index isn't a weighted average of benchmark scores: the fit finds the skill that best explains all of a model's scores at once. A benchmark's influence is a result of the model, measuring how much it counted in that fit. It is its share of the information about skill: the squared slope of its curve at each model's skill, divided by that score's error variance, summed over the models that ran it, at the posterior means:</p>
     <div class="math">\[ \text{influence}_b = 100\,\frac{I_b}{\sum_{b'} I_{b'}}, \qquad I_b = \sum_{j} \frac{S_b'(\theta_j)^2}{\sigma_{jb}^2} \]</div>
     <p>Here \(S_b'(\theta)\) is the slope of the benchmark's curve, in Brier skill points per unit of skill, and \(\sigma_{jb}\) is the error SD from the model above.</p>
-    <p>ARC-Easy and ARC-Challenge have two of the three largest influences, because they are among the few that separate the weakest models from mid-skill ones. Mid- and high-skill models are separated by many benchmarks with smaller influence each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
+    <p>NLI4CT and ANLI, both language understanding, have the two largest influences (15% and 14%). They separate models in the middle and upper part of the field, where most models are: they reach Brier skill 50 at an index of 48 and 56, and the median model is at 45. The rest of the influence is spread over many benchmarks with smaller shares each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
 
     <h3>What the intervals mean</h3>
     <p>The leaderboard shows a 90% interval to represent the uncertainty of each score. You choose what it allows for:</p>
     <ul>
-      <li><b>Same benchmarks,</b> the default: how well these 39 benchmarks pin the model down.</li>
-      <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 39 benchmarks form 36 families, because three pairs share a source: ARC-Easy and ARC-Challenge, MMLU and MMLU-Pro, and the two PhishNChips phishing benchmarks. The families get random weights, which average 1, and the model is refitted, 500 times. This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of skill across the population of benchmarks the suite is drawn from.</li>
+      <li><b>Same benchmarks,</b> the default: how well these 34 benchmarks pin the model down.</li>
+      <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 34 benchmarks form 33 families, because the two PhishNChips phishing benchmarks share a source. The families get random weights, which average 1, and the model is refitted, 500 times. This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of skill across the population of benchmarks the suite is drawn from.</li>
       <li><b>New domains:</b> the same, weighting the five domains, for the luck of which kinds of task were included.</li>
     </ul>
-    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over 20 simulated datasets, the same-benchmarks intervals cover 91% of the true index values and 93% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
+    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over 20 simulated datasets, the same-benchmarks intervals cover 90% of the true index values and 91% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
 
     <h3>Common questions</h3>
     <dl>
       <dt>Which models are included?</dt><dd>184: every <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> entry with public results on its 0.3 public suite, plus three without run files that we ran ourselves: Jev 1.14 (TypeSafe), Perplexity Decider v1.3 and Perplexity Decider Flash v1.3. Source: edition <span class="edition"></span>, revision <span class="board-rev"></span>.</dd>
-      <dt>Which benchmarks are included?</dt><dd>All 39 benchmarks in the Jev Decision Index's 0.3 public suite.</dd>
+      <dt>Which benchmarks are included?</dt><dd>34 of the 39 benchmarks in the Jev Decision Index's 0.3 public suite: the ones its own index uses. MMLU, ARC-Easy, ARC-Challenge, SimpleBench and SGD/SGD-X are left out, as the Decision Index leaves them out. SGD's published questions were built with a bug that showed each question the whole dialogue, including the turns after the one asked about, and a few models on the board were run on corrected questions, so their SGD scores can't be compared with the rest. The kit fixed the bug on 2026-10-13 (commit 2d7791c).</dd>
       <dt>Why is a model missing?</dt><dd>It has no downloadable, licensed run files on the 0.3 public suite, and we didn't run it ourselves. That is the case for the rest of the Jev Decision Index's 301 entries.</dd>
-      <dt>Why do some benchmarks have almost no influence?</dt><dd>Their curves are nearly flat where most models are, or their scores aren't predicted well from the other benchmarks. The benchmarks with an estimated influence of 0.01% or less:
+      <dt>Why do some benchmarks have almost no influence?</dt><dd>Their curves are nearly flat where most models are, or their scores aren't predicted well from the other benchmarks. The benchmarks with an estimated influence of 0.05% or less:
         <ul>
           <li><b>ACOS.</b> All questions are yes/no, and 99.4% of the answers are no. Most models score near the top (median Brier skill 94.5), and the scores scatter far more than the curve explains.</li>
-          <li><b>HLE, SimpleBench and SGD/SGD-X.</b> Too hard. Most models score below a uniform guess (medians −27, −25 and −15) regardless of skill.</li>
+          <li><b>HLE.</b> Too hard. Most models score below a uniform guess (median −27) regardless of skill.</li>
           <li><b>BANKING77.</b> Too easy. Nearly every model scores well (median 82).</li>
         </ul></dd>
       <dt>Can the index go above 100 or below 0?</dt><dd>The index runs from 100, all the probability on the right answer every time, to −100, all of it on wrong answers every time. The midpoint, 0, is a uniform guess, which puts equal probability on every answer. <span id="n-below"></span></dd>
@@ -575,7 +575,7 @@ function hover(g, title, lines) {
 }
 
 // header
-document.getElementById("version").textContent = `Alpha version 0.1, built ${DATA.built}. This is a work in progress: the page, method, scores, and ranks may change.`;
+document.getElementById("version").textContent = `Alpha version 0.2, built ${DATA.built}. This is a work in progress: the page, method, scores, and ranks may change.`;
 document.getElementById("disclaimer").textContent = `Community results from the Jev Decision Index, edition ${DATA.edition}, revision ${DATA.board_revision}, snapshot ${DATA.board_date}. Not affiliated with the Jev Decision Index maintainers or TypeSafe.`;
 [[M.length, "models"], [B.length, "benchmarks"]]
   .forEach(([v, l]) => { const d = document.createElement("div"); d.className = "fact"; d.innerHTML = `<b>${v}</b><span></span>`; d.querySelector("span").textContent = l; document.getElementById("facts").appendChild(d); });
@@ -610,7 +610,7 @@ function renderLB() {
   document.getElementById("lb-note").textContent = (iv === "boot"
     ? "Bars and rank ranges are 90% approximate posterior intervals from reweighting the benchmark families at random (a Bayesian bootstrap). This adds uncertainty from potentially new benchmarks."
     : iv === "area" ? "Bars and rank ranges are 90% approximate posterior intervals from reweighting the Jev Decision Index's five capability domains at random (a Bayesian bootstrap). This adds uncertainty from potentially new domains."
-    : "Bars and rank ranges are 90% posterior intervals from the model fit on the 39 benchmarks.")
+    : "Bars and rank ranges are 90% posterior intervals from the model fit on the 34 benchmarks.")
     + " Columns are defined below.";
   const q = document.getElementById("q").value.trim().toLowerCase();
   const cols = [["rank", "Rank (90%)", "num"], ["name", "Model", ""], ["idx", "DIRT Index Score", "num"], ["bar", "90% interval", ""],
@@ -743,7 +743,7 @@ let biSort = "info", biDir = -1;
 function renderBI() {
   const eff = 1 / B.reduce((s, b) => s + (b.info / 100) ** 2, 0);
   const top = B.slice().sort((a, b) => b.info - a.info);
-  document.getElementById("bi-note").textContent = `Each benchmark's influence: its share of the information about skill, or how much its scores pin down a model's skill. ${top[0].name} carries the most (${fmt(top[0].info)}%); together the 39 count as much as ${fmt(eff)} equally informative benchmarks. Tags: the Jev Decision Index's capability domain, and saturation by the median model's Brier skill. Bars and curves are colored by domain, as in the chart above. The dot on a curve marks its difficulty, where it reaches Brier skill 50; an arrow means that point is beyond the range of the models' skills. Filters also fade the other benchmarks on the chart. Click a row for the benchmark's profile.`;
+  document.getElementById("bi-note").textContent = `Each benchmark's influence: its share of the information about skill, or how much its scores pin down a model's skill. ${top[0].name} carries the most (${fmt(top[0].info)}%); together the 34 count as much as ${fmt(eff)} equally informative benchmarks. Tags: the Jev Decision Index's capability domain, and saturation by the median model's Brier skill. Bars and curves are colored by domain, as in the chart above. The dot on a curve marks its difficulty, where it reaches Brier skill 50; an arrow means that point is beyond the range of the models' skills. Filters also fade the other benchmarks on the chart. Click a row for the benchmark's profile.`;
   const cols = [["rk", "#", "num"], ["name", "Benchmark", ""], ["info", "Influence", "num"], ["bar", "", ""], ["curve", "Curve", ""], ["slope", "Slope", "num"], ["d50", "Difficulty", "num"],
     ["med", "Brier Skill:\nMedian Model", "num"], ["tau", "Noise SD", "num"], ["n", "Number of models", "num"]];
   const tips = { info: "How much the benchmark counted in the fit: its share of the information about skill. A result of the model, not set by hand; the index isn't a weighted average of scores.", slope: "Steepness of the benchmark's curve against skill", d50: "Latent skill θ a model needs for a Brier skill of 50, halfway between a uniform guess and perfect",
@@ -866,7 +866,7 @@ function band(svg, X, Y, q, color) {
   el("polyline", { points: pts(q[1]).join(" "), fill: "none", stroke: color, "stroke-width": 2 }, svg);
 }
 // front page: the index against scores on chosen benchmarks. A benchmark keeps its color while chosen.
-const IX_MAX = 6, IX_DEFAULT = ["ARC-Easy", "MMLU", "NLI4CT", "ANLI", "GPQA Diamond"];
+const IX_MAX = 6, IX_DEFAULT = ["NLI4CT", "ANLI", "WinoGrande", "MMLU-Pro", "GPQA Diamond"];
 const ixSel = new Map();  // benchmark number -> color slot, 1 to IX_MAX
 const ixReset = () => { ixSel.clear(); IX_DEFAULT.map(n => B.findIndex(b => b.name === n)).filter(i => i >= 0).forEach((i, j) => ixSel.set(i, j + 1)); };
 const ixOf = t => 100 * (1 - Math.sqrt((2 / S.C) / (1 + Math.exp(S.alpha * t - S.c))));

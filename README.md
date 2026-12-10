@@ -1,10 +1,12 @@
 # DIRT Index
 
-**Alpha version 0.1, a work in progress:** the method, scores and ranks may change.
+**Alpha version 0.2, a work in progress:** the method, scores and ranks may change. See
+[CHANGELOG.md](CHANGELOG.md).
 
 The Decision IRT (item response theory) Index: one latent skill per decision model, estimated from Brier scores on the
-[Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (39
-benchmarks, 184 models). The index reads each model's skill on one imaginary yes/no
+[Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (34 of its 39
+benchmarks, 184 models: the five the kit's own index leaves out are left out here too, see
+`EXCLUDED_BENCHMARKS` in `src/skill_index/board.py`). The index reads each model's skill on one imaginary yes/no
 benchmark, as the share of a 50/50 guess's root-mean-square error the model removes, with 0 at a
 uniform guess and 50 at Jev 1.14, and reports 90% posterior and
 benchmark-resampling intervals for scores and ranks.

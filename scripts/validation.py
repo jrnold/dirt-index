@@ -11,14 +11,14 @@ Compares four per-model summaries of the public suite:
 - jev: the Jev Decision Index's public score, recomputed from the board snapshot's per-benchmark
   native scores with the kit's 0.3 recipe (chance correction floored at 0, gold weights 1.2 inside
   an area, fixed area weights). It reproduces the board's public_score to a mean absolute 0.04
-  points. jev_ours is the same recipe restricted to the benchmarks in our 39, which isolates the
+  points. jev_ours is the same recipe restricted to the benchmarks in our 34, which isolates the
   aggregation from the board's extra benchmarks. A cell hidden from a model (held out or masked)
-  is hidden from both; jev still uses the board benchmarks outside our 39, which no test hides
+  is hidden from both; jev still uses the board benchmarks outside our 34, which no test hides
   except a held-out domain's.
 
 Tests:
 
-1. Benchmark families held out (36: ARC, MMLU and PhishNChips pair two benchmarks). Each summary is
+1. Benchmark families held out (33: the two PhishNChips benchmarks are one family). Each summary is
    recomputed without the family (irt by a MAP refit with that family's cells weighted 0; jev with
    its board benchmark dropped) and used to predict each model's accuracy and Brier skill on the
    held-out benchmarks.
@@ -348,7 +348,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915
     X0["jev_board"] = np.array([pub.get(names.get(m, m)) or np.nan for m in models], dtype=float)
     X0["irt_map"] = mp0["theta"]
     # Plain averages over one or two domains: is IRT's edge on Full its weighting? Knowledge &
-    # reasoning carries 60% of the information about skill (14 of 39 benchmarks).
+    # reasoning carries 36% of the information about skill (10 of 34 benchmarks).
     for key, doms in (
         ("kr", {"Knowledge & reasoning"}),
         ("kl", {"Knowledge & reasoning", "Language understanding"}),

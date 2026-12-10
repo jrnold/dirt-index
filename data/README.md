@@ -22,7 +22,7 @@ questions, answer keys or model run files: keep them out of any public place.
 |---|---|---|---|---|
 | `scores/items.parquet` | scorable question | item_id | `score` | Labels, so answer keys |
 | `scores/item_scores.parquet` | model and question | model_id, item_id | `score` | Stated, recalibrated and base-rate Brier scores |
-| `cells/cells.parquet` | model and benchmark | model_id, benchmark_id | `cells` | 7,163 cells, 184 models, 39 benchmarks |
+| `cells/cells.parquet` | model and benchmark | model_id, benchmark_id | `cells` | 6,243 cells, 184 models, 34 benchmarks |
 | `cells/uniform_brier.parquet` | benchmark | benchmark_id | `cells` | The uniform guess's mean Brier score on the common questions |
 | `cells/base_accuracy.parquet` | benchmark | benchmark_id | `cells` | Share correct always picking the most common answer |
 | `fits/index.nc` | posterior draw | chain, draw | `fit` | The index's posterior (InferenceData) |

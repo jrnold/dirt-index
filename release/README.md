@@ -31,11 +31,12 @@ configs:
 
 # DIRT Index
 
-**Alpha version 0.1, a work in progress:** the method, scores and ranks may change.
+**Alpha version 0.2, a work in progress:** the method, scores and ranks may change. Changes
+from version 0.1 are in `CHANGELOG.md` at `jrnold/dirt-index`.
 
-The Decision IRT (item response theory) Index: one latent skill per decision model, estimated from the Brier scores of 184 models on the 39
+The Decision IRT (item response theory) Index: one latent skill per decision model, estimated from the Brier scores of 184 models on 34 of the 39
 benchmarks of the [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public
-suite. This dataset holds the index, its intervals, the per-benchmark scores it was fitted to,
+suite (the five benchmarks the kit's own index leaves out are left out here too). This dataset holds the index, its intervals, the per-benchmark scores it was fitted to,
 the fitted benchmark curves, and the posterior draws behind them. The page that presents it, and the code that rebuilds every
 number here from public sources, are at `jrnold/dirt-index`.
 
@@ -69,10 +70,10 @@ and it holds on the reference benchmark only.
 
 Three kinds of 90% interval are given:
 
-- **Posterior:** uncertainty from sampling noise and benchmark noise, given these 39
+- **Posterior:** uncertainty from sampling noise and benchmark noise, given these 34
   benchmarks. Use it to compare models on this suite.
-- **Families:** the 36 benchmark families (ARC, MMLU and PhishNChips pairs count as one
-  family each) get Bayesian bootstrap weights (36 times a flat Dirichlet draw) and the model is
+- **Families:** the 33 benchmark families (the two PhishNChips benchmarks count as one
+  family) get Bayesian bootstrap weights (33 times a flat Dirichlet draw) and the model is
   refitted by MAP, 500 times: the weighted likelihood bootstrap. This counts the luck of which
   benchmarks were included, and approximates the posterior of skill across the population of
   benchmarks the suite is drawn from.
@@ -117,7 +118,7 @@ them, and no rows in `cells`, since their Brier scores are columns there.
   It is shown for comparison only and anchors nothing. It sits a little above the uniform
   guess, because the base rates beat a uniform guess on imbalanced benchmarks.
 
-### `cells` (7,163 rows, one per model and benchmark)
+### `cells` (6,243 rows, one per model and benchmark)
 
 | Column | Meaning |
 |---|---|
@@ -130,7 +131,7 @@ them, and no rows in `cells`, since their Brier scores are columns there.
 | `brier_skill`, `brier_skill_se` | Brier skill against the uniform guess, in points, and its case-clustered standard error. This is what the model is fitted to |
 | `discrimination`, `miscalibration` | In points: the Brier skill of the model's probabilities after recalibration (fitted on the other folds of the questions), and the skill lost to miscalibration, so `brier_skill = discrimination − miscalibration` |
 
-### `benchmarks` (39 rows)
+### `benchmarks` (34 rows)
 
 | Column | Meaning |
 |---|---|

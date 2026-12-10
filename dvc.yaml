@@ -62,6 +62,7 @@ stages:
       - data/scores
       - data/raw/runs.csv
       - src/skill_index/scoring
+      - src/skill_index/board.py
       - scripts/build_cells.py
       - requirements.lock
     outs:

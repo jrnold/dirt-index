@@ -6,7 +6,7 @@ stages:
     deps:
     - path: uv.lock
       hash: md5
-      md5: f2112949e8974d5d6857a94d0a1a17d6
+      md5: 1024c517cb492ca5c9c82d25902c7596
       size: 276689
     outs:
     - path: requirements.lock
@@ -19,8 +19,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3
     - path: requirements.lock
       hash: md5
@@ -32,8 +32,8 @@ stages:
       size: 3367
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -44,16 +44,16 @@ stages:
     outs:
     - path: data/fits/index.nc
       hash: md5
-      md5: 1fc29ab61de0cf6024cc83cb2246fa53
-      size: 80104402
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
     - path: data/fits/index_summary.parquet
       hash: md5
-      md5: a5f8cec25e7e67377e74c93d69e257b0
-      size: 27732
+      md5: 5839a7bc8eef39b949a4ecb912f055e3
+      size: 26185
     - path: data/fits/index_train.npy
       hash: md5
-      md5: 6129c6c4f5e7cc9c34f3b11318ab7444
-      size: 7291
+      md5: e9a406ef2d970f1347c6b27bab5c7384
+      size: 6371
   holdout:
     cmd: uv run --frozen python scripts/fit.py --out data/fits/holdout --holdout
       0.1 --seed 0 --draws 1000 --tune 2000 && uv run --frozen python 
@@ -61,8 +61,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3
     - path: requirements.lock
       hash: md5
@@ -78,8 +78,8 @@ stages:
       size: 3305
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -91,28 +91,28 @@ stages:
     outs:
     - path: data/checks/holdout.parquet
       hash: md5
-      md5: d198724a0fc260c969c09d7fdd436584
-      size: 28202
+      md5: 299d9b6a83328206de6d9c8f95682e56
+      size: 24985
     - path: data/fits/holdout.nc
       hash: md5
-      md5: bbcf349904a3db6e9362d4386f5c2de8
-      size: 60074866
+      md5: bc13bb52163b5f680ba291c1d074e2b3
+      size: 57194386
     - path: data/fits/holdout_summary.parquet
       hash: md5
-      md5: 7bb9fb1fe8c6330198343d9eb5a24b40
-      size: 27720
+      md5: b9a77e55b9324a6164919bfda76d3632
+      size: 26201
     - path: data/fits/holdout_train.npy
       hash: md5
-      md5: 9b67d591985ce3383b30250ddad70ae8
-      size: 7291
+      md5: 5f7c03e1d03b645aa98344a926bf6fb0
+      size: 6371
   boot@family:
     cmd: uv run --frozen python scripts/bootstrap.py --group family --out 
       data/boot/family.nc --n-boot 500 --seed 1
     deps:
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3
     - path: requirements.lock
       hash: md5
@@ -120,12 +120,12 @@ stages:
       size: 25670
     - path: scripts/bootstrap.py
       hash: md5
-      md5: 8adf6d3c561e21851a0bfe6941cc2244
+      md5: 0b54355d2e61d4cb214be4391d88c35b
       size: 4713
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -135,16 +135,16 @@ stages:
     outs:
     - path: data/boot/family.nc
       hash: md5
-      md5: 09f1da873c1e6fd8388daa1732baf549
-      size: 2125088
+      md5: 66f90f9dffa352c2ef08e38b1a689a8f
+      size: 2045008
   boot@area:
     cmd: uv run --frozen python scripts/bootstrap.py --group area --out 
       data/boot/area.nc --n-boot 500 --seed 1
     deps:
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3
     - path: requirements.lock
       hash: md5
@@ -152,12 +152,12 @@ stages:
       size: 25670
     - path: scripts/bootstrap.py
       hash: md5
-      md5: 8adf6d3c561e21851a0bfe6941cc2244
+      md5: 0b54355d2e61d4cb214be4391d88c35b
       size: 4713
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -167,15 +167,15 @@ stages:
     outs:
     - path: data/boot/area.nc
       hash: md5
-      md5: d8ce5b7f03ea5091c448e53161ffbc55
-      size: 2125088
+      md5: 8f5cf1258bf5e3f99881a29643741cce
+      size: 2045008
   domain-fit:
     cmd: uv run --frozen python scripts/domain_fit.py --draws 100 --seed 0
     deps:
     - path: data/fits/index.nc
       hash: md5
-      md5: 1fc29ab61de0cf6024cc83cb2246fa53
-      size: 80104402
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
     - path: requirements.lock
       hash: md5
       md5: 468daa31ef2c601ee7d2ccc361c0c609
@@ -186,8 +186,8 @@ stages:
       size: 7800
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -197,20 +197,20 @@ stages:
     outs:
     - path: data/checks/domain_fit.parquet
       hash: md5
-      md5: 70c97abd5639ab019104a035e0c53d7f
-      size: 5043
+      md5: 2ca837f8e62b95f70f2dd32610a9a350
+      size: 5047
     - path: data/checks/domain_fit_models.parquet
       hash: md5
-      md5: 7ea5131129f955dc998f55879ba94f14
-      size: 21697
+      md5: abf47d6cc24a10a3ad52db431f51e58e
+      size: 21738
   coverage:
     cmd: uv run --frozen python scripts/coverage_check.py --n-seeds 20 --draws 
       1000 --tune 3000
     deps:
     - path: data/fits/index.nc
       hash: md5
-      md5: 1fc29ab61de0cf6024cc83cb2246fa53
-      size: 80104402
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
     - path: requirements.lock
       hash: md5
       md5: 468daa31ef2c601ee7d2ccc361c0c609
@@ -225,8 +225,8 @@ stages:
       size: 3367
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -237,12 +237,12 @@ stages:
     outs:
     - path: data/checks/coverage.parquet
       hash: md5
-      md5: c7db0e1eb70997765434161704daf86c
-      size: 205130
+      md5: 48c630450e9b1284d77e925fe9b7940a
+      size: 205322
     - path: data/checks/coverage_draws
       hash: md5
-      md5: 7f5ce1a49747e8fe65f57ae26ac35bc2.dir
-      size: 218121800
+      md5: 65d1fb88f72f5617c40c98f8fb695b5c.dir
+      size: 205318600
       nfiles: 20
   validation:
     cmd: uv run --frozen python scripts/validation.py --n-rep 5 --mask 0.4 
@@ -250,13 +250,13 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3
     - path: data/fits/index.nc
       hash: md5
-      md5: 1fc29ab61de0cf6024cc83cb2246fa53
-      size: 80104402
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
     - path: data/raw/kit
       hash: md5
       md5: b9fd785dd6f84ab1430308aa4e24a95e.dir
@@ -272,12 +272,12 @@ stages:
       size: 25670
     - path: scripts/validation.py
       hash: md5
-      md5: 90b2891ed6f70e2ddb1bb8cddd8451d5
+      md5: a71f4c4b88f5145f69a1bbe5f2d3519b
       size: 20678
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
@@ -288,38 +288,38 @@ stages:
     outs:
     - path: data/checks/validation
       hash: md5
-      md5: a3557b3eb518cca7af0f5cf9758136b5.dir
-      size: 2212233
+      md5: 85b7051ad9a8a9d9e5bbbbcc3065e571.dir
+      size: 1908725
       nfiles: 5
   site:
     cmd: uv run --frozen python scripts/build_site.py --anchor di__jev1140 
-      --built 2026-12-01 --release data/release
+      --built 2026-12-09 --release data/release
     deps:
     - path: data/boot/area.nc
       hash: md5
-      md5: d8ce5b7f03ea5091c448e53161ffbc55
-      size: 2125088
+      md5: 8f5cf1258bf5e3f99881a29643741cce
+      size: 2045008
     - path: data/boot/family.nc
       hash: md5
-      md5: 09f1da873c1e6fd8388daa1732baf549
-      size: 2125088
+      md5: 66f90f9dffa352c2ef08e38b1a689a8f
+      size: 2045008
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3
     - path: data/checks/domain_fit.parquet
       hash: md5
-      md5: 70c97abd5639ab019104a035e0c53d7f
-      size: 5043
+      md5: 2ca837f8e62b95f70f2dd32610a9a350
+      size: 5047
     - path: data/checks/domain_fit_models.parquet
       hash: md5
-      md5: 7ea5131129f955dc998f55879ba94f14
-      size: 21697
+      md5: abf47d6cc24a10a3ad52db431f51e58e
+      size: 21738
     - path: data/fits/index.nc
       hash: md5
-      md5: 1fc29ab61de0cf6024cc83cb2246fa53
-      size: 80104402
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
     - path: data/raw/kit/index-0.3.json
       hash: md5
       md5: 99dc905497d6dca1bf461363ff3aa443
@@ -342,28 +342,28 @@ stages:
       size: 3305
     - path: site/index.template.html
       hash: md5
-      md5: 0c8f25da0cd3dbc6a880518980142edf
-      size: 155780
+      md5: 9df63a549a6645f4fde6ff078196da85
+      size: 156242
     - path: src/skill_index
       hash: md5
-      md5: 5216839e2e56d66d6fbfcd14642491c5.dir
-      size: 112372
+      md5: 150bf5e2fb203f2e5863769413e6b353.dir
+      size: 113750
       nfiles: 18
     params:
       params.yaml:
         site:
           anchor: di__jev1140
-          built: '2026-12-01'
+          built: '2026-12-09'
     outs:
     - path: data/release
       hash: md5
-      md5: 99eba850c5cc30137b53942590b8ca67.dir
-      size: 12976126
+      md5: aa1bda8901b8acacaa925f269154f49e.dir
+      size: 12479496
       nfiles: 7
     - path: site/index.html
       hash: md5
-      md5: 7ce8b3221f0e6349b8d99a93084ab957
-      size: 1139215
+      md5: 9c786622cae7f913b0fc06593240c155
+      size: 1117035
   suite:
     cmd: uv run --frozen python scripts/import_suite.py --kit 
       ~/data/decision-index/kit --work ~/data/decision-index/work
@@ -482,16 +482,20 @@ stages:
       size: 25670
     - path: scripts/build_cells.py
       hash: md5
-      md5: 11e32cab7aee0072ec5e4d0bf7f1df69
-      size: 5863
+      md5: 402a9bf570fdc186d38cb6120b264b97
+      size: 6272
+    - path: src/skill_index/board.py
+      hash: md5
+      md5: 26042bb9129e67e64fdc94141b5d709b
+      size: 4032
     - path: src/skill_index/scoring
       hash: md5
-      md5: 2bb57f55e98586c1243fb8fa9c3de907.dir
-      size: 66716
+      md5: 7845e14a9035a70a116c23dd390a7541.dir
+      size: 66768
       nfiles: 8
     outs:
     - path: data/cells
       hash: md5
-      md5: 96cb3181c93c0802c80b647ea627a7c1.dir
-      size: 321124
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
       nfiles: 3

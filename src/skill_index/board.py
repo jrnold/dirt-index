@@ -14,7 +14,7 @@ LEADERBOARD = "multimodalart/decision-index-leaderboard"
 LEADERBOARD_REVISION = "095e7a3db409ef4466080e403e97a9fb91c1eef9"
 LEADERBOARD_DATE = "2026-11-12"  # the revision's commit date, shown on the page
 
-# Benchmarks whose board name differs from ours, and SimpleBench, which the board doesn't list.
+# Benchmarks whose board name differs from ours.
 AREA_NAME = {
     "BBH fixed-option tasks": "BBH",
     "HoVer claim verification": "HoVer",
@@ -23,7 +23,7 @@ AREA_NAME = {
     "RAGTruth response-level hallucination": "RAGTruth",
     "When2Call MCQ": "When2Call",
 }
-AREA_EXTRA = {"SimpleBench": "knowledge"}
+AREA_EXTRA: dict[str, str] = {}  # benchmarks the board doesn't list, with their area
 AREA_LABEL = {
     "knowledge": "Knowledge & reasoning",
     "language": "Language understanding",
@@ -31,12 +31,25 @@ AREA_LABEL = {
     "tools": "Tools & automation",
     "arts": "Arts & human taste",
 }
+# Benchmarks scored but left out of the index (scripts/build_cells.py), with the reason: those
+# the kit's 0.3 index leaves out (not_in_index in data/raw/kit/index-0.3.json). RouterBench, also
+# listed there, has a custom scorer and is never scored here.
+NOT_IN_KIT_INDEX = "not in the kit's 0.3 index (not_in_index)"
+EXCLUDED_BENCHMARKS = {
+    # The kit's SGD builder gave every question one shared, growing dialogue list, so each
+    # question showed the whole dialogue, including the turns after the one asked about. The kit
+    # fixed it on 2026-10-13 (commit 2d7791c, PR #165), but the published 0.3 questions were
+    # frozen with the bug, and a few board models were run on rebuilt, corrected questions: their
+    # scores can't be compared with the rest. 166 dialogues also give identical inputs with
+    # different answer keys. The kit's index-0.3.json lists SGD under not_in_index too.
+    "di:SGD/SGD-X": "kit build bug: questions show the whole dialogue (kit commit 2d7791c)",
+    "di:MMLU": NOT_IN_KIT_INDEX,
+    "di:ARC-Easy": NOT_IN_KIT_INDEX,
+    "di:ARC-Challenge": NOT_IN_KIT_INDEX,
+    "di:SimpleBench": NOT_IN_KIT_INDEX,
+}
 # Benchmarks that share a source; every other benchmark is its own family.
 FAMILIES = {
-    "di:ARC-Challenge": "ARC",
-    "di:ARC-Easy": "ARC",
-    "di:MMLU": "MMLU",
-    "di:MMLU-Pro": "MMLU",
     "di:PhishNChips phishing decisions": "PhishNChips",
     "di:PhishNChips phishing decisions:noul": "PhishNChips",
 }

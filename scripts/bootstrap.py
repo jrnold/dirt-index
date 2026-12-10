@@ -3,7 +3,7 @@
     uv run python scripts/bootstrap.py --group family --out data/boot/family.nc
     uv run python scripts/bootstrap.py --group area --out data/boot/area.nc
 
-The posterior intervals condition on these 39 benchmarks. This reweights benchmark families (or
+The posterior intervals condition on these 34 benchmarks. This reweights benchmark families (or
 the board's five capability areas) with Bayesian bootstrap weights, n times a Dirichlet(1, ..., 1)
 draw over the n units (Rubin 1981), weights every benchmark's cells by its unit's weight, and
 refits the model by MAP from the full-data MAP, keeping the prior at full weight: the weighted
