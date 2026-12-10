@@ -9,8 +9,8 @@ theory (IRT) model can now be fitted to each benchmark by variational inference 
 two fixes: a guessing floor of 1/k, and model skill standardized within each draw. With them, VI
 matches the No-U-Turn Sampler (NUTS) on the fitted probabilities of correct answers for all four
 calibration benchmarks (correlation 0.992 to 0.9998). The first diagnostic is the share of
-questions that weak models get wrong more often than chance. It is 48% for HLE, 28% for
-CRUXEval, and 26% for GSM8K. For the next step I recommend judging each question against model
+questions that weak models get wrong more often than chance. It is 80% for SGD/SGD-X, 48% for
+HLE, and 36% for PhishNChips. For the next step I recommend judging each question against model
 skill estimated from the *other* benchmarks, not fitting more per-benchmark IRT models. That
 removes the circularity of judging a benchmark by itself. It also turns each question into a
 two-parameter logistic regression, which is fast and exact.
@@ -18,13 +18,14 @@ two-parameter logistic regression, which is fast and exact.
 The note covers the data, the models tried and why each one changed, the results so far, the
 lessons, and the plan.
 
-## The data: 38 benchmarks, nearly complete binary responses
+## The data: 39 benchmarks, nearly complete binary responses
 
 The responses are `correct` in `data/scores/item_scores.parquet`: 1 if the option with the
 highest stated probability is the gold option. The analysis keeps the questions `build_cells`
 keeps (answered by at least 95% of the 184 models). These facts shaped the design:
 
-- Of the 39 benchmarks, 38 have kept questions. ForecastBench has none.
+- The scores hold 40 benchmark ids, PhishNChips phishing decisions twice (once as `:noul`).
+  ForecastBench has no kept questions, so 39 benchmarks are fitted.
 - The model by question matrices are nearly full. Before the 95% filter, every benchmark except
   ACOS, GSM8K, and the home appliance simulator is over 99% filled. ACOS samples questions per
   model; its 91,092 kept questions are the ones nearly every model answered. GSM8K is exempt from
@@ -87,35 +88,44 @@ alpha correlation of 0.44 on BANKING77. VI still understates the spread of quest
 BANKING77's NUTS fit mixed slowly on theta for about a third of the models, with all chains
 agreeing on means. I read that as slow mixing near the ceiling, not a model problem.
 
-VI took 19 s to 201 s per benchmark for 0.1 to 1.8 million responses, and 34 min for ACOS.
-ACOS's evidence lower bound (ELBO) was still rising at the end: 383 nats over the last tenth of
-the run, against a total of 1.5 million. It should be refitted with more steps before anyone
-reads its questions.
+VI took 7 s (SimpleBench) to 13 min (MMLU) per benchmark, and 34 min for ACOS. In six fits the
+evidence lower bound (ELBO) was still rising at the end. Over the last tenth of the run it rose by
+more than 40 nats: ACOS (383, out of a total of 1.5 million), PhishNChips (201), SATA-Bench (59), MMLU (51),
+PhishNChips:noul (50), and HellaSwag (49). They should be refitted with more steps before anyone
+reads their questions.
 
 The floor itself is the first diagnostic. `below_floor` is the share of a benchmark's questions
 that the weakest quarter of models gets right less often than 1/k, by more than two binomial
-standard errors. The 22 benchmarks fitted so far:
+standard errors. All 39 benchmarks with kept questions:
 
 | Benchmark | Questions | Below floor |
 |---|---|---|
+| SimpleBench | 10 | 0.80 |
+| SGD/SGD-X | 2,500 | 0.80 |
 | HLE | 500 | 0.48 |
+| PhishNChips phishing decisions | 6,000 | 0.36 |
 | CRUXEval | 570 | 0.28 |
 | GSM8K | 5,276 | 0.26 |
+| PhishNChips phishing decisions:noul | 2,000 | 0.25 |
 | ANLI | 3,200 | 0.20 |
-| HoVer claim verification | 4,000 | 0.16 |
-| GPQA Diamond | 196 | 0.15 |
-| CLadder | 5,000 | 0.15 |
+| WinoGrande, NLI4CT, HoVer claim verification | | 0.16 |
+| GPQA Diamond, CLadder | | 0.15 |
 | Humicroedit | 2,628 | 0.14 |
-| BBH fixed-option tasks | 5,507 | 0.09 |
+| MMLU | 14,033 | 0.12 |
+| VAST, cfcolor, SATA-Bench | | 0.11 |
+| MuSR | 752 | 0.10 |
+| BBH fixed-option tasks, New Yorker caption matching | | 0.09 |
 | Amazon ESCI | 5,000 | 0.07 |
+| MMLU-Pro, iSarcasmEval, RAGTruth | | 0.06 |
 | ContractNLI | 2,091 | 0.05 |
-| ACOS | 91,092 | 0.03 |
-| ARC-Challenge | 1,172 | 0.03 |
-| BPoMP, HellaSwag | | 0.02 |
+| ACOS, ARC-Challenge | | 0.03 |
+| BPoMP, When2Call MCQ, HellaSwag | | 0.02 |
 | FinEntity, ARC-Easy, BFCL | | 0.01 |
-| Home appliance simulator, BANKING77, API-Bank, CLINC150+OOS | | 0 |
+| Home appliance simulator, API-Bank, BANKING77, CLINC150+OOS, POP909-CL | | 0 |
 
-[TODO: the other 16 benchmarks when the VI run finishes; it is past HellaSwag.]
+SGD/SGD-X stands out. Four in five of its questions trap weak models below chance. That points
+to a systematic cause, such as a bias in how the options are presented or in the keys, more than
+to hard questions. SimpleBench's 0.80 is 8 of 10 questions.
 
 A question below the floor is either a trap (a distractor that attracts weak models) or a wrong
 key; this table can't tell which. On HLE the floor also costs fit: the 3PL's ELBO is about 3,500
@@ -168,7 +178,8 @@ SimpleBench load on neither of the two factors in `nn2p` (`scripts/explore_domai
    the calibration supports.
 4. Refit flagged benchmarks with the constraints relaxed: alpha of either sign and a fitted
    floor. Use NUTS where the benchmark is small enough, for calibrated uncertainty on the flags.
-5. Refit ACOS by VI with more steps, since its ELBO was still rising.
+5. Refit the six unconverged VI fits with more steps: ACOS, PhishNChips (both), SATA-Bench,
+   MMLU, and HellaSwag.
 6. Guard against soft labels. Make `responses()` count or refuse questions whose `correct` is
    null, so a future soft-label benchmark can't drop out without notice. If soft labels appear,
    use the gold probability of the chosen option as a fractional outcome.
