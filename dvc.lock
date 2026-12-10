@@ -308,6 +308,10 @@ stages:
       md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
       size: 281680
       nfiles: 3
+    - path: data/checks/coverage.parquet
+      hash: md5
+      md5: 48c630450e9b1284d77e925fe9b7940a
+      size: 205322
     - path: data/checks/domain_fit.parquet
       hash: md5
       md5: 2ca837f8e62b95f70f2dd32610a9a350
@@ -320,6 +324,10 @@ stages:
       hash: md5
       md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
       size: 76263922
+    - path: data/fits/index_summary.parquet
+      hash: md5
+      md5: 5839a7bc8eef39b949a4ecb912f055e3
+      size: 26185
     - path: data/raw/kit/index-0.3.json
       hash: md5
       md5: 99dc905497d6dca1bf461363ff3aa443
@@ -334,16 +342,16 @@ stages:
       size: 25670
     - path: scripts/build_site.py
       hash: md5
-      md5: 86b391544df2797894bc74d934623e29
-      size: 32130
+      md5: 8b91b6f2a0523498fbc0980af25a772f
+      size: 34151
     - path: scripts/holdout_check.py
       hash: md5
       md5: 5735fdea6a3f8eb3e64f59a4e7ede564
       size: 3305
     - path: site/index.template.html
       hash: md5
-      md5: 9df63a549a6645f4fde6ff078196da85
-      size: 156242
+      md5: 4b3f650b3dd0a19ae01b7a1891e720ae
+      size: 166434
     - path: src/skill_index
       hash: md5
       md5: 150bf5e2fb203f2e5863769413e6b353.dir
@@ -362,8 +370,8 @@ stages:
       nfiles: 7
     - path: site/index.html
       hash: md5
-      md5: 9c786622cae7f913b0fc06593240c155
-      size: 1117035
+      md5: 1778ae8f1c2180db0a15089d2c65889a
+      size: 1127363
   suite:
     cmd: uv run --frozen python scripts/import_suite.py --kit 
       ~/data/decision-index/kit --work ~/data/decision-index/work

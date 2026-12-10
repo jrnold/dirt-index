@@ -173,10 +173,12 @@ stages:
       --release data/release
     deps:
       - data/fits/index.nc
+      - data/fits/index_summary.parquet
       - data/boot/family.nc
       - data/boot/area.nc
       - data/checks/domain_fit.parquet
       - data/checks/domain_fit_models.parquet
+      - data/checks/coverage.parquet
       - data/cells
       - data/raw/runs.csv
       - data/raw/kit/index-0.3.json
