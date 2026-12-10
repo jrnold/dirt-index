@@ -1,6 +1,6 @@
 [project]
 name = "skill-index"
-version = "0.1.0"
+version = "0.2.0"
 description = "DIRT Index (Decision IRT Index): one latent skill per decision model, estimated from Brier scores"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"

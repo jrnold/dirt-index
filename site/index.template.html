@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="One latent skill per decision model, estimated from Brier scores on the Jev Decision Index public suite,">
+<meta name="description" content="One latent capability per decision model, estimated from Brier scores on the Jev Decision Index public suite.">
 <title>DIRT Index</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230072B2'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <script>window.MathJax = { loader: { load: ["ui/safe"] }, svg: { fontCache: "global" }, startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => window.typesetView && window.typesetView()) } };</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +19,8 @@
   --paper: #FFFFFF; --panel: #F5F7F9; --ink: #222222; --ink-2: #595959; --grid: #E3E6EA;
   --ref: #949494; --context: #B3B3B3; --accent: #0072B2; --accent-text: #0072B2;
   --accent-2: #D55E00; --accent-2-text: #C35602; --soft: #DCEAF4; --soft-2: #F8E3D3; --rule: #D9D9D9;
-  --k1: #329ED2; --k2: #E69F00; --k3: #009E73; --k4: #CC79A7; --k5: #A09709; --k6: #8A8A8A;
-  --c1: #0072B2; --c2: #D55E00; --c3: #009E73; --c4: #CC79A7; --c5: #56B4E9; --c6: #E69F00;
+  --k1: #329ED2; --k2: #C68806; --k3: #009E73; --k4: #CC79A7; --k5: #A09709; --k6: #8A8A8A;
+  --c1: #0072B2; --c2: #D55E00; --c3: #009E73; --c4: #CC79A7; --c5: #56B4E9; --c6: #C68806;
   --ct1: #0072B2; --ct2: #C35602; --ct3: #008762; --ct4: #AD5A89; --ct5: #057EAD; --ct6: #9D6C06;
   --sans: "IBM Plex Sans", "Source Sans 3", Helvetica, Arial, sans-serif;
   --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", Helvetica, Arial, sans-serif;
@@ -47,6 +48,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .wrap { max-width: 1100px; margin: 0 auto; padding-block: 24px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 footer { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 12px; }
+.head-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.theme-btn { font-size: 13px; padding: 5px 10px; flex: none; }
 h1 { font: 600 34px/1.1 var(--cond); margin: 8px 0 8px; text-wrap: balance; }
 .status { display: inline-block; vertical-align: middle; font: 600 13px/1 var(--sans); color: var(--accent-text); border: 1px solid currentColor; border-radius: 4px; padding: 4px 8px; margin-left: 6px; }
 h2 { font: 600 22px/1.2 var(--cond); margin: 0 0 6px; text-wrap: balance; }
@@ -73,28 +76,31 @@ input[type=search], select { font: 14px var(--sans); color: var(--ink); backgrou
 #tip b { font-weight: 600; }
 .toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); margin: 2px 0 4px; }
 .toggles input { accent-color: var(--accent); }
-.lede a, .prose a, .note a { color: var(--accent-text); text-underline-offset: 2px; }
+.lede a, .prose a, .note a, .muted a, footer a { color: var(--accent-text); text-underline-offset: 2px; }
 .note { font-size: 13px; color: var(--ink-2); max-width: 75ch; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th { font: 500 12px/1.3 var(--sans); color: var(--ink-2); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; cursor: pointer; user-select: none; vertical-align: bottom; }
 th.num, td.num { text-align: right; }
+.sort-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; white-space: inherit; }
+.row-link { color: inherit; text-decoration: none; }
+.row-link:hover { text-decoration: underline; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 @media (min-width: 601px) { .scroll:has(> table) { overflow-x: visible; } }
-thead th { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 41px); background: var(--paper); z-index: 2; }
+thead th { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h, 39px)); background: var(--paper); z-index: 2; }
 td { padding: 5px 8px; border-bottom: 1px solid var(--grid); font-size: 14px; white-space: nowrap; }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--panel); }
 tr.refrow td { background: var(--soft); }
 tr.refrow td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
 td.name { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
-td.name small { display: block; color: var(--ink-2); font-size: 11.5px; }
-.badge { display: inline-block; font: 500 10.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; padding: 2px 4px; margin-left: 6px; vertical-align: 1px; }
+td.name small { display: block; color: var(--ink-2); font-size: 12px; }
+.badge { display: inline-block; font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--ink); border-radius: 3px; padding: 2px 5px; margin-left: 6px; vertical-align: 1px; }
 .rk { font: 500 13px var(--mono); }
 .rk small, .muted { color: var(--ink-2); font-size: 12px; }
-.tag { display: inline-block; font-size: 11.5px; color: var(--ink-2); background: var(--panel); border-radius: 3px; padding: 1px 6px; margin-right: 4px; }
-svg text { fill: var(--ink-2); font: 11.5px var(--sans); }
+.tag { display: inline-block; font-size: 12px; color: var(--ink-2); background: var(--panel); border-radius: 3px; padding: 1px 6px; margin-right: 4px; }
+svg text { fill: var(--ink-2); font: 12px var(--sans); }
 svg .t-ink { fill: var(--ink); }
 .two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
 @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 28px; } }
@@ -104,6 +110,7 @@ svg .t-ink { fill: var(--ink); }
 .defs-compact dt { font-weight: 600; color: var(--ink); }
 .defs-compact dt::after { content: ". "; }
 .ixc { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; align-items: start; margin: 8px 0 24px; }
+.ixc > div { min-width: 0; }
 .ixc svg { width: 100%; min-width: 620px; display: block; }
 .ixc svg text.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
 .ixset { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
@@ -145,6 +152,7 @@ code { font: 13px var(--mono); }
 table.why td { white-space: normal; vertical-align: top; font-size: 13.5px; cursor: default; }
 table.why tbody tr { cursor: default; }
 table.why td:first-child { font-weight: 500; min-width: 150px; }
+table.why.compact td:first-child, table.why.compact th:first-child { min-width: 0; width: 1%; text-align: right; }
 table.why th { cursor: default; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin: 4px 0; }
 .legend button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -157,6 +165,7 @@ section[hidden] { display: none !important; }
 .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 60px); font-size: 13px; line-height: 1.35; }
 .toc b { display: block; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 4px 0 8px; }
 .toc a { display: block; color: var(--ink-2); text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid var(--rule); }
+.toc a.sub { padding-left: 20px; font-size: 12.5px; }
 .toc a:hover, .toc a:focus-visible { color: var(--ink); border-left-color: var(--accent); }
 #method-body h3 { scroll-margin-top: 60px; }
 details.more-math { border: 1px solid var(--rule); border-radius: 4px; padding: 0 14px; margin: 18px 0; }
@@ -170,10 +179,13 @@ details.more-math[open] { padding-bottom: 8px; }
 <body>
 
 <div class="wrap">
-  <h1>DIRT Index <span class="status">Alpha</span></h1>
+  <div class="head-row">
+    <h1>DIRT Index <span class="status">Alpha</span></h1>
+    <button class="btn theme-btn" id="theme-toggle" type="button" aria-label="Switch color theme">Dark</button>
+  </div>
 
   <p class="lede" id="lede">
-    The DIRT (Decision IRT) Index measures the underlying skill of decision models across many kinds of task. It combines each model's scores on the 39 benchmarks of the <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> into one number, in which the benchmarks that do most to tell models apart have the most influence.
+    The DIRT (Decision IRT) Index measures the underlying capability of decision models across many kinds of task. It combines each model's scores on 34 of the 39 benchmarks of the <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> into one number, in which the benchmarks that do most to tell models apart have the most influence.
   </p>
   <p class="muted" id="version"></p>
   <div class="facts" id="facts"></div>
@@ -183,7 +195,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <a href="#domains" data-view="domains">Domains</a>
     <a href="#benchmark" data-view="benchmark">Benchmark profiles</a>
     <a href="#model" data-view="model">Model profiles</a>
-    <a href="#compare" data-view="compare">Compare Models</a>
+    <a href="#compare" data-view="compare">Compare models</a>
     <a href="#method" data-view="method">Methodology</a>
   </nav>
 
@@ -195,7 +207,7 @@ details.more-math[open] { padding-bottom: 8px; }
       <select id="lb-org" aria-label="Filter by organization"></select>
       <div class="ivgroup"><span class="muted" id="iv-label">90% interval</span>
       <div class="seg" role="group" aria-labelledby="iv-label">
-        <button data-iv="post" aria-pressed="true" title="Posterior intervals from the model fit on the 39 benchmarks in the index">Same benchmarks</button>
+        <button data-iv="post" aria-pressed="true" title="Posterior intervals from the model fit on the 34 benchmarks in the index">Same benchmarks</button>
         <button data-iv="boot" aria-pressed="false" title="Approximate posterior intervals from reweighting the benchmark families at random (a Bayesian bootstrap) and refitting. Allows for new benchmarks in the same domains.">New benchmarks</button>
         <button data-iv="area" aria-pressed="false" title="Approximate posterior intervals from reweighting the five domains at random (a Bayesian bootstrap) and refitting. Allows for new domains.">New domains</button>
       </div></div>
@@ -207,10 +219,11 @@ details.more-math[open] { padding-bottom: 8px; }
     <p class="note" id="lb-note"></p>
     <dl class="note defs">
       <dt>Index</dt><dd>The share of a 50/50 guess's error that the model removes, on an imaginary benchmark of yes/no questions: 0 is a uniform guess and 100 is perfect. A score of 50 means the model typically leaves 25% on the wrong answer, half of what a 50/50 guess leaves. The scale is set so that Jev 1.14 scores 50. Each point is half a percentage point of probability moved from the wrong answer to the right one.</dd>
-      <dt>Uniform guess</dt><dd>A reference row, not a fitted model: a reference that puts equal probability on every option of every question (1/K for K options). Brier skill is measured against it, so it scores 0 on every benchmark, and it defines the index's 0: its index is exactly 0, with no interval.</dd>
-      <dt>Resolution index</dt><dd>The index the model would have if it were perfectly calibrated: its skill worked out again from recalibrated Brier scores, with the benchmark curves unchanged. Higher is better.</dd>
+      <dt>Uniform guess</dt><dd>A baseline row (shown near index 0 when all models are shown, or when searched), not a fitted model: it puts equal probability on every option of every question (1/K for K options). Brier skill is measured against it, so it scores 0 on every benchmark, and it defines the index's 0: its index is exactly 0, with no interval.</dd>
+      <dt>Base-rate model</dt><dd>A second baseline row (shown near index 0 when all models are shown, or when searched), not a fitted model: it states each benchmark's overall answer frequencies on every question. Models below it do worse than knowing only how common each answer is.</dd>
+      <dt>Resolution index</dt><dd>The index the model would have if it were perfectly calibrated: its capability worked out again from recalibrated Brier scores, with the benchmark curves unchanged. Higher is better.</dd>
       <dt>Calibration cost</dt><dd>The index points the model loses because its stated probabilities miss the rates it achieves. Lower is better. Index = resolution index − calibration cost.</dd>
-      <dt>× better than guessing</dt><dd>How many times less probability the model typically leaves on the wrong answer than a uniform guess, which puts equal probability on every option. On the reference yes/no benchmark the guess is 50/50. The ratio is 1 / (1 − index/100). Index 0 is 1.0×, index 50 is 2.0×.</dd>
+      <dt>× better than guessing</dt><dd>Ratio of a uniform guess's typical wrong-answer probability to the model's, on the reference yes/no benchmark: 1 / (1 − index/100). Index 0 is 1.0× (same as a 50/50 guess) and index 50 is 2.0× (half as much probability left on the wrong answer).</dd>
       <dt>Size</dt><dd>Parameter count as the Jev Decision Index lists it; * marks an estimate.</dd>
       <dt>Reference</dt><dd>Jev 1.14 is fitted like every other model, but the scale puts it at exactly 50 in every draw, so its index has no interval. Its rank still has one, because the other models move around it.</dd>
     </dl>
@@ -218,15 +231,17 @@ details.more-math[open] { padding-bottom: 8px; }
     <p class="note" id="sz-note"></p>
     <div class="legend"><span><span class="dot" style="background:var(--accent)"></span>on the frontier</span><span><span class="dot" style="background:var(--ref)"></span>other models</span></div>
     <div class="toggles"><label><input type="checkbox" id="t-iv"> 90% intervals</label><label><input type="checkbox" id="t-front" checked> Frontier line</label></div>
+    <p class="note scroll-hint">Scroll the chart sideways to see the full range.</p>
     <div class="scroll"><svg id="sz" class="wide" viewBox="0 0 900 440" role="img" style="width:100%;--mw:800px"></svg></div>
     <h3 id="rescal">Resolution index and calibration cost</h3>
     <p class="note">Each dot is a model. Across is the index it would have if it were perfectly calibrated; up is fewer index points lost to miscalibration, so the best models are at the top right. The index is the first minus the second, so models on one diagonal have the same index. Click a dot for the model's profile.</p>
     <div class="legend"><span><span class="dot" style="background:var(--accent);opacity:.6"></span>one model</span><span><span class="dot" style="background:var(--ink)"></span><span id="rc-ref"></span></span><span><span class="sw" style="background:var(--ref);height:1px"></span>equal index</span></div>
+    <p class="note scroll-hint">Scroll the chart sideways to see the full range.</p>
     <div class="scroll"><svg id="rc" class="wide" viewBox="0 0 900 480" role="img" style="width:100%;--mw:800px"></svg></div>
     <h3>From index to benchmark scores</h3>
     <p class="note" id="ix-note"></p>
     <div class="ixc">
-      <div class="scroll"><svg id="ix" viewBox="0 0 800 480" role="img"></svg></div>
+      <div><p class="note scroll-hint">Scroll the chart sideways to see the full range.</p><div class="scroll"><svg id="ix" viewBox="0 0 800 480" role="img"></svg></div></div>
       <div class="ixset" role="group" aria-label="Benchmarks to plot">
         <div class="ixset-head"><span>Benchmarks</span><button id="ix-reset" type="button">Reset</button></div>
         <div class="muted" id="ix-count" role="status"></div>
@@ -240,6 +255,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <h3>Difficulty and slope</h3>
     <p class="note" id="dd-note"></p>
     <div class="legend" id="dd-legend"></div>
+    <p class="note scroll-hint">Scroll the chart sideways to see the full range.</p>
     <div class="scroll"><svg id="dd" class="wide" viewBox="0 0 900 400" role="img" style="width:100%;--mw:800px"></svg></div>
     <h3>Influence and fit</h3>
     <p class="note" id="bi-note"></p>
@@ -251,10 +267,10 @@ details.more-math[open] { padding-bottom: 8px; }
     <div class="scroll"><table id="bi"><thead></thead><tbody></tbody></table></div>
     <div class="controls lb-more"><span class="muted" id="bi-count" role="status"></span><button id="bi-clear" type="button">Clear filters</button></div>
     <dl class="defs-compact">
-      <div><dt>Influence</dt><dd>How much the benchmark counted in the fit: its share of the information about skill. It is a result of the model, not set by hand, and the index isn't a weighted average of scores. Steep curves, small errors and many models raise it, and a benchmark counts for more at the skill levels where its curve is steep. The benchmarks' influence adds to 100%.</dd></div>
-      <div><dt>Slope</dt><dd>How steeply the curve rises with skill (α in the Methodology tab). Steeper curves separate models more.</dd></div>
+      <div><dt>Influence</dt><dd>How much the benchmark counted in the fit: its share of the information about capability. It is a result of the model, not set by hand, and the index isn't a weighted average of scores. Steep curves, small errors and many models raise it, and a benchmark counts for more at the capability levels where its curve is steep. The benchmarks' influence adds to 100%.</dd></div>
+      <div><dt>Slope</dt><dd>How steeply the curve rises with capability (α in the Methodology tab). Steeper curves separate models more.</dd></div>
       <div><dt>Difficulty</dt><dd>The index a model needs for an expected Brier skill of 50 on this benchmark, halfway between a uniform guess and perfect, so it compares directly with the leaderboard's scores. A model whose index is above a benchmark's difficulty is expected to score above 50 on it. Near −100, nearly every model clears 50; near 100, almost none does. Not the Methodology tab's δ.</dd></div>
-      <div><dt>Brier Skill: Median Model</dt><dd>The middle model's raw score: 0 is a uniform guess, 100 is perfect.</dd></div>
+      <div><dt>Median Brier skill</dt><dd>The middle model's raw score: 0 is a uniform guess, 100 is perfect.</dd></div>
       <div><dt>Noise SD</dt><dd>Typical scatter around the curve beyond sampling noise, in Brier skill points (τ in the Methodology tab). Higher noise means the model fits the benchmark worse, so it has less influence.</dd></div>
       <div><dt>Number of models</dt><dd>How many models were scored on it.</dd></div>
     </dl>
@@ -263,17 +279,18 @@ details.more-math[open] { padding-bottom: 8px; }
   <section id="v-domains" hidden>
     <h2>Domains</h2>
     <div id="df-wrap" hidden>
-    <h3>Does one skill fit every domain?</h3>
+    <h3>Does one capability fit every domain?</h3>
     <p class="note" id="df-note"></p>
     <div class="scroll"><table id="df"><thead></thead><tbody></tbody></table></div>
     <p class="note" id="df-weights-note"></p>
     <dl class="defs-compact">
-      <div><dt>Influence</dt><dd>The sum of its benchmarks' influence: their share of what the fit knows about skill. Like the benchmarks' influence, it is a result of the model, not set by hand. The domains add to 100%.</dd></div>
+      <div><dt>Influence</dt><dd>The sum of its benchmarks' influence: their share of what the fit knows about capability. Like the benchmarks' influence, it is a result of the model, not set by hand. The domains add to 100%.</dd></div>
       <div><dt>Official index weight</dt><dd>The weight the official Jev Decision Index gives the domain, set by hand.</dd></div>
-      <div><dt>Agreement</dt><dd>Spearman correlation between models' skill from this domain alone and from all the others.</dd></div>
+      <div><dt>Agreement</dt><dd>Spearman correlation between models' capability from this domain alone and from all the others.</dd></div>
     </dl>
     <h3>Each domain's curve</h3>
-    <p class="note">The average of the domain's benchmark curves, weighted by each benchmark's influence, so the benchmarks that tell the index most about skill count most. It reads as the weighted average Brier skill expected of a model with a given index, with a 90% band. A higher curve means the benchmarks that count most are easier, and a steeper one separates models more. Every curve is drawn against the one overall index, so none of them shows a separate skill for the domain.</p>
+    <p class="note">The average of the domain's benchmark curves, weighted by each benchmark's influence, so the benchmarks that tell the index most about capability count most. It reads as the weighted average Brier skill expected of a model with a given index, with a 90% band. A higher curve means the benchmarks that count most are easier, and a steeper one separates models more. Every curve is drawn against the one overall index, so none of them shows a separate capability for the domain.</p>
+    <p class="note scroll-hint">Scroll the chart sideways to see the full range.</p>
     <div class="scroll"><svg id="dc" class="wide" viewBox="0 0 900 420" role="img" style="width:100%;--mw:800px"></svg></div>
     <h3>Each domain against the others</h3>
     <p class="note" id="df-sc-note"></p>
@@ -287,11 +304,12 @@ details.more-math[open] { padding-bottom: 8px; }
     <div class="stat" id="b-stat"></div>
     <p class="note" id="b-note"></p>
     <h3>Brier skill by index</h3>
-    <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>posterior median, 90% band</span><span><span class="dot" style="background:var(--accent);opacity:.55"></span>one model's score (hover for details)</span><span><span class="sw" style="background:var(--ref);height:1px"></span>the other benchmarks' curves</span></div>
+    <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>posterior median, 90% band</span><span><span class="dot" style="background:var(--accent);opacity:.55"></span>one model's score (hover for details)</span><span><span class="dot" style="background:var(--ink)"></span><span class="ref-lbl"></span></span><span><span class="sw" style="background:var(--ref);height:1px"></span>the other benchmarks' curves</span></div>
     <div class="toggles"><label><input type="checkbox" id="t-pts" checked> Models' scores</label><label><input type="checkbox" id="t-ref" checked> Other benchmarks' curves</label></div>
+    <p class="note scroll-hint">Scroll the chart sideways to see the full range.</p>
     <div class="scroll"><svg id="b-ss" class="wide" viewBox="0 0 560 330" role="img" style="width:100%;max-width:760px;--mw:500px"></svg></div>
     <h3>Models on this benchmark</h3>
-    <p class="note">Predicted is the benchmark's fitted curve at the model's skill, and the gap is the measured Brier skill minus that. Click a row for the model's profile.</p>
+    <p class="note">Predicted is the benchmark's fitted curve at the model's capability, and the gap is the measured Brier skill minus that. Click a row for the model's profile.</p>
     <div class="scroll"><table id="b-tab"><thead></thead><tbody></tbody></table></div>
     <div class="controls lb-more"><span class="muted" id="b-count" role="status"></span><button id="b-all" type="button"></button></div>
   </section>
@@ -299,18 +317,20 @@ details.more-math[open] { padding-bottom: 8px; }
   <section id="v-model" hidden>
     <div class="controls"><label for="m-sel" class="muted">Model</label><select id="m-sel"></select><button class="btn" id="m-cmp" type="button">Compare with another model</button></div>
     <h2 id="m-title"></h2>
+    <p class="muted" id="m-meta" style="margin:-2px 0 10px"></p>
     <div class="stat" id="m-stat"></div>
     <h3>Relative performance on benchmarks</h3>
     <p class="note" id="m-fit-note"></p>
     <p class="note" id="m-note"></p>
-    <div class="legend"><span><span class="dot" style="background:var(--ink-2)"></span>measured Brier skill</span><span><span class="tick"></span>predicted from the model's skill</span><span><span class="sw" style="background:var(--accent)"></span>scored above its prediction</span><span><span class="sw" style="background:var(--accent-2)"></span>scored below</span></div>
+    <div class="legend"><span><span class="dot" style="background:var(--accent)"></span><span class="sw" style="background:var(--accent)"></span>scored above prediction</span><span><span class="dot" style="background:var(--accent-2)"></span><span class="sw" style="background:var(--accent-2)"></span>scored below</span><span><span class="tick"></span>predicted from capability</span></div>
     <p class="note scroll-hint">Scroll the chart sideways to see every benchmark's score.</p>
     <div class="scroll"><svg id="m-chart" role="img" style="width:100%;min-width:520px"></svg></div>
     <h3>Resolution and miscalibration</h3>
-    <div class="controls"><label for="cal-sel" class="muted">Benchmark</label><select id="cal-sel"></select></div>
-    <div class="legend"><span><span class="sw" style="background:var(--ref);height:1px"></span>equal Brier skill (resolution minus miscalibration)</span><span><span class="dot" style="background:var(--accent)"></span><span id="cal-name"></span></span><span><span class="dot" style="background:var(--ref)"></span>other models</span></div>
-    <div class="scroll"><svg id="b-cal" class="wide" viewBox="0 0 760 420" role="img" style="width:100%;max-width:760px;--mw:680px"></svg></div>
     <p class="note">Measured, not fitted: each model's resolution (how much its stated probabilities gain over a uniform guess by separating the answers, counting what knowing the base rate alone gains) and miscalibration (how far its stated probabilities miss the rates it achieves). Brier skill is the first minus the second, so models on one diagonal tie and the best are at the top right.</p>
+    <div class="controls"><label for="cal-sel" class="muted">Benchmark</label><select id="cal-sel"></select></div>
+    <div class="legend"><span><span class="sw" style="background:var(--ref);height:1px"></span>equal Brier skill (resolution minus miscalibration)</span><span><span class="dot" style="background:var(--accent)"></span><span id="cal-name"></span></span><span><span class="dot" style="background:var(--ink)"></span><span class="ref-lbl"></span></span><span><span class="dot" style="background:var(--ref)"></span>other models</span></div>
+    <p class="note scroll-hint">Scroll the chart sideways to see the full range.</p>
+    <div class="scroll"><svg id="b-cal" class="wide" viewBox="0 0 760 420" role="img" style="width:100%;max-width:760px;--mw:680px"></svg></div>
   </section>
 
   <section id="v-compare" hidden>
@@ -321,7 +341,7 @@ details.more-math[open] { padding-bottom: 8px; }
       <label for="c-b" class="muted">Model B</label><select id="c-b"></select>
       <div class="ivgroup"><span class="muted" id="civ-label">90% interval</span>
       <div class="seg" role="group" aria-labelledby="civ-label">
-        <button data-civ="post" aria-pressed="true" title="Posterior intervals from the model fit on the 39 benchmarks in the index">Same benchmarks</button>
+        <button data-civ="post" aria-pressed="true" title="Posterior intervals from the model fit on the 34 benchmarks in the index">Same benchmarks</button>
         <button data-civ="boot" aria-pressed="false" title="Approximate posterior intervals from reweighting the benchmark families at random (a Bayesian bootstrap) and refitting. Allows for new benchmarks in the same domains.">New benchmarks</button>
         <button data-civ="area" aria-pressed="false" title="Approximate posterior intervals from reweighting the five domains at random (a Bayesian bootstrap) and refitting. Allows for new domains.">New domains</button>
       </div></div>
@@ -333,6 +353,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <div class="scroll"><svg id="c-gap" class="wide" viewBox="0 0 760 214" role="img" style="width:100%;max-width:760px;--mw:680px"></svg></div>
     <h3>Benchmark by benchmark</h3>
     <p class="note" id="c-bench-note"></p>
+    <div class="legend"><span><span class="sw" style="background:var(--accent)"></span><span id="c-leg-a">Model A</span> higher</span><span><span class="sw" style="background:var(--accent-2)"></span><span id="c-leg-b">Model B</span> higher</span><span><span class="tick"></span>predicted gap from capabilities</span></div>
     <p class="note scroll-hint">Scroll the chart sideways to see every benchmark's score.</p>
     <div class="scroll"><svg id="c-bench" role="img" style="width:100%;min-width:520px"></svg></div>
     <p class="note" id="c-only"></p>
@@ -341,14 +362,14 @@ details.more-math[open] { padding-bottom: 8px; }
   <section id="v-method" hidden class="method">
     <div class="prose" id="method-body">
     <h2>How the index is built</h2>
-    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general skill for decision models, built from 39 benchmarks. It estimates how hard each benchmark is and how skilled each model is together, by comparing models wherever they ran the same benchmarks. Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 39 to be placed on the scale.</p>
+    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general capability for decision models, built from 34 benchmarks. It estimates how hard each benchmark is and how capable each model is together, by comparing models wherever they ran the same benchmarks. Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 34 to be placed on the scale.</p>
     <p>This estimation methodology is based on <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory (IRT)</a>, hence the extremely clever acronym for this index. IRT has previously been applied to LLM benchmarks in the <a href="https://epoch.ai/eci?view=graph&amp;tab=release-date" target="_blank" rel="noopener">Epoch Capabilities Index (ECI)</a>.</p>
-    <p>There are three steps: score each model on each benchmark, estimate skill from those scores, and put skill on a 0 to 100 scale.</p>
+    <p>There are three steps: score each model on each benchmark, estimate capability from those scores, and put capability on a 0 to 100 scale.</p>
 
     <h3>The score on each benchmark</h3>
-    <p>A model's result on a benchmark is its mean <a href="https://en.wikipedia.org/wiki/Brier_score" target="_blank" rel="noopener">Brier score</a>: the squared distance between the probabilities it stated and the right answers, averaged over questions. For model <i>j</i> on benchmark <i>b</i>,</p>
+    <p>A model's result on a benchmark is its mean <a href="https://en.wikipedia.org/wiki/Brier_score" target="_blank" rel="noopener">Brier score</a>: the squared distance between the probabilities it stated and the right answers, averaged over questions. For model \(j\) on benchmark \(b\),</p>
     <div class="math">\[ \mathrm{BS}_{jb} = \frac{1}{N_{jb}} \sum_{i=1}^{N_{jb}} \sum_{k=1}^{K_i} \left(p_{jik} - y_{ik}\right)^2 \]</div>
-    <p>Here \(p_{jik}\) is the probability the model put on option <i>k</i> of question <i>i</i>, \(y_{ik}\) is 1 for the right answer and 0 for the others, \(K_i\) is the number of options, and \(N_{jb}\) is the number of the benchmark's scored questions the model answered. Lower is better: 0 is perfect, and 2 is the worst possible, all the probability on a wrong answer every time. On a yes/no question, 80% on the right answer scores 0.2² + 0.2² = 0.08, and 50/50 scores 0.5.</p>
+    <p>Here \(p_{jik}\) is the probability the model put on option \(k\) of question \(i\), \(y_{ik}\) is 1 for the right answer and 0 for the others, \(K_i\) is the number of options, and \(N_{jb}\) is the number of the benchmark's scored questions the model answered. Lower is better: 0 is perfect, and 2 is the worst possible, all the probability on a wrong answer every time. On a yes/no question, 80% on the right answer scores \(0.2^2 + 0.2^2 = 0.08\), and 50/50 scores 0.5.</p>
     <p>The index uses the Brier score because:</p>
     <ul>
       <li><b>It is a proper score.</b> A model scores best on average by stating the probabilities it believes, so it can't gain by exaggerating or hedging.</li>
@@ -357,85 +378,87 @@ details.more-math[open] { padding-bottom: 8px; }
     </ul>
     <p>Benchmarks differ in their number of options, so the page's charts show <b>Brier skill</b>, the score relative to a uniform guess, in points:</p>
     <div class="math">\[ S_{jb} = 100\left(1 - \frac{\mathrm{BS}_{jb}}{C_b}\right) \]</div>
-    <p>\(C_b\) is the Brier score of putting equal probability on every option: 1 − 1/K for K options, averaged over the benchmark's questions. 100 is perfect, 0 matches a uniform guess, and below 0 is worse than one.</p>
+    <p>\(C_b\) is the Brier score of putting equal probability on every option: \(1 - 1/K\) for \(K\) options, averaged over the benchmark's questions. 100 is perfect, 0 matches a uniform guess, and below 0 is worse than one.</p>
 
-    <h3>From scores to skill</h3>
-    <p>Each model has one latent skill θ<sub>j</sub>. Each benchmark has a curve that turns skill into an expected Brier score, with a <b>location</b> δ<sub>b</sub> (higher is harder) and a <b>slope</b> α<sub>b</sub>:</p>
+    <h3>From scores to capability</h3>
+    <p>Each model has one latent capability \(\theta_j\). Each benchmark has a curve that turns capability into an expected Brier score, with a <b>location</b> \(\delta_b\) (higher is harder) and a <b>slope</b> \(\alpha_b\):</p>
     <div class="math">\[ \frac{\text{expected }\mathrm{BS}_{jb}}{2} = \operatorname{logit}^{-1}\!\big(\alpha_b\,(\delta_b - \theta_j)\big) \]</div>
-    <p>A steep benchmark separates models sharply over a narrow range of skill. On a flat one, skill barely moves the score, so it says little about skill and has little influence. This is the two-parameter logistic model of <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory</a>, used for exams that give different students different questions: here the benchmarks are the questions and the models are the students. All skills, locations and slopes are estimated together, and none is set by hand.</p>
+    <p>A steep benchmark separates models sharply over a narrow range of capability. On a flat one, capability barely moves the score, so it says little about capability and has little influence. This is the two-parameter logistic model of <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory</a>, used for exams that give different students different questions: here the benchmarks are the questions and the models are the students. All capability parameters, locations and slopes are estimated together, and none is set by hand.</p>
     <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:8px 0 4px">
       <figure style="margin:0">
-<svg viewBox="0 0 420 250" role="img" aria-label="Steep against flat (same difficulty)" style="width:100%;max-width:420px">
+<svg viewBox="0 -14 420 264" role="img" aria-label="Steep against flat (same difficulty)" style="width:100%;max-width:420px">
 <rect x="73.1" y="26" width="276.6" height="188" fill="var(--panel)"/>
-<line x1="44" x2="408" y1="214.0" y2="214.0" stroke="var(--grid)"/><text x="38" y="218.0" text-anchor="end">-100</text>
+<line x1="44" x2="408" y1="214.0" y2="214.0" stroke="var(--grid)"/><text x="38" y="218.0" text-anchor="end">−100</text>
 <line x1="44" x2="408" y1="120.0" y2="120.0" stroke="var(--grid)"/><text x="38" y="124.0" text-anchor="end">0</text>
 <line x1="44" x2="408" y1="73.0" y2="73.0" stroke="var(--grid)"/><text x="38" y="77.0" text-anchor="end">50</text>
 <line x1="44" x2="408" y1="26.0" y2="26.0" stroke="var(--grid)"/><text x="38" y="30.0" text-anchor="end">100</text>
-<text x="80.4" y="230" text-anchor="middle">-2</text>
-<text x="153.2" y="230" text-anchor="middle">-1</text>
+<text x="80.4" y="230" text-anchor="middle">−2</text>
+<text x="153.2" y="230" text-anchor="middle">−1</text>
 <text x="226.0" y="230" text-anchor="middle">0</text>
 <text x="298.8" y="230" text-anchor="middle">1</text>
 <text x="371.6" y="230" text-anchor="middle">2</text>
-<text x="226" y="246" text-anchor="middle">latent skill θ (shaded: the models' range)</text>
-<text x="44" y="14" class="t-ink" style="font-weight:600">Steep against flat (same difficulty)</text>
+<text x="226" y="246" text-anchor="middle">latent capability θ (shaded: the models' range)</text>
+<text x="44" y="-1" class="t-ink" style="font-weight:600">Steep against flat (same difficulty)</text>
+<text x="4" y="14">Brier skill, points</text>
 <path d="M179.6,210.9 L180.5,207.3 L181.4,203.8 L182.3,200.3 L183.2,196.8 L184.1,193.3 L185.1,189.8 L186.0,186.4 L186.9,182.9 L187.8,179.5 L188.7,176.1 L189.6,172.8 L190.5,169.4 L191.4,166.1 L192.3,162.8 L193.2,159.6 L194.2,156.4 L195.1,153.2 L196.0,150.1 L196.9,147.0 L197.8,143.9 L198.7,140.9 L199.6,137.9 L200.5,135.0 L201.4,132.1 L202.3,129.3 L203.2,126.5 L204.2,123.8 L205.1,121.1 L206.0,118.4 L206.9,115.8 L207.8,113.3 L208.7,110.8 L209.6,108.4 L210.5,106.0 L211.4,103.7 L212.3,101.4 L213.3,99.1 L214.2,97.0 L215.1,94.8 L216.0,92.7 L216.9,90.7 L217.8,88.7 L218.7,86.8 L219.6,84.9 L220.5,83.1 L221.4,81.3 L222.4,79.5 L223.3,77.8 L224.2,76.2 L225.1,74.6 L226.0,73.0 L226.9,71.5 L227.8,70.0 L228.7,68.6 L229.6,67.2 L230.5,65.8 L231.5,64.5 L232.4,63.2 L233.3,62.0 L234.2,60.8 L235.1,59.6 L236.0,58.5 L236.9,57.4 L237.8,56.3 L238.7,55.3 L239.7,54.3 L240.6,53.3 L241.5,52.4 L242.4,51.5 L243.3,50.6 L244.2,49.8 L245.1,48.9 L246.0,48.2 L246.9,47.4 L247.8,46.6 L248.8,45.9 L249.7,45.2 L250.6,44.6 L251.5,43.9 L252.4,43.3 L253.3,42.7 L254.2,42.1 L255.1,41.5 L256.0,41.0 L256.9,40.4 L257.9,39.9 L258.8,39.4 L259.7,39.0 L260.6,38.5 L261.5,38.0 L262.4,37.6 L263.3,37.2 L264.2,36.8 L265.1,36.4 L266.0,36.0 L267.0,35.7 L267.9,35.3 L268.8,35.0 L269.7,34.7 L270.6,34.4 L271.5,34.1 L272.4,33.8 L273.3,33.5 L274.2,33.2 L275.1,33.0 L276.0,32.7 L277.0,32.5 L277.9,32.2 L278.8,32.0 L279.7,31.8 L280.6,31.6 L281.5,31.4 L282.4,31.2 L283.3,31.0 L284.2,30.8 L285.1,30.6 L286.1,30.5 L287.0,30.3 L287.9,30.1 L288.8,30.0 L289.7,29.9 L290.6,29.7 L291.5,29.6 L292.4,29.4 L293.3,29.3 L294.2,29.2 L295.2,29.1 L296.1,29.0 L297.0,28.9 L297.9,28.8 L298.8,28.7 L299.7,28.6 L300.6,28.5 L301.5,28.4 L302.4,28.3 L303.4,28.2 L304.3,28.1 L305.2,28.0 L306.1,28.0 L307.0,27.9 L307.9,27.8 L308.8,27.8 L309.7,27.7 L310.6,27.6 L311.5,27.6 L312.4,27.5 L313.4,27.5 L314.3,27.4 L315.2,27.4 L316.1,27.3 L317.0,27.3 L317.9,27.2 L318.8,27.2 L319.7,27.1 L320.6,27.1 L321.6,27.0 L322.5,27.0 L323.4,27.0 L324.3,26.9 L325.2,26.9 L326.1,26.9 L327.0,26.8 L327.9,26.8 L328.8,26.8 L329.7,26.7 L330.6,26.7 L331.6,26.7 L332.5,26.7 L333.4,26.6 L334.3,26.6 L335.2,26.6 L336.1,26.6 L337.0,26.6 L337.9,26.5 L338.8,26.5 L339.8,26.5 L340.7,26.5 L341.6,26.5 L342.5,26.4 L343.4,26.4 L344.3,26.4 L345.2,26.4 L346.1,26.4 L347.0,26.4 L347.9,26.4 L348.9,26.3 L349.8,26.3 L350.7,26.3 L351.6,26.3 L352.5,26.3 L353.4,26.3 L354.3,26.3 L355.2,26.3 L356.1,26.3 L357.0,26.2 L357.9,26.2 L358.9,26.2 L359.8,26.2 L360.7,26.2 L361.6,26.2 L362.5,26.2 L363.4,26.2 L364.3,26.2 L365.2,26.2 L366.1,26.2 L367.1,26.2 L368.0,26.2 L368.9,26.1 L369.8,26.1 L370.7,26.1 L371.6,26.1 L372.5,26.1 L373.4,26.1 L374.3,26.1 L375.2,26.1 L376.1,26.1 L377.1,26.1 L378.0,26.1 L378.9,26.1 L379.8,26.1 L380.7,26.1 L381.6,26.1 L382.5,26.1 L383.4,26.1 L384.3,26.1 L385.2,26.1 L386.2,26.1 L387.1,26.1 L388.0,26.1 L388.9,26.1 L389.8,26.1 L390.7,26.1 L391.6,26.1 L392.5,26.1 L393.4,26.1 L394.4,26.1 L395.3,26.1 L396.2,26.0 L397.1,26.0 L398.0,26.0 L398.9,26.0 L399.8,26.0 L400.7,26.0 L401.6,26.0 L402.5,26.0 L403.4,26.0 L404.4,26.0 L405.3,26.0 L406.2,26.0 L407.1,26.0 L408.0,26.0" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
 <path d="M44.0,90.7 L44.9,90.6 L45.8,90.5 L46.7,90.4 L47.6,90.3 L48.5,90.2 L49.5,90.1 L50.4,90.0 L51.3,89.9 L52.2,89.8 L53.1,89.7 L54.0,89.6 L54.9,89.5 L55.8,89.4 L56.7,89.3 L57.6,89.2 L58.6,89.1 L59.5,89.0 L60.4,88.9 L61.3,88.8 L62.2,88.7 L63.1,88.6 L64.0,88.5 L64.9,88.4 L65.8,88.3 L66.8,88.2 L67.7,88.1 L68.6,88.0 L69.5,87.9 L70.4,87.8 L71.3,87.7 L72.2,87.6 L73.1,87.6 L74.0,87.5 L74.9,87.4 L75.8,87.3 L76.8,87.2 L77.7,87.1 L78.6,87.0 L79.5,86.9 L80.4,86.8 L81.3,86.7 L82.2,86.6 L83.1,86.5 L84.0,86.4 L85.0,86.3 L85.9,86.2 L86.8,86.1 L87.7,86.0 L88.6,85.9 L89.5,85.8 L90.4,85.7 L91.3,85.6 L92.2,85.6 L93.1,85.5 L94.1,85.4 L95.0,85.3 L95.9,85.2 L96.8,85.1 L97.7,85.0 L98.6,84.9 L99.5,84.8 L100.4,84.7 L101.3,84.6 L102.2,84.5 L103.2,84.4 L104.1,84.3 L105.0,84.2 L105.9,84.2 L106.8,84.1 L107.7,84.0 L108.6,83.9 L109.5,83.8 L110.4,83.7 L111.3,83.6 L112.2,83.5 L113.2,83.4 L114.1,83.3 L115.0,83.2 L115.9,83.2 L116.8,83.1 L117.7,83.0 L118.6,82.9 L119.5,82.8 L120.4,82.7 L121.3,82.6 L122.3,82.5 L123.2,82.4 L124.1,82.3 L125.0,82.2 L125.9,82.2 L126.8,82.1 L127.7,82.0 L128.6,81.9 L129.5,81.8 L130.4,81.7 L131.4,81.6 L132.3,81.5 L133.2,81.4 L134.1,81.4 L135.0,81.3 L135.9,81.2 L136.8,81.1 L137.7,81.0 L138.6,80.9 L139.6,80.8 L140.5,80.7 L141.4,80.7 L142.3,80.6 L143.2,80.5 L144.1,80.4 L145.0,80.3 L145.9,80.2 L146.8,80.1 L147.7,80.0 L148.6,80.0 L149.6,79.9 L150.5,79.8 L151.4,79.7 L152.3,79.6 L153.2,79.5 L154.1,79.4 L155.0,79.4 L155.9,79.3 L156.8,79.2 L157.8,79.1 L158.7,79.0 L159.6,78.9 L160.5,78.8 L161.4,78.8 L162.3,78.7 L163.2,78.6 L164.1,78.5 L165.0,78.4 L165.9,78.3 L166.9,78.2 L167.8,78.2 L168.7,78.1 L169.6,78.0 L170.5,77.9 L171.4,77.8 L172.3,77.7 L173.2,77.7 L174.1,77.6 L175.0,77.5 L175.9,77.4 L176.9,77.3 L177.8,77.2 L178.7,77.2 L179.6,77.1 L180.5,77.0 L181.4,76.9 L182.3,76.8 L183.2,76.7 L184.1,76.7 L185.1,76.6 L186.0,76.5 L186.9,76.4 L187.8,76.3 L188.7,76.3 L189.6,76.2 L190.5,76.1 L191.4,76.0 L192.3,75.9 L193.2,75.8 L194.2,75.8 L195.1,75.7 L196.0,75.6 L196.9,75.5 L197.8,75.4 L198.7,75.4 L199.6,75.3 L200.5,75.2 L201.4,75.1 L202.3,75.0 L203.2,75.0 L204.2,74.9 L205.1,74.8 L206.0,74.7 L206.9,74.6 L207.8,74.6 L208.7,74.5 L209.6,74.4 L210.5,74.3 L211.4,74.2 L212.3,74.2 L213.3,74.1 L214.2,74.0 L215.1,73.9 L216.0,73.9 L216.9,73.8 L217.8,73.7 L218.7,73.6 L219.6,73.5 L220.5,73.5 L221.4,73.4 L222.4,73.3 L223.3,73.2 L224.2,73.2 L225.1,73.1 L226.0,73.0 L226.9,72.9 L227.8,72.8 L228.7,72.8 L229.6,72.7 L230.5,72.6 L231.5,72.5 L232.4,72.5 L233.3,72.4 L234.2,72.3 L235.1,72.2 L236.0,72.2 L236.9,72.1 L237.8,72.0 L238.7,71.9 L239.7,71.9 L240.6,71.8 L241.5,71.7 L242.4,71.6 L243.3,71.6 L244.2,71.5 L245.1,71.4 L246.0,71.3 L246.9,71.3 L247.8,71.2 L248.8,71.1 L249.7,71.0 L250.6,71.0 L251.5,70.9 L252.4,70.8 L253.3,70.7 L254.2,70.7 L255.1,70.6 L256.0,70.5 L256.9,70.4 L257.9,70.4 L258.8,70.3 L259.7,70.2 L260.6,70.1 L261.5,70.1 L262.4,70.0 L263.3,69.9 L264.2,69.9 L265.1,69.8 L266.0,69.7 L267.0,69.6 L267.9,69.6 L268.8,69.5 L269.7,69.4 L270.6,69.3 L271.5,69.3 L272.4,69.2 L273.3,69.1 L274.2,69.1 L275.1,69.0 L276.0,68.9 L277.0,68.8 L277.9,68.8 L278.8,68.7 L279.7,68.6 L280.6,68.6 L281.5,68.5 L282.4,68.4 L283.3,68.4 L284.2,68.3 L285.1,68.2 L286.1,68.1 L287.0,68.1 L287.9,68.0 L288.8,67.9 L289.7,67.9 L290.6,67.8 L291.5,67.7 L292.4,67.7 L293.3,67.6 L294.2,67.5 L295.2,67.4 L296.1,67.4 L297.0,67.3 L297.9,67.2 L298.8,67.2 L299.7,67.1 L300.6,67.0 L301.5,67.0 L302.4,66.9 L303.4,66.8 L304.3,66.8 L305.2,66.7 L306.1,66.6 L307.0,66.6 L307.9,66.5 L308.8,66.4 L309.7,66.4 L310.6,66.3 L311.5,66.2 L312.4,66.2 L313.4,66.1 L314.3,66.0 L315.2,65.9 L316.1,65.9 L317.0,65.8 L317.9,65.7 L318.8,65.7 L319.7,65.6 L320.6,65.5 L321.6,65.5 L322.5,65.4 L323.4,65.4 L324.3,65.3 L325.2,65.2 L326.1,65.2 L327.0,65.1 L327.9,65.0 L328.8,65.0 L329.7,64.9 L330.6,64.8 L331.6,64.8 L332.5,64.7 L333.4,64.6 L334.3,64.6 L335.2,64.5 L336.1,64.4 L337.0,64.4 L337.9,64.3 L338.8,64.2 L339.8,64.2 L340.7,64.1 L341.6,64.0 L342.5,64.0 L343.4,63.9 L344.3,63.9 L345.2,63.8 L346.1,63.7 L347.0,63.7 L347.9,63.6 L348.9,63.5 L349.8,63.5 L350.7,63.4 L351.6,63.3 L352.5,63.3 L353.4,63.2 L354.3,63.2 L355.2,63.1 L356.1,63.0 L357.0,63.0 L357.9,62.9 L358.9,62.8 L359.8,62.8 L360.7,62.7 L361.6,62.7 L362.5,62.6 L363.4,62.5 L364.3,62.5 L365.2,62.4 L366.1,62.4 L367.1,62.3 L368.0,62.2 L368.9,62.2 L369.8,62.1 L370.7,62.0 L371.6,62.0 L372.5,61.9 L373.4,61.9 L374.3,61.8 L375.2,61.7 L376.1,61.7 L377.1,61.6 L378.0,61.6 L378.9,61.5 L379.8,61.4 L380.7,61.4 L381.6,61.3 L382.5,61.3 L383.4,61.2 L384.3,61.1 L385.2,61.1 L386.2,61.0 L387.1,61.0 L388.0,60.9 L388.9,60.8 L389.8,60.8 L390.7,60.7 L391.6,60.7 L392.5,60.6 L393.4,60.5 L394.4,60.5 L395.3,60.4 L396.2,60.4 L397.1,60.3 L398.0,60.3 L398.9,60.2 L399.8,60.1 L400.7,60.1 L401.6,60.0 L402.5,60.0 L403.4,59.9 L404.4,59.8 L405.3,59.8 L406.2,59.7 L407.1,59.7 L408.0,59.6" fill="none" stroke="var(--accent-2)" stroke-width="2.2" stroke-dasharray="6 4"/>
 </svg>
-        <figcaption class="note"><span class="sw" style="background:var(--accent)"></span>steep: separates models sharply near its middle, then saturates. <span class="sw" style="background:var(--accent-2)"></span>flat (dashed): skill barely moves the score, so it says little about skill.</figcaption>
+        <figcaption class="note"><span class="sw" style="background:var(--accent)"></span>steep: separates models sharply near its middle, then saturates. <span class="sw" style="background:var(--accent-2)"></span>flat (dashed): capability barely moves the score, so it says little about capability.</figcaption>
       </figure>
       <figure style="margin:0">
-<svg viewBox="0 0 420 250" role="img" aria-label="Easy against hard (same slope)" style="width:100%;max-width:420px">
+<svg viewBox="0 -14 420 264" role="img" aria-label="Easy against hard (same slope)" style="width:100%;max-width:420px">
 <rect x="73.1" y="26" width="276.6" height="188" fill="var(--panel)"/>
-<line x1="44" x2="408" y1="214.0" y2="214.0" stroke="var(--grid)"/><text x="38" y="218.0" text-anchor="end">-100</text>
+<line x1="44" x2="408" y1="214.0" y2="214.0" stroke="var(--grid)"/><text x="38" y="218.0" text-anchor="end">−100</text>
 <line x1="44" x2="408" y1="120.0" y2="120.0" stroke="var(--grid)"/><text x="38" y="124.0" text-anchor="end">0</text>
 <line x1="44" x2="408" y1="73.0" y2="73.0" stroke="var(--grid)"/><text x="38" y="77.0" text-anchor="end">50</text>
 <line x1="44" x2="408" y1="26.0" y2="26.0" stroke="var(--grid)"/><text x="38" y="30.0" text-anchor="end">100</text>
-<text x="80.4" y="230" text-anchor="middle">-2</text>
-<text x="153.2" y="230" text-anchor="middle">-1</text>
+<text x="80.4" y="230" text-anchor="middle">−2</text>
+<text x="153.2" y="230" text-anchor="middle">−1</text>
 <text x="226.0" y="230" text-anchor="middle">0</text>
 <text x="298.8" y="230" text-anchor="middle">1</text>
 <text x="371.6" y="230" text-anchor="middle">2</text>
-<text x="226" y="246" text-anchor="middle">latent skill θ (shaded: the models' range)</text>
-<text x="44" y="14" class="t-ink" style="font-weight:600">Easy against hard (same slope)</text>
+<text x="226" y="246" text-anchor="middle">latent capability θ (shaded: the models' range)</text>
+<text x="44" y="-1" class="t-ink" style="font-weight:600">Easy against hard (same slope)</text>
+<text x="4" y="14">Brier skill, points</text>
 <path d="M44.0,147.0 L44.9,145.7 L45.8,144.5 L46.7,143.3 L47.6,142.1 L48.5,140.9 L49.5,139.7 L50.4,138.5 L51.3,137.3 L52.2,136.2 L53.1,135.0 L54.0,133.8 L54.9,132.7 L55.8,131.5 L56.7,130.4 L57.6,129.3 L58.6,128.2 L59.5,127.1 L60.4,126.0 L61.3,124.9 L62.2,123.8 L63.1,122.7 L64.0,121.6 L64.9,120.5 L65.8,119.5 L66.8,118.4 L67.7,117.4 L68.6,116.4 L69.5,115.3 L70.4,114.3 L71.3,113.3 L72.2,112.3 L73.1,111.3 L74.0,110.3 L74.9,109.4 L75.8,108.4 L76.8,107.4 L77.7,106.5 L78.6,105.5 L79.5,104.6 L80.4,103.7 L81.3,102.7 L82.2,101.8 L83.1,100.9 L84.0,100.0 L85.0,99.1 L85.9,98.3 L86.8,97.4 L87.7,96.5 L88.6,95.7 L89.5,94.8 L90.4,94.0 L91.3,93.2 L92.2,92.3 L93.1,91.5 L94.1,90.7 L95.0,89.9 L95.9,89.1 L96.8,88.3 L97.7,87.6 L98.6,86.8 L99.5,86.0 L100.4,85.3 L101.3,84.5 L102.2,83.8 L103.2,83.1 L104.1,82.3 L105.0,81.6 L105.9,80.9 L106.8,80.2 L107.7,79.5 L108.6,78.8 L109.5,78.2 L110.4,77.5 L111.3,76.8 L112.2,76.2 L113.2,75.5 L114.1,74.9 L115.0,74.2 L115.9,73.6 L116.8,73.0 L117.7,72.4 L118.6,71.8 L119.5,71.2 L120.4,70.6 L121.3,70.0 L122.3,69.4 L123.2,68.8 L124.1,68.3 L125.0,67.7 L125.9,67.2 L126.8,66.6 L127.7,66.1 L128.6,65.5 L129.5,65.0 L130.4,64.5 L131.4,64.0 L132.3,63.5 L133.2,63.0 L134.1,62.5 L135.0,62.0 L135.9,61.5 L136.8,61.0 L137.7,60.5 L138.6,60.1 L139.6,59.6 L140.5,59.2 L141.4,58.7 L142.3,58.3 L143.2,57.8 L144.1,57.4 L145.0,57.0 L145.9,56.5 L146.8,56.1 L147.7,55.7 L148.6,55.3 L149.6,54.9 L150.5,54.5 L151.4,54.1 L152.3,53.7 L153.2,53.3 L154.1,53.0 L155.0,52.6 L155.9,52.2 L156.8,51.9 L157.8,51.5 L158.7,51.1 L159.6,50.8 L160.5,50.4 L161.4,50.1 L162.3,49.8 L163.2,49.4 L164.1,49.1 L165.0,48.8 L165.9,48.5 L166.9,48.2 L167.8,47.8 L168.7,47.5 L169.6,47.2 L170.5,46.9 L171.4,46.6 L172.3,46.3 L173.2,46.1 L174.1,45.8 L175.0,45.5 L175.9,45.2 L176.9,45.0 L177.8,44.7 L178.7,44.4 L179.6,44.2 L180.5,43.9 L181.4,43.6 L182.3,43.4 L183.2,43.1 L184.1,42.9 L185.1,42.7 L186.0,42.4 L186.9,42.2 L187.8,42.0 L188.7,41.7 L189.6,41.5 L190.5,41.3 L191.4,41.1 L192.3,40.9 L193.2,40.6 L194.2,40.4 L195.1,40.2 L196.0,40.0 L196.9,39.8 L197.8,39.6 L198.7,39.4 L199.6,39.2 L200.5,39.0 L201.4,38.9 L202.3,38.7 L203.2,38.5 L204.2,38.3 L205.1,38.1 L206.0,38.0 L206.9,37.8 L207.8,37.6 L208.7,37.4 L209.6,37.3 L210.5,37.1 L211.4,37.0 L212.3,36.8 L213.3,36.6 L214.2,36.5 L215.1,36.3 L216.0,36.2 L216.9,36.0 L217.8,35.9 L218.7,35.8 L219.6,35.6 L220.5,35.5 L221.4,35.3 L222.4,35.2 L223.3,35.1 L224.2,34.9 L225.1,34.8 L226.0,34.7 L226.9,34.5 L227.8,34.4 L228.7,34.3 L229.6,34.2 L230.5,34.1 L231.5,33.9 L232.4,33.8 L233.3,33.7 L234.2,33.6 L235.1,33.5 L236.0,33.4 L236.9,33.3 L237.8,33.2 L238.7,33.1 L239.7,33.0 L240.6,32.9 L241.5,32.8 L242.4,32.7 L243.3,32.6 L244.2,32.5 L245.1,32.4 L246.0,32.3 L246.9,32.2 L247.8,32.1 L248.8,32.0 L249.7,31.9 L250.6,31.8 L251.5,31.7 L252.4,31.7 L253.3,31.6 L254.2,31.5 L255.1,31.4 L256.0,31.3 L256.9,31.3 L257.9,31.2 L258.8,31.1 L259.7,31.0 L260.6,31.0 L261.5,30.9 L262.4,30.8 L263.3,30.7 L264.2,30.7 L265.1,30.6 L266.0,30.5 L267.0,30.5 L267.9,30.4 L268.8,30.3 L269.7,30.3 L270.6,30.2 L271.5,30.1 L272.4,30.1 L273.3,30.0 L274.2,30.0 L275.1,29.9 L276.0,29.9 L277.0,29.8 L277.9,29.7 L278.8,29.7 L279.7,29.6 L280.6,29.6 L281.5,29.5 L282.4,29.5 L283.3,29.4 L284.2,29.4 L285.1,29.3 L286.1,29.3 L287.0,29.2 L287.9,29.2 L288.8,29.1 L289.7,29.1 L290.6,29.0 L291.5,29.0 L292.4,28.9 L293.3,28.9 L294.2,28.9 L295.2,28.8 L296.1,28.8 L297.0,28.7 L297.9,28.7 L298.8,28.7 L299.7,28.6 L300.6,28.6 L301.5,28.5 L302.4,28.5 L303.4,28.5 L304.3,28.4 L305.2,28.4 L306.1,28.4 L307.0,28.3 L307.9,28.3 L308.8,28.3 L309.7,28.2 L310.6,28.2 L311.5,28.2 L312.4,28.1 L313.4,28.1 L314.3,28.1 L315.2,28.0 L316.1,28.0 L317.0,28.0 L317.9,27.9 L318.8,27.9 L319.7,27.9 L320.6,27.9 L321.6,27.8 L322.5,27.8 L323.4,27.8 L324.3,27.7 L325.2,27.7 L326.1,27.7 L327.0,27.7 L327.9,27.6 L328.8,27.6 L329.7,27.6 L330.6,27.6 L331.6,27.6 L332.5,27.5 L333.4,27.5 L334.3,27.5 L335.2,27.5 L336.1,27.4 L337.0,27.4 L337.9,27.4 L338.8,27.4 L339.8,27.4 L340.7,27.3 L341.6,27.3 L342.5,27.3 L343.4,27.3 L344.3,27.3 L345.2,27.2 L346.1,27.2 L347.0,27.2 L347.9,27.2 L348.9,27.2 L349.8,27.2 L350.7,27.1 L351.6,27.1 L352.5,27.1 L353.4,27.1 L354.3,27.1 L355.2,27.1 L356.1,27.0 L357.0,27.0 L357.9,27.0 L358.9,27.0 L359.8,27.0 L360.7,27.0 L361.6,26.9 L362.5,26.9 L363.4,26.9 L364.3,26.9 L365.2,26.9 L366.1,26.9 L367.1,26.9 L368.0,26.9 L368.9,26.8 L369.8,26.8 L370.7,26.8 L371.6,26.8 L372.5,26.8 L373.4,26.8 L374.3,26.8 L375.2,26.8 L376.1,26.7 L377.1,26.7 L378.0,26.7 L378.9,26.7 L379.8,26.7 L380.7,26.7 L381.6,26.7 L382.5,26.7 L383.4,26.7 L384.3,26.7 L385.2,26.6 L386.2,26.6 L387.1,26.6 L388.0,26.6 L388.9,26.6 L389.8,26.6 L390.7,26.6 L391.6,26.6 L392.5,26.6 L393.4,26.6 L394.4,26.6 L395.3,26.5 L396.2,26.5 L397.1,26.5 L398.0,26.5 L398.9,26.5 L399.8,26.5 L400.7,26.5 L401.6,26.5 L402.5,26.5 L403.4,26.5 L404.4,26.5 L405.3,26.5 L406.2,26.5 L407.1,26.4 L408.0,26.4" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
 <path d="M217.8,213.0 L218.7,211.6 L219.6,210.2 L220.5,208.7 L221.4,207.3 L222.4,205.9 L223.3,204.5 L224.2,203.1 L225.1,201.7 L226.0,200.3 L226.9,198.9 L227.8,197.5 L228.7,196.1 L229.6,194.7 L230.5,193.3 L231.5,191.9 L232.4,190.5 L233.3,189.2 L234.2,187.8 L235.1,186.4 L236.0,185.0 L236.9,183.6 L237.8,182.3 L238.7,180.9 L239.7,179.5 L240.6,178.2 L241.5,176.8 L242.4,175.5 L243.3,174.1 L244.2,172.8 L245.1,171.4 L246.0,170.1 L246.9,168.8 L247.8,167.4 L248.8,166.1 L249.7,164.8 L250.6,163.5 L251.5,162.2 L252.4,160.9 L253.3,159.6 L254.2,158.3 L255.1,157.0 L256.0,155.7 L256.9,154.5 L257.9,153.2 L258.8,151.9 L259.7,150.7 L260.6,149.4 L261.5,148.2 L262.4,147.0 L263.3,145.7 L264.2,144.5 L265.1,143.3 L266.0,142.1 L267.0,140.9 L267.9,139.7 L268.8,138.5 L269.7,137.3 L270.6,136.2 L271.5,135.0 L272.4,133.8 L273.3,132.7 L274.2,131.5 L275.1,130.4 L276.0,129.3 L277.0,128.2 L277.9,127.1 L278.8,126.0 L279.7,124.9 L280.6,123.8 L281.5,122.7 L282.4,121.6 L283.3,120.5 L284.2,119.5 L285.1,118.4 L286.1,117.4 L287.0,116.4 L287.9,115.3 L288.8,114.3 L289.7,113.3 L290.6,112.3 L291.5,111.3 L292.4,110.3 L293.3,109.4 L294.2,108.4 L295.2,107.4 L296.1,106.5 L297.0,105.5 L297.9,104.6 L298.8,103.7 L299.7,102.7 L300.6,101.8 L301.5,100.9 L302.4,100.0 L303.4,99.1 L304.3,98.3 L305.2,97.4 L306.1,96.5 L307.0,95.7 L307.9,94.8 L308.8,94.0 L309.7,93.2 L310.6,92.3 L311.5,91.5 L312.4,90.7 L313.4,89.9 L314.3,89.1 L315.2,88.3 L316.1,87.6 L317.0,86.8 L317.9,86.0 L318.8,85.3 L319.7,84.5 L320.6,83.8 L321.6,83.1 L322.5,82.3 L323.4,81.6 L324.3,80.9 L325.2,80.2 L326.1,79.5 L327.0,78.8 L327.9,78.2 L328.8,77.5 L329.7,76.8 L330.6,76.2 L331.6,75.5 L332.5,74.9 L333.4,74.2 L334.3,73.6 L335.2,73.0 L336.1,72.4 L337.0,71.8 L337.9,71.2 L338.8,70.6 L339.8,70.0 L340.7,69.4 L341.6,68.8 L342.5,68.3 L343.4,67.7 L344.3,67.2 L345.2,66.6 L346.1,66.1 L347.0,65.5 L347.9,65.0 L348.9,64.5 L349.8,64.0 L350.7,63.5 L351.6,63.0 L352.5,62.5 L353.4,62.0 L354.3,61.5 L355.2,61.0 L356.1,60.5 L357.0,60.1 L357.9,59.6 L358.9,59.2 L359.8,58.7 L360.7,58.3 L361.6,57.8 L362.5,57.4 L363.4,57.0 L364.3,56.5 L365.2,56.1 L366.1,55.7 L367.1,55.3 L368.0,54.9 L368.9,54.5 L369.8,54.1 L370.7,53.7 L371.6,53.3 L372.5,53.0 L373.4,52.6 L374.3,52.2 L375.2,51.9 L376.1,51.5 L377.1,51.1 L378.0,50.8 L378.9,50.4 L379.8,50.1 L380.7,49.8 L381.6,49.4 L382.5,49.1 L383.4,48.8 L384.3,48.5 L385.2,48.2 L386.2,47.8 L387.1,47.5 L388.0,47.2 L388.9,46.9 L389.8,46.6 L390.7,46.3 L391.6,46.1 L392.5,45.8 L393.4,45.5 L394.4,45.2 L395.3,45.0 L396.2,44.7 L397.1,44.4 L398.0,44.2 L398.9,43.9 L399.8,43.6 L400.7,43.4 L401.6,43.1 L402.5,42.9 L403.4,42.7 L404.4,42.4 L405.3,42.2 L406.2,42.0 L407.1,41.7 L408.0,41.5" fill="none" stroke="var(--accent-2)" stroke-width="2.2" stroke-dasharray="6 4"/>
 </svg>
         <figcaption class="note"><span class="sw" style="background:var(--accent)"></span>easy: most models are near the top. <span class="sw" style="background:var(--accent-2)"></span>hard (dashed): most models are at or below a uniform guess (0).</figcaption>
       </figure>
     </div>
-    <p class="note">Illustrative curves, not fitted benchmarks: expected Brier skill (points, cut off below −100) on a yes/no benchmark against latent skill.</p>
+    <p class="note">Illustrative curves, not fitted benchmarks: expected Brier skill (points, cut off below −100) on a yes/no benchmark against latent capability.</p>
     <details class="more-math" id="model-math"><summary>The statistical model and its priors<small>equations, for statisticians</small></summary>
     <h3>The model</h3>
-    <p>Skill θ<sub>j</sub> is standardized to mean 0 and SD 1 across the <span class="n-models"></span> models in every posterior draw. The model is fitted to each Brier skill \(S_{jb}\), with its standard error \(\mathrm{se}_{jb}\) clustered by case:</p>
-    <div class="math">\[ S_{jb} \sim t_3\!\left(S_b(\theta_j),\ \sigma_{jb}\right), \quad \text{truncated to the scores that are possible} \]
+    <p>Capability \(\theta_j\) is standardized to mean 0 and SD 1 across the <span class="n-models"></span> models in every posterior draw. The model is fitted to each Brier skill \(S_{jb}\), with its standard error \(\mathrm{se}_{jb}\) clustered by case:</p>
+    <div class="math">\[ S_{jb} \sim t_3\!\left(S_b(\theta_j),\ \sigma_{jb}/\sqrt{3}\right), \quad \text{truncated to the scores that are possible} \]
 \[ S_b(\theta) = 100\left(1 - \frac{2}{C_b}\,\mu_b(\theta)\right), \qquad \mu_b(\theta) = \operatorname{logit}^{-1}\!\left(\beta_b - \alpha_b\,\theta\right) \]
 \[ \sigma_{jb}^2 = \mathrm{se}_{jb}^2 + \tau_b^2\, h_b(\theta_j), \qquad h_b(\theta) = \frac{\mu_b(\theta)\left(1 - \mu_b(\theta)\right)}{\mu_b^{*}\left(1 - \mu_b^{*}\right)} \]</div>
-    <p>The location above is \(\delta_b = \beta_b/\alpha_b\), and \(\mu_b(\theta)\) is the expected Brier score as a share of the worst possible. The errors are a t with 3 degrees of freedom and standard deviation \(\sigma_{jb}\), which combines sampling noise \(\mathrm{se}_{jb}\) with the benchmark's noise \(\tau_b\), in Brier skill points. Through \(h_b\), the benchmark's noise is at face value at Brier skill 50 (where \(\mu_b = \mu_b^{*} = C_b/4\)) and shrinks to 0 at a perfect or worst-possible score.</p>
+    <p>The location above is \(\delta_b = \beta_b/\alpha_b\), and \(\mu_b(\theta)\) is the expected Brier score as a share of the worst possible. The errors follow a Student \(t\) with 3 degrees of freedom and scale \(\sigma_{jb}/\sqrt{3}\), so their untruncated standard deviation is \(\sigma_{jb}\), which combines sampling noise \(\mathrm{se}_{jb}\) with the benchmark's noise \(\tau_b\), in Brier skill points. Through \(h_b\), the benchmark's noise is at face value at Brier skill 50 (where \(\mu_b = \mu_b^{*} = C_b/4\)) and shrinks to 0 at a perfect or worst-possible score.</p>
     <h3>Priors</h3>
     <div class="scroll"><table class="why">
       <thead><tr><th>Parameter</th><th>Prior</th><th>Why</th></tr></thead>
       <tbody>
-        <tr><td>Skill</td><td>\(z_j \sim \mathcal{N}(0, 1)\); θ is <i>z</i> standardized to mean 0, SD 1 across models in every draw</td><td>Fixes the location and scale of skill exactly.</td></tr>
-        <tr><td>Intercept</td><td>\(\beta_b \sim \mathcal{N}\!\left(\operatorname{logit}(C_b/4),\ 3\right)\)</td><td>Weakly informative: centered on an average-skill model scoring Brier skill 50, but on a balanced yes/no benchmark its central 90% runs from +99.6 to −281.</td></tr>
+        <tr><td>Capability</td><td>\(z_j \sim \mathcal{N}(0, 1)\); \(\theta\) is \(z\) standardized to mean 0, SD 1 across models in every draw</td><td>Fixes the location and scale of capability exactly.</td></tr>
+        <tr><td>Intercept</td><td>\(\beta_b \sim \mathcal{N}\!\left(\operatorname{logit}(C_b/4),\ 3\right)\)</td><td>Weakly informative: centered on a model of average capability scoring Brier skill 50, but on a balanced yes/no benchmark its central 90% runs from +99.6 to −281.</td></tr>
         <tr><td>Slope</td><td>\(\log \alpha_b \sim \mathcal{N}(0, 1.5)\), each benchmark on its own</td><td>Puts 90% of the prior on slopes between 0.08 and 12. The data pin each slope down.</td></tr>
-        <tr><td>Noise, pooled</td><td>\(\log \tau_b \sim \mathcal{N}(\eta_\tau, \omega_\tau)\), \(\eta_\tau \sim \mathcal{N}(\log 10, 1)\), \(\omega_\tau \sim \text{Half-Normal}(1)\); τ in Brier skill points</td><td>Benchmarks share information about how far scores scatter. One with outlying scores, especially ACOS, gets large noise instead of a bent curve. The fitted typical noise is about 16 points.</td></tr>
+        <tr><td>Noise, pooled</td><td>\(\log \tau_b \sim \mathcal{N}(\eta_\tau, \omega_\tau)\), \(\eta_\tau \sim \mathcal{N}(\log 10, 1)\), \(\omega_\tau \sim \text{Half-Normal}(1)\); \(\tau_b\) in Brier skill points</td><td>Benchmarks share information about how far scores scatter. One with outlying scores, especially ACOS, gets large noise instead of a bent curve. The median fitted noise across the 34 benchmarks is <span id="diag-tau">16</span> points.</td></tr>
       </tbody>
     </table></div>
     <h3>Why this model</h3>
     <ul>
-      <li><b>One skill per model and one curve per benchmark:</b> the simplest model that puts every model on one scale.</li>
+      <li><b>One capability per model and one curve per benchmark:</b> the simplest model that puts every model on one scale.</li>
       <li><b>Predictions truncated to the possible scores:</b> no curve can promise better than perfect or worse than the worst.</li>
-      <li><b>t errors with 3 degrees of freedom:</b> a few outlying scores can't pull the curves.</li>
+      <li><b>\(t\) errors with 3 degrees of freedom:</b> a few outlying scores can't pull the curves.</li>
       <li><b>Each score's own standard error:</b> scores rest on different numbers of cases.</li>
-      <li><b>Noise that shrinks near perfect and worst-possible scores:</b> no one easy benchmark dominates the information about skill.</li>
+      <li><b>Noise that shrinks near perfect and worst-possible scores:</b> no one easy benchmark dominates the information about capability.</li>
     </ul>
     <h3>Fit and sampling checks</h3>
-    <p>The model is implemented in PyMC <span class="v-pymc"></span>, using the NUTS sampler in nutpie <span class="v-nutpie"></span>. There were no divergent transitions, the largest R-hat was 1.006, and the smallest bulk effective sample size was 797 (4 chains × 1,000 draws after 3,000 tuning steps).</p>
+    <p>The model is implemented in PyMC <span class="v-pymc"></span>, using the NUTS sampler in nutpie <span class="v-nutpie"></span>. There were <span id="diag-div">no</span> divergent transitions, the largest R-hat was <span id="diag-rhat">1.006</span>, and the smallest bulk effective sample size was <span id="diag-ess">984</span> (4 chains × 1,000 draws after 3,000 tuning steps).</p>
     </details>
 
     <h3>The index scale</h3>
-    <p>Skill has no natural units, so the index translates it into performance on an imaginary reference benchmark of yes/no questions, half with the answer yes. Three reference cases say what the numbers mean:</p>
-    <div class="scroll" style="margin-bottom:12px"><table class="why">
+    <p>Capability has no natural units, so the index translates it into performance on an imaginary reference benchmark of yes/no questions, half with the answer yes. Three reference cases say what the numbers mean:</p>
+    <div class="scroll" style="margin-bottom:12px"><table class="why compact">
       <thead><tr><th>Index</th><th>Reference case</th><th>As good as always putting</th></tr></thead>
       <tbody>
         <tr><td>0</td><td>A uniform guess</td><td>50% on the right answer</td></tr>
@@ -444,7 +467,7 @@ details.more-math[open] { padding-bottom: 8px; }
       </tbody>
     </table></div>
     <p>Each point in between is half a percentage point of probability, so an index of 60 is as good as always putting 80% on the right answer. These percentages are not accuracy, and they hold on the reference benchmark only.</p>
-    <p><b>From skill to index.</b> The reference benchmark has a curve like any other, which turns skill θ into a Brier score \(\mathrm{BS}_{\text{ref}}(\theta)\). The index compares that with the uniform guess's score there, <i>C</i> = 0.5. The square root turns squared errors back into probabilities:</p>
+    <p><b>From capability to index.</b> The reference benchmark has a curve like any other, which turns capability \(\theta\) into a Brier score \(\mathrm{BS}_{\text{ref}}(\theta)\). The index compares that with the uniform guess's score there, \(C = 0.5\). The square root turns squared errors back into probabilities:</p>
     <div class="math">\[ \text{index}(\theta) = 100\left(1 - \sqrt{\frac{\mathrm{BS}_{\text{ref}}(\theta)}{C}}\right), \qquad \mathrm{BS}_{\text{ref}}(\theta) = 2\operatorname{logit}^{-1}\!\left(\beta - \alpha\,\theta\right) \]</div>
     <p id="scale-text"></p>
     <p id="worked"></p>
@@ -463,43 +486,43 @@ details.more-math[open] { padding-bottom: 8px; }
     <div class="math">\[ \text{Yes/no:}\quad \operatorname{logit}\tilde p = \kappa + \gamma \operatorname{logit} p \]
 \[ \text{List of options:}\quad \tilde p_k = \frac{p_k^{\,\gamma}}{\sum_{l} p_l^{\,\gamma}} \]</div>
     <p>\(\gamma\) below 1 means the model was overconfident, and \(\kappa = 0\), \(\gamma = 1\) leaves its probabilities unchanged. The constants are fitted for each model on each benchmark, always on other questions than the ones being recalibrated, so miscalibration can come out slightly below 0.</p>
-    <p><b>From benchmarks to the index.</b> The index isn't an average of Brier skills, so the model's skill is worked out twice with the benchmark curves held at their posterior means: \(\hat\theta_j\) from its scores \(\mathrm{BS}_{jb}\), and \(\tilde\theta_j\) from its recalibrated scores \(R_{jb}\). Then</p>
+    <p><b>From benchmarks to the index.</b> The index isn't an average of Brier skills, so the model's capability is worked out twice with the benchmark curves held at their posterior means: \(\hat\theta_j\) from its scores \(\mathrm{BS}_{jb}\), and \(\tilde\theta_j\) from its recalibrated scores \(R_{jb}\). Then</p>
     <div class="math">\[ \text{calibration cost}_j = \text{index}(\tilde\theta_j) - \text{index}(\hat\theta_j) \]
 \[ \text{resolution index}_j = \text{index}_j + \text{calibration cost}_j \]</div>
     <p>Both are point estimates, without intervals.</p>
 
     <h3>What influence means</h3>
-    <p>More informative benchmarks are those that more cleanly separate higher-skilled models from lower-skilled ones. Steep curves with small errors carry the most information. But steep isn't the same as difficult: slope says how sharply a benchmark separates models, and difficulty says where. Easy informative benchmarks separate the weakest models from mid-level ones; hard ones separate the strongest models from mid-level ones.</p>
-    <p>No one sets a benchmark's influence, and the index isn't a weighted average of benchmark scores: the fit finds the skill that best explains all of a model's scores at once. A benchmark's influence is a result of the model, measuring how much it counted in that fit. It is its share of the information about skill: the squared slope of its curve at each model's skill, divided by that score's error variance, summed over the models that ran it, at the posterior means:</p>
+    <p>More informative benchmarks are those that more cleanly separate more capable models from less capable ones. Steep curves with small errors carry the most information. But steep isn't the same as difficult: slope says how sharply a benchmark separates models, and difficulty says where. Easy informative benchmarks separate the weakest models from mid-level ones; hard ones separate the strongest models from mid-level ones.</p>
+    <p>No one sets a benchmark's influence, and the index isn't a weighted average of benchmark scores: the fit finds the capability that best explains all of a model's scores at once. A benchmark's influence is a result of the model, measuring how much it counted in that fit. It is its share of the information about capability: the squared slope of its curve at each model's capability, divided by that score's error variance, summed over the models that ran it, at the posterior means:</p>
     <div class="math">\[ \text{influence}_b = 100\,\frac{I_b}{\sum_{b'} I_{b'}}, \qquad I_b = \sum_{j} \frac{S_b'(\theta_j)^2}{\sigma_{jb}^2} \]</div>
-    <p>Here \(S_b'(\theta)\) is the slope of the benchmark's curve, in Brier skill points per unit of skill, and \(\sigma_{jb}\) is the error SD from the model above.</p>
-    <p>ARC-Easy and ARC-Challenge have two of the three largest influences, because they are among the few that separate the weakest models from mid-skill ones. Mid- and high-skill models are separated by many benchmarks with smaller influence each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
+    <p>Here \(S_b'(\theta)\) is the slope of the benchmark's curve, in Brier skill points per unit of capability, and \(\sigma_{jb}\) is the error SD from the model above.</p>
+    <p>NLI4CT and ANLI, both language understanding, have the two largest influences (15% and 14%). They separate models in the middle and upper part of the field, where most models are: they reach Brier skill 50 at an index of 48 and 56, and the median model is at 45. The rest of the influence is spread over many benchmarks with smaller shares each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
 
     <h3>What the intervals mean</h3>
     <p>The leaderboard shows a 90% interval to represent the uncertainty of each score. You choose what it allows for:</p>
     <ul>
-      <li><b>Same benchmarks,</b> the default: how well these 39 benchmarks pin the model down.</li>
-      <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 39 benchmarks form 36 families, because three pairs share a source: ARC-Easy and ARC-Challenge, MMLU and MMLU-Pro, and the two PhishNChips phishing benchmarks. The families get random weights, which average 1, and the model is refitted, 500 times. This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of skill across the population of benchmarks the suite is drawn from.</li>
+      <li><b>Same benchmarks,</b> the default: how well these 34 benchmarks pin the model down.</li>
+      <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 34 benchmarks form 33 families, because the two PhishNChips phishing benchmarks share a source. The families get random weights, which average 1, and the model is refitted, 500 times. This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of capability across the population of benchmarks the suite is drawn from.</li>
       <li><b>New domains:</b> the same, weighting the five domains, for the luck of which kinds of task were included.</li>
     </ul>
-    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over 20 simulated datasets, the same-benchmarks intervals cover 91% of the true index values and 93% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
+    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over <span id="cov-seeds">20</span> simulated datasets, the same-benchmarks intervals cover <span id="cov-idx">90</span>% of the true index values and <span id="cov-rk">91</span>% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
 
     <h3>Common questions</h3>
     <dl>
       <dt>Which models are included?</dt><dd>184: every <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> entry with public results on its 0.3 public suite, plus three without run files that we ran ourselves: Jev 1.14 (TypeSafe), Perplexity Decider v1.3 and Perplexity Decider Flash v1.3. Source: edition <span class="edition"></span>, revision <span class="board-rev"></span>.</dd>
-      <dt>Which benchmarks are included?</dt><dd>All 39 benchmarks in the Jev Decision Index's 0.3 public suite.</dd>
+      <dt>Which benchmarks are included?</dt><dd>34 of the 39 benchmarks in the Jev Decision Index's 0.3 public suite: the ones its own index uses. MMLU, ARC-Easy, ARC-Challenge, SimpleBench and SGD/SGD-X are left out, as the Decision Index leaves them out. SGD's published questions were built with a bug that showed each question the whole dialogue, including the turns after the one asked about, and a few models on the board were run on corrected questions, so their SGD scores can't be compared with the rest. The kit fixed the bug on 2026-10-13 (commit 2d7791c).</dd>
       <dt>Why is a model missing?</dt><dd>It has no downloadable, licensed run files on the 0.3 public suite, and we didn't run it ourselves. That is the case for the rest of the Jev Decision Index's 301 entries.</dd>
-      <dt>Why do some benchmarks have almost no influence?</dt><dd>Their curves are nearly flat where most models are, or their scores aren't predicted well from the other benchmarks. The benchmarks with an estimated influence of 0.01% or less:
+      <dt>Why do some benchmarks have almost no influence?</dt><dd>Their curves are nearly flat where most models are, or their scores aren't predicted well from the other benchmarks. The benchmarks with an estimated influence of 0.05% or less:
         <ul>
           <li><b>ACOS.</b> All questions are yes/no, and 99.4% of the answers are no. Most models score near the top (median Brier skill 94.5), and the scores scatter far more than the curve explains.</li>
-          <li><b>HLE, SimpleBench and SGD/SGD-X.</b> Too hard. Most models score below a uniform guess (medians −27, −25 and −15) regardless of skill.</li>
+          <li><b>HLE.</b> Adversarial, not just hard. Its questions were kept only if frontier models got them wrong, so many have a plausible wrong answer that draws knowledgeable models in. Better models commit to that answer with confidence, while weaker ones spread their probability close to a uniform guess. Accuracy is low for everyone (median 13%, best 43%) and unrelated to the index (\(r = 0.03\)), but Brier skill falls as the index rises (\(r = -0.28\)), and miscalibration rises with it (\(r = 0.30\)). The median model scores −27, below a uniform guess. As a result, smaller models (4B parameters or fewer) often outscore much larger models on HLE because they hedge closer to a uniform guess rather than committing confidently to adversarial distractors, the reverse of the pattern on the other knowledge benchmarks.</li>
           <li><b>BANKING77.</b> Too easy. Nearly every model scores well (median 82).</li>
         </ul></dd>
       <dt>Can the index go above 100 or below 0?</dt><dd>The index runs from 100, all the probability on the right answer every time, to −100, all of it on wrong answers every time. The midpoint, 0, is a uniform guess, which puts equal probability on every answer. <span id="n-below"></span></dd>
     </dl>
 
     <h3>Data</h3>
-    <p>The full tables, including every model's score on every benchmark and posterior draws, are in the <a href="https://huggingface.co/datasets/jrnold/dirt-index">Hugging Face dataset</a>. That dataset does not contain benchmark questions, answers or run files.</p>
+    <p>The full tables, including every model's score on every benchmark and posterior draws, are in the <a href="https://huggingface.co/datasets/jrnold/dirt-index" target="_blank" rel="noopener">Hugging Face dataset</a>. That dataset does not contain benchmark questions, answers or run files. The code and pipeline are in the <a href="https://github.com/jrnold/dirt-index" target="_blank" rel="noopener">GitHub repository</a> (<a href="https://github.com/jrnold/dirt-index/blob/main/CHANGELOG.md" target="_blank" rel="noopener">changelog</a>).</p>
 
     <p class="muted" id="fits"></p>
     </div>
@@ -574,12 +597,52 @@ function hover(g, title, lines) {
   ["pointerleave", "blur"].forEach(t => g.addEventListener(t, hide));
 }
 
+// helpers
+const onActivate = (el, fn) => { el.onclick = fn; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } }; };
+const joinList = xs => xs.length <= 1 ? (xs[0] || "") : xs.length === 2 ? `${xs[0]} and ${xs[1]}` : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+const anPct = n => (n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89)) ? `an ${n}%` : `a ${n}%`;
+
+// theme toggle
+{
+  const saved = localStorage.getItem("theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && mq.matches);
+  const tbtn = document.getElementById("theme-toggle");
+  const syncTheme = () => {
+    const d = isDark();
+    tbtn.textContent = d ? "Light" : "Dark";
+    tbtn.setAttribute("aria-label", d ? "Switch to light theme" : "Switch to dark theme");
+  };
+  tbtn.onclick = () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    syncTheme();
+  };
+  mq.addEventListener("change", syncTheme);
+  syncTheme();
+}
+
 // header
-document.getElementById("version").textContent = `Alpha version 0.1, built ${DATA.built}. This is a work in progress: the page, method, scores, and ranks may change.`;
-document.getElementById("disclaimer").textContent = `Community results from the Jev Decision Index, edition ${DATA.edition}, revision ${DATA.board_revision}, snapshot ${DATA.board_date}. Not affiliated with the Jev Decision Index maintainers or TypeSafe.`;
+{
+  const ver = document.getElementById("version");
+  ver.textContent = "";
+  const cl = document.createElement("a");
+  cl.href = "https://github.com/jrnold/dirt-index/blob/main/CHANGELOG.md";
+  cl.target = "_blank"; cl.rel = "noopener"; cl.textContent = "Alpha version 0.2";
+  ver.append(cl, `, built ${DATA.built}. This is a work in progress: the page, method, scores and ranks may change.`);
+  const disc = document.getElementById("disclaimer");
+  disc.textContent = `Community results from the Jev Decision Index, edition ${DATA.edition}, revision ${DATA.board_revision}, snapshot ${DATA.board_date}. Not affiliated with the Jev Decision Index maintainers or TypeSafe. `;
+  const gh = document.createElement("a");
+  gh.href = "https://github.com/jrnold/dirt-index";
+  gh.target = "_blank"; gh.rel = "noopener"; gh.textContent = "Code on GitHub";
+  disc.append(gh, ".");
+}
 [[M.length, "models"], [B.length, "benchmarks"]]
   .forEach(([v, l]) => { const d = document.createElement("div"); d.className = "fact"; d.innerHTML = `<b>${v}</b><span></span>`; d.querySelector("span").textContent = l; document.getElementById("facts").appendChild(d); });
 document.querySelectorAll(".n-models").forEach(e => e.textContent = M.length);
+document.querySelectorAll(".ref-lbl").forEach(e => e.textContent = REF_NAME);
 
 // leaderboard
 document.getElementById("lb-refs").innerHTML = "";
@@ -609,25 +672,37 @@ function renderLB() {
   document.getElementById("lb-title").textContent = "Leaderboard";
   document.getElementById("lb-note").textContent = (iv === "boot"
     ? "Bars and rank ranges are 90% approximate posterior intervals from reweighting the benchmark families at random (a Bayesian bootstrap). This adds uncertainty from potentially new benchmarks."
-    : iv === "area" ? "Bars and rank ranges are 90% approximate posterior intervals from reweighting the Jev Decision Index's five capability domains at random (a Bayesian bootstrap). This adds uncertainty from potentially new domains."
-    : "Bars and rank ranges are 90% posterior intervals from the model fit on the 39 benchmarks.")
+    : iv === "area" ? "Bars and rank ranges are 90% approximate posterior intervals from reweighting the Jev Decision Index's five domains at random (a Bayesian bootstrap). This adds uncertainty from potentially new domains."
+    : "Bars and rank ranges are 90% posterior intervals from the model fit on the 34 benchmarks.")
     + " Columns are defined below.";
   const q = document.getElementById("q").value.trim().toLowerCase();
-  const cols = [["rank", "Rank (90%)", "num"], ["name", "Model", ""], ["idx", "DIRT Index Score", "num"], ["bar", "90% interval", ""],
+  const cols = [["rank", "Rank (90%)", "num"], ["name", "Model", ""], ["idx", "DIRT Index score", "num"], ["bar", "90% interval", ""],
     ["res", "Resolution\nindex", "num"], ["cost", "Calibration\ncost", "num"], ["ratio", "× better than guessing", "num"], ["params", "Size", "num"]];
   const thead = document.querySelector("#lb thead"); thead.innerHTML = "";
   const tr = document.createElement("tr");
-  const tips = { ratio: "How many times less probability the model typically leaves on the wrong answer than a uniform guess, which puts equal probability on every option. On the reference yes/no benchmark the guess is 50/50, so 2× means half as much on the wrong answer.",
-    params: "Parameter count. Source: Jev Decision Index; * estimated", full: "The Jev Decision Index's own score, from grading picks on its private tests" };
+  const tips = { ratio: "Ratio of a uniform guess's typical wrong-answer probability to this model's, on the reference yes/no benchmark. Index 0 is 1.0× (same as 50/50) and index 50 is 2.0× (half as much probability left on the wrong answer).",
+    params: "Parameter count. Source: Jev Decision Index; * estimated" };
   Object.assign(tips, { res: "Index score if the model were calibrated to the benchmarks in this index", cost: "Index points lost to miscalibration; lower is better" });
   const OPT = ["res", "cost", "ratio", "params"];
-  cols.forEach(([k, l, c]) => { const th = document.createElement("th"); th.textContent = l + (sortKey === k ? (sortDir > 0 ? " ↑" : " ↓") : ""); if (c) th.className = c; if (OPT.includes(k)) th.classList.add("opt"); if (tips[k]) th.title = tips[k];
-    if (k !== "bar") th.onclick = () => { if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === "rank" || k === "name" || k === "cost") ? 1 : -1; } renderLB(); };
-    tr.appendChild(th); });
+  cols.forEach(([k, l, c]) => {
+    const th = document.createElement("th");
+    if (c) th.className = c;
+    if (OPT.includes(k)) th.classList.add("opt");
+    if (tips[k]) th.title = tips[k];
+    if (k === "bar") { th.textContent = l; th.style.cursor = "default"; }
+    else {
+      th.setAttribute("aria-sort", sortKey === k ? (sortDir > 0 ? "ascending" : "descending") : "none");
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "sort-btn";
+      btn.textContent = l + (sortKey === k ? (sortDir > 0 ? "\u00A0↑" : "\u00A0↓") : "");
+      th.onclick = btn.onclick = e => { e.stopPropagation(); if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === "rank" || k === "name" || k === "cost") ? 1 : -1; } renderLB(); };
+      th.appendChild(btn);
+    }
+    tr.appendChild(th);
+  });
   thead.appendChild(tr);
   const pRank = m => M.filter(o => o.idx[0] > m.idx[0]).length + 0.5;
-  const val = (m, k) => k === "res" || k === "cost" ? m[k] ?? 1e9 * sortDir : m.pseudo && k === "rank" ? pRank(m) : m.pseudo && (k === "full" || k === "params") ? -1e9 : k === "rank" ? m.rank[0] : k === "name" ? m.name.toLowerCase() : k === "idx" || k === "ratio" ? m.idx[0]
-    : k === "full" ? (m.full ?? -1e9) : k === "params" ? (m.params ?? -1) : 0;
+  const val = (m, k) => k === "res" || k === "cost" ? m[k] ?? 1e9 * sortDir : m.pseudo && k === "rank" ? pRank(m) : m.pseudo && k === "params" ? -1e9 : k === "rank" ? m.rank[0] : k === "name" ? m.name.toLowerCase() : k === "idx" || k === "ratio" ? m.idx[0]
+    : k === "params" ? (m.params ?? -1) : 0;
   const match = m => (!q || m.name.toLowerCase().includes(q)) && lbSizeOn(m) && lbOrgOn(m);
   const rows = M.filter(m => match(m) || m.ref);
   if (!lbSize.value && !lbOrg.value) PSEUDO.forEach(p => { if (!q || p.name.toLowerCase().includes(q)) rows.push(p); });
@@ -662,7 +737,9 @@ function renderLB() {
       if (k === "rank") td.innerHTML = m.pseudo ? "<small>not ranked</small>" : `<span class="rk">${m.rank[0]}</span> <small>${rlo}–${rhi}</small>`;
       else if (k === "name") {
         td.className = "name"; td.title = m.name;
-        const nm = document.createElement("span"); nm.textContent = m.name; td.appendChild(nm);
+        if (m.pseudo) { const nm = document.createElement("span"); nm.textContent = m.name; td.appendChild(nm); }
+        else { const a = document.createElement("a"); a.className = "row-link"; a.href = "#model/" + encodeURIComponent(m.name); a.textContent = m.name;
+          a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); curModel = M.indexOf(m); go("model"); }; td.appendChild(a); }
         if (m.ref || m.pseudo) { const b = document.createElement("span"); b.className = "badge"; b.textContent = m.pseudo ? "baseline" : "reference"; td.appendChild(b); }
         const sm = document.createElement("small"); sm.textContent = (m.pseudo ? [m.kind, m.org] : [m.org]).filter(Boolean).join(" · "); td.appendChild(sm);
       } else if (k === "bar") {
@@ -675,14 +752,15 @@ function renderLB() {
         const sr = document.createElement("span"); sr.className = "sr"; sr.textContent = `90% interval ${fmt(l)} to ${fmt(h)}`; td.appendChild(sr);
         hover(td, m.name, () => [`Index ${fmt(m.idx[0])} (the dot)`, rightP(m.idx[0]), `90% interval: ${fmt(l)} to ${fmt(h)}, midpoint ${fmt((l + h) / 2)}`,
           m.pseudo && l === h ? "Exactly 0 by definition" : `Interval: ${IVNAME[iv]}`]);
-      } else td.textContent = k === "idx" ? fmt(m.idx[0]) : k === "ratio" ? ratio(m.idx[0]) : m.pseudo ? "–" : k === "res" || k === "cost" ? fmt(m[k]) : k === "params" ? sizeTxt(m) : fmt(m.full);
+      } else td.textContent = k === "idx" ? fmt(m.idx[0]) : k === "ratio" ? ratio(m.idx[0]) : m.pseudo ? "–" : k === "res" || k === "cost" ? fmt(m[k]) : sizeTxt(m);
       if (k === "idx") hover(td, m.name, () => [`Index ${fmt(m.idx[0])}`, rightP(m.idx[0])]);
       if (OPT.includes(k)) td.classList.add("opt");
       r.appendChild(td);
     });
     if (m.pseudo) { r.tabIndex = -1; tbody.appendChild(r); return; }
     const open = () => { curModel = M.indexOf(m); go("model"); };
-    r.onclick = open; r.onkeydown = e => { if (e.key === "Enter") open(); };
+    r.onclick = e => { if (e.target.closest("a")) return; open(); };
+    r.onkeydown = e => { if (e.key === "Enter" && !e.target.closest("a")) open(); };
     tbody.appendChild(r);
   });
 }
@@ -726,7 +804,8 @@ function renderSize() {
     el("circle", { cx, cy, r: 9, fill: "transparent" }, g);
     hover(g, m.name, () => [`Index ${fmt(m.idx[0])} (${fmt(ivOf(m)[0])} to ${fmt(ivOf(m)[1])}); rank ${m.rank[0]}`,
       `Size ${sizeTxt(m)}${m.params_est ? " (estimated)" : ""}${on ? "; on the frontier" : ""}`, [m.org, m.base].filter(Boolean).join(" · ")]);
-    g.onclick = () => { curModel = M.indexOf(m); go("model"); };
+    g.style.cursor = "pointer";
+    onActivate(g, () => { tip.hidden = true; curModel = M.indexOf(m); go("model"); });
   });
   document.getElementById("sz-note").textContent = `The frontier is the best index reached by any model of a given size or smaller. A model on the line has a higher index than every smaller model; a model below it is matched or beaten by one no larger. Each dot is a model, placed by its parameter count and index. ${nInf} entries that add no weights of their own are left out, and so are ${miss} models with no published size.`;
 }
@@ -743,33 +822,44 @@ let biSort = "info", biDir = -1;
 function renderBI() {
   const eff = 1 / B.reduce((s, b) => s + (b.info / 100) ** 2, 0);
   const top = B.slice().sort((a, b) => b.info - a.info);
-  document.getElementById("bi-note").textContent = `Each benchmark's influence: its share of the information about skill, or how much its scores pin down a model's skill. ${top[0].name} carries the most (${fmt(top[0].info)}%); together the 39 count as much as ${fmt(eff)} equally informative benchmarks. Tags: the Jev Decision Index's capability domain, and saturation by the median model's Brier skill. Bars and curves are colored by domain, as in the chart above. The dot on a curve marks its difficulty, where it reaches Brier skill 50; an arrow means that point is beyond the range of the models' skills. Filters also fade the other benchmarks on the chart. Click a row for the benchmark's profile.`;
+  document.getElementById("bi-note").textContent = `Each benchmark's influence: its share of the information about capability, or how much its scores pin down a model's capability. ${top[0].name} carries the most (${fmt(top[0].info)}%); together the 34 count as much as ${fmt(eff)} equally informative benchmarks. Tags: the Jev Decision Index's domain, and saturation by the median model's Brier skill. Bars and curves are colored by domain, as in the chart above. The dot on a curve marks its difficulty, where it reaches Brier skill 50; an arrow means that point is beyond the models' capability range. Filters also fade the other benchmarks on the chart. Click a row for the benchmark's profile.`;
   const cols = [["rk", "#", "num"], ["name", "Benchmark", ""], ["info", "Influence", "num"], ["bar", "", ""], ["curve", "Curve", ""], ["slope", "Slope", "num"], ["d50", "Difficulty", "num"],
-    ["med", "Brier Skill:\nMedian Model", "num"], ["tau", "Noise SD", "num"], ["n", "Number of models", "num"]];
-  const tips = { info: "How much the benchmark counted in the fit: its share of the information about skill. A result of the model, not set by hand; the index isn't a weighted average of scores.", slope: "Steepness of the benchmark's curve against skill", d50: "Latent skill θ a model needs for a Brier skill of 50, halfway between a uniform guess and perfect",
-    curve: "Median Brier skill curve from the weakest model's skill to the strongest; every row runs from −40 to 100, with a grey line at 0. The dot is where the curve reaches 50; an arrow means that is beyond the models' skills",
+    ["med", "Median\nBrier skill", "num"], ["tau", "Noise SD", "num"], ["n", "Number of models", "num"]];
+  const tips = { info: "How much the benchmark counted in the fit: its share of the information about capability. A result of the model, not set by hand; the index isn't a weighted average of scores.", slope: "Steepness of the benchmark's curve against capability", d50: "The index a model needs for an expected Brier skill of 50, halfway between a uniform guess and perfect",
+    curve: "Median Brier skill curve from the weakest model's capability to the strongest; every row runs from −40 to 100, with a grey line at 0. The dot is where the curve reaches 50; an arrow means that is beyond the models' capability range",
     med: "Median Brier skill over the models that ran it",
     tau: "Typical scatter around the curve beyond sampling noise, in Brier skill points. Higher noise means the model fits the benchmark worse.",
     n: "Models scored on this benchmark" };
   const thead = document.querySelector("#bi thead"); thead.innerHTML = "";
   const tr = document.createElement("tr");
-  cols.forEach(([k, l, c]) => { const th = document.createElement("th"); th.textContent = l + (biSort === k ? (biDir > 0 ? " ↑" : " ↓") : ""); if (c) th.className = c; if (l.includes("\n")) th.style.whiteSpace = "pre-line"; if (tips[k]) th.title = tips[k];
-    if (k === "curve") th.style.cursor = "default";
-    if (k !== "bar" && k !== "rk" && k !== "curve") th.onclick = () => { if (biSort === k) biDir = -biDir; else { biSort = k; biDir = k === "name" ? 1 : -1; } renderBI(); };
-    tr.appendChild(th); });
+  cols.forEach(([k, l, c]) => {
+    const th = document.createElement("th"); if (c) th.className = c; if (l.includes("\n")) th.style.whiteSpace = "pre-line"; if (tips[k]) th.title = tips[k];
+    if (k === "curve" || k === "bar" || k === "rk") { th.textContent = l; th.style.cursor = "default"; }
+    else {
+      th.setAttribute("aria-sort", biSort === k ? (biDir > 0 ? "ascending" : "descending") : "none");
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "sort-btn";
+      btn.textContent = l + (biSort === k ? (biDir > 0 ? "\u00A0↑" : "\u00A0↓") : "");
+      th.onclick = btn.onclick = e => { e.stopPropagation(); if (biSort === k) biDir = -biDir; else { biSort = k; biDir = k === "name" ? 1 : -1; } renderBI(); };
+      th.appendChild(btn);
+    }
+    tr.appendChild(th);
+  });
   thead.appendChild(tr);
   const rank = new Map(top.map((b, i) => [b, i + 1]));
-  const rows = B.filter(benchOn).sort((a, b) => { const x = biSort === "name" ? a.name : a[biSort], y = biSort === "name" ? b.name : b[biSort]; return (x < y ? -1 : x > y ? 1 : 0) * biDir; });
+  const bKey = (b, k) => k === "name" ? b.name : k === "d50" ? b.d50i : b[k];
+  const rows = B.filter(benchOn).sort((a, b) => { const x = bKey(a, biSort), y = bKey(b, biSort); return (x < y ? -1 : x > y ? 1 : 0) * biDir; });
   document.getElementById("bi-count").textContent = rows.length ? `Showing ${rows.length} of ${B.length} benchmarks` : "No benchmarks match these filters";
   document.getElementById("bi-clear").hidden = rows.length === B.length && !biQ.value.trim() && !biArea.value && !biSat.value;
   const tbody = document.querySelector("#bi tbody"); tbody.innerHTML = "";
   const mx = top[0].info;
   rows.forEach(b => {
     const r = document.createElement("tr"); r.tabIndex = 0;
+    const open = () => { curBench = B.indexOf(b); go("benchmark"); };
     cols.forEach(([k, , c]) => {
       const td = document.createElement("td"); if (c) td.className = c;
       if (k === "rk") td.textContent = rank.get(b);
-      else if (k === "name") { td.className = "name"; const s = document.createElement("span"); s.textContent = b.name; td.appendChild(s);
+      else if (k === "name") { td.className = "name"; const a = document.createElement("a"); a.className = "row-link"; a.href = "#benchmark/" + encodeURIComponent(b.name); a.textContent = b.name;
+        a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); open(); }; td.appendChild(a);
         const sm = document.createElement("small"); sm.innerHTML = `<span class="tag"></span><span class="tag"></span>`; sm.children[0].textContent = b.area; sm.children[0].style.boxShadow = `inset 3px 0 0 ${AREA_COL[b.area]}`; sm.children[0].style.paddingLeft = "8px"; sm.children[1].textContent = "median " + b.sat; td.appendChild(sm); }
       else if (k === "bar") { const s = el("svg", { width: 120, height: 10, "aria-hidden": "true" }); el("rect", { x: 0, y: 1, width: 120 * b.info / mx, height: 8, fill: AREA_COL[b.area], rx: 1 }, s); td.appendChild(s); }
       else if (k === "curve") {
@@ -784,11 +874,11 @@ function renderBI() {
         else el("circle", { cx: X(b.d50), cy: Y(interp(xs, q[1], b.d50)), r: 3, fill: "var(--ink)", stroke: "var(--paper)", "stroke-width": 1 }, s);
         td.appendChild(s);
       }
-      else td.textContent = k === "info" ? fmt(b.info) + "%" : k === "slope" ? fmt(b.slope, 2) : k === "d50" ? fmt(b.d50i) : k === "C" ? fmt(b.C, 3) : k === "acc0" ? pct(b.acc0) : k === "n" ? b.n : fmt(b[k]);
+      else td.textContent = k === "info" ? fmt(b.info, b.info < 0.1 ? 2 : 1) + "%" : k === "slope" ? fmt(b.slope, 2) : k === "d50" ? fmt(b.d50i) : k === "C" ? fmt(b.C, 3) : k === "acc0" ? pct(b.acc0) : k === "n" ? b.n : fmt(b[k]);
       r.appendChild(td);
     });
-    const open = () => { curBench = B.indexOf(b); go("benchmark"); };
-    r.onclick = open; r.onkeydown = e => { if (e.key === "Enter") open(); };
+    r.onclick = e => { if (e.target.closest("a")) return; open(); };
+    r.onkeydown = e => { if (e.key === "Enter" && !e.target.closest("a")) open(); };
     tbody.appendChild(r);
   });
   renderDD();
@@ -802,7 +892,7 @@ function renderDD() {
   const X = x => pad.l + (W - pad.l - pad.r) * (Math.min(Math.max(x, lim[0]), lim[1]) - xd[0]) / (xd[1] - xd[0]);
   const ranked = M.filter(m => !m.pseudo).map(m => m.idx[0]), span = [Math.min(...ranked), Math.max(...ranked)];
   const Y = a => H - pad.b - (H - pad.t - pad.b) * (Math.log10(a) - yd[0]) / (yd[1] - yd[0]);
-  // the span of the models' skills
+  // the span of the models' index scores
   el("rect", { x: X(span[0]), y: pad.t, width: X(span[1]) - X(span[0]), height: H - pad.t - pad.b, fill: "var(--panel)" }, svg);
   [0.01, 0.03, 0.1, 0.3, 1, 3].forEach(a => { el("line", { x1: pad.l, x2: W - pad.r, y1: Y(a), y2: Y(a), stroke: "var(--grid)" }, svg); txt(svg, pad.l - 6, Y(a) + 4, String(a), { "text-anchor": "end" }); });
   [-100, -50, 0, 50, 100].forEach(t => { el("line", { x1: X(t), x2: X(t), y1: pad.t, y2: H - pad.b, stroke: "var(--grid)" }, svg); txt(svg, X(t), H - pad.b + 15, fmt(t, 0), { "text-anchor": "middle" }); });
@@ -811,34 +901,40 @@ function renderDD() {
   const refs = [[0, "uniform guess"], [50, REF ? REF.name : "average model"], [leader.idx[0], "leader"]];
   const refBoxes = [];
   refs.forEach(([t, l], i) => { el("line", { x1: X(t), x2: X(t), y1: pad.t, y2: H - pad.b, stroke: "var(--ink)", "stroke-dasharray": "3 3", "stroke-opacity": 0.5 }, svg);
-    const y = H - pad.b - 8 - 14 * (refs.length - 1 - i); txt(svg, X(t) + 4, y, l, { class: "t-ink", "font-size": 11.5 }); refBoxes.push({ x: X(t) + 4, y: y - 10, w: l.length * 6, h: 12 }); });
+    const y = H - pad.b - 8 - 15 * (refs.length - 1 - i), tx = txt(svg, X(t) + 4, y, l, { class: "t-ink halo" });
+    refBoxes.push({ x: X(t) + 2, y: y - 11, w: tx.getComputedTextLength() + 6, h: 14 }); });
   const mx = Math.max(...B.map(b => b.info)), cand = [];
   { // size legend: influence
     const lx = W - pad.r - 150, ly = pad.t + 26; txt(svg, lx, pad.t + 6, "Influence", { class: "t-ink" });
     [[1, 0], [5, 40], [10, 88]].forEach(([v, dx]) => { const r = 3 + 13 * Math.sqrt(v / mx); el("circle", { cx: lx + dx + r, cy: ly, r, fill: "none", stroke: "var(--ink-2)" }, svg); txt(svg, lx + dx + r, ly + 30, v + "%", { "text-anchor": "middle" }); }); }
   B.map((b, i) => [b, i]).sort((a, c) => c[0].info - a[0].info).forEach(([b, i]) => {
     const cx = X(b.d50i), cy = Y(Math.max(b.slope, 0.003)), r = 3 + 13 * Math.sqrt(b.info / mx);
-    const g = el("g", { "aria-label": `${b.name}: difficulty ${fmt(b.d50i)}, slope ${fmt(b.slope, 3)}, ${fmt(b.info)}% of information` }, svg);
+    const g = el("g", { "aria-label": `${b.name}: difficulty ${fmt(b.d50i)}, slope ${fmt(b.slope, 3)}, ${fmt(b.info, b.info < 0.1 ? 2 : 1)}% of information` }, svg);
     el("circle", { cx, cy, r, fill: AREA_COL[b.area], "fill-opacity": benchOn(b) ? 0.75 : 0.12, stroke: "var(--paper)", "stroke-width": 1 }, g);
     if (b.info >= 0.3 && benchOn(b)) cand.push({ b, cx, cy, r });
     hover(g, b.name, () => [`Difficulty: index ${fmt(b.d50i)}; slope ${fmt(b.slope, 3)}`,
-      `${fmt(b.info)}% of the information about skill; median model's Brier skill ${fmt(b.med)}`, `${b.area}; ${b.n} models`]);
+      `${fmt(b.info, b.info < 0.1 ? 2 : 1)}% of the information about capability; median model's Brier skill ${fmt(b.med)}`, `${b.area}; ${b.n} models`]);
     g.style.cursor = "pointer";
-    g.onclick = () => { tip.hidden = true; curBench = i; go("benchmark"); };
+    onActivate(g, () => { tip.hidden = true; curBench = i; go("benchmark"); });
   });
-  // labels, most informative first; each tries four spots and is skipped if none is free
+  // labels, most informative first; measure real text width and try 8 spots
   const boxes = [...refBoxes, { x: W - pad.r - 160, y: pad.t - 6, w: 160, h: 70 }], hit = (a, c) => a.x < c.x + c.w && c.x < a.x + a.w && a.y < c.y + c.h && c.y < a.y + a.h;
-  const dots = cand.map(d => ({ x: d.cx - d.r, y: d.cy - d.r, w: 2 * d.r, h: 2 * d.r }));
+  const dots = cand.map(d => ({ x: d.cx - d.r - 1, y: d.cy - d.r - 1, w: 2 * d.r + 2, h: 2 * d.r + 2 }));
   cand.forEach(d => {
-    const nm = short(d.b.name), w = nm.length * 6.2, h = 12, o = d.r * 0.75;
-    const spots = [[d.cx + d.r + 3, d.cy + 4, "start"], [d.cx - d.r - 3, d.cy + 4, "end"], [d.cx, d.cy - d.r - 4, "middle"], [d.cx, d.cy + d.r + 12, "middle"],
-      [d.cx + o + 3, d.cy - o - 2, "start"], [d.cx - o - 3, d.cy - o - 2, "end"], [d.cx + o + 3, d.cy + o + 10, "start"], [d.cx - o - 3, d.cy + o + 10, "end"]];
+    const nm = short(d.b.name), t = txt(svg, 0, 0, nm, { class: "t-ink halo", "pointer-events": "none" }), w = t.getComputedTextLength(), h = 14, o = d.r * 0.75;
+    const spots = [[d.cx + d.r + 5, d.cy + 4, "start"], [d.cx - d.r - 5, d.cy + 4, "end"], [d.cx, d.cy - d.r - 6, "middle"], [d.cx, d.cy + d.r + 14, "middle"],
+      [d.cx + o + 5, d.cy - o - 4, "start"], [d.cx - o - 5, d.cy - o - 4, "end"], [d.cx + o + 5, d.cy + o + 12, "start"], [d.cx - o - 5, d.cy + o + 12, "end"]];
+    let placedSpot = null;
     for (const [x, y, anchor] of spots) {
-      const bx = { x: anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2, y: y - 10, w, h };
-      if (bx.x < pad.l || bx.x + bx.w > W - pad.r || bx.y < pad.t) continue;
-      if (boxes.some(o => hit(bx, o)) || dots.some(o => o.x !== d.cx - d.r && hit(bx, o))) continue;
-      boxes.push(bx); txt(svg, x, y, nm, { class: "t-ink halo", "font-size": 11.5, "text-anchor": anchor }); break;
+      const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      const bx = { x: x0 - 3, y: y - 11, w: w + 6, h };
+      if (bx.x < pad.l || bx.x + bx.w > W - pad.r || bx.y < pad.t || bx.y + bx.h > H - pad.b) continue;
+      if (boxes.some(other => hit(bx, other)) || dots.some(other => hit(bx, other))) continue;
+      placedSpot = [x, y, anchor, bx]; break;
     }
+    if (!placedSpot) { t.remove(); return; }
+    t.setAttribute("x", placedSpot[0]); t.setAttribute("y", placedSpot[1]); t.setAttribute("text-anchor", placedSpot[2]);
+    boxes.push(placedSpot[3]);
   });
   const lg = document.getElementById("dd-legend"); lg.innerHTML = "";
   AREAS.forEach(a => { const s2 = document.createElement("span"); s2.innerHTML = `<span class="dot" style="background:${AREA_COL[a]}"></span><span></span>`; s2.querySelector("span:last-child").textContent = a; lg.appendChild(s2); });
@@ -856,7 +952,7 @@ function axes(svg, W, H, pad, xd, yd, xl, yl, xt) {
   ticks(Math.min(...yd), Math.max(...yd), 5).forEach(t => { el("line", { x1: pad.l, x2: W - pad.r, y1: Y(t), y2: Y(t), stroke: t === 0 ? "var(--ref)" : "var(--grid)" }, svg); txt(svg, pad.l - 6, Y(t) + 4, fmt(t, 0), { "text-anchor": "end" }); });
   ticks(xd[0], xd[1], xt || 5).forEach(t => txt(svg, X(t), H - pad.b + 16, fmt(t, 0), { "text-anchor": "middle" }));
   txt(svg, (pad.l + W - pad.r) / 2, H - 4, xl, { "text-anchor": "middle" });
-  txt(svg, 12, pad.t - 8, yl, {});
+  txt(svg, 12, pad.t >= 32 ? 14 : pad.t - 8, yl, {});
   return [X, Y];
 }
 function clipTo(svg, id, x, y, w, h) { const c = el("clipPath", { id }, el("defs", {}, svg)); el("rect", { x, y, width: w, height: h }, c); return el("g", { "clip-path": `url(#${id})` }, svg); }
@@ -866,7 +962,7 @@ function band(svg, X, Y, q, color) {
   el("polyline", { points: pts(q[1]).join(" "), fill: "none", stroke: color, "stroke-width": 2 }, svg);
 }
 // front page: the index against scores on chosen benchmarks. A benchmark keeps its color while chosen.
-const IX_MAX = 6, IX_DEFAULT = ["ARC-Easy", "MMLU", "NLI4CT", "ANLI", "GPQA Diamond"];
+const IX_MAX = 6, IX_DEFAULT = ["NLI4CT", "ANLI", "WinoGrande", "MMLU-Pro", "GPQA Diamond"];
 const ixSel = new Map();  // benchmark number -> color slot, 1 to IX_MAX
 const ixReset = () => { ixSel.clear(); IX_DEFAULT.map(n => B.findIndex(b => b.name === n)).filter(i => i >= 0).forEach((i, j) => ixSel.set(i, j + 1)); };
 const ixOf = t => 100 * (1 - Math.sqrt((2 / S.C) / (1 + Math.exp(S.alpha * t - S.c))));
@@ -908,7 +1004,7 @@ function renderIx() {
   series.forEach(s => s.pts.forEach(m => {
     const v = m.ss[s.i], cx = X(m.idx[0]), cy = Y(Math.max(v, yLo)), c = el("circle", { cx, cy, r: 3.4, fill: `var(--c${s.k})`, "fill-opacity": v < yLo ? 0.15 : 0.4, stroke: `var(--c${s.k})`, "stroke-opacity": v < yLo ? 0.3 : 0.7, "stroke-width": 0.8, style: "cursor:pointer" }, g);
     if (v >= yLo) dots.push({ m, s, cx, cy });
-    hover(c, m.name, () => [`${s.b.name}: Brier skill ${fmt(v)}${v < yLo ? " (off the chart)" : ""}; curve at its skill ${fmt(interp(xs, s.q[1], m.theta))}`, `% correct: ${pct(m.acc[s.i])}`, `Index ${fmt(m.idx[0])}, rank ${m.rank[0]}`]);
+    hover(c, m.name, () => [`${s.b.name}: Brier skill ${fmt(v)}${v < yLo ? " (off the chart)" : ""}; curve at its capability ${fmt(interp(xs, s.q[1], m.theta))}`, `% correct: ${pct(m.acc[s.i])}`, `Index ${fmt(m.idx[0])}, rank ${m.rank[0]}`]);
     c.setAttribute("tabindex", -1);  // hundreds of dots: the profile and benchmark tabs give keyboard access
     c.onclick = () => { tip.hidden = true; curModel = M.indexOf(m); go("model"); };
   }));
@@ -922,30 +1018,35 @@ function renderIx() {
   ends.forEach((e, j) => { if (j) e.y = Math.max(e.y, ends[j - 1].y + 15); });
   for (let j = ends.length - 1, lim = H - pad.b; j >= 0; j--) { ends[j].y = Math.min(ends[j].y, lim); lim = ends[j].y - 15; }
   ends.forEach(({ s, y }) => { const n = s.b.name; txt(svg, W - pad.r + 8, y + 4, short(n, 21), { style: `fill:var(--ct${s.k});font-weight:600;font-size:12px` }); });
-  // up to four model names per benchmark, spread along the index, only where they cover few dots
+  // up to four model names per benchmark, spread along the index, only in open space without covering dots or curves
   const placed = [];
   series.forEach(s => {
     const mine = dots.filter(d => d.s === s), bins = 4, span = (W - pad.l - pad.r) / bins;
     for (let j = 0; j < bins; j++) {
       let best = null;
-      mine.filter(d => Math.min(bins - 1, Math.floor((d.cx - pad.l) / span)) === j && d.m.name.length <= 24).forEach(d => [1, -1].forEach(side => {
-        const w = d.m.name.length * 5.9 + 4, x0 = side > 0 ? d.cx + 6 : d.cx - 6 - w, bx = [x0, d.cy - 7, x0 + w, d.cy + 7];
-        if (bx[0] < pad.l + 2 || bx[2] > W - pad.r - 2 || bx[1] < pad.t || bx[3] > H - pad.b) return;
-        if (placed.some(o => bx[0] < o[2] + 4 && bx[2] > o[0] - 4 && bx[1] < o[3] + 2 && bx[3] > o[1] - 2)) return;
-        if (series.some(o => [0, 0.25, 0.5, 0.75, 1].some(f => { const px = bx[0] + f * w, y = Y(interp(ix, o.q[1], xd[0] + (px - pad.l) * (xd[1] - xd[0]) / (W - pad.l - pad.r))); return y > bx[1] - 1 && y < bx[3] + 1; }))) return;
-        const hit = dots.filter(o => o !== d && o.cx > bx[0] - 3 && o.cx < bx[2] + 3 && o.cy > bx[1] - 2 && o.cy < bx[3] + 2).length;
-        if (hit <= 1 && (!best || hit < best.hit)) best = { d, side, bx, hit };
-      }));
+      mine.filter(d => Math.min(bins - 1, Math.floor((d.cx - pad.l) / span)) === j && d.m.name.length <= 24).forEach(d => {
+        const t = txt(svg, 0, 0, d.m.name, { class: "halo", "pointer-events": "none", style: `fill:var(--ct${s.k});font-weight:500` });
+        const w = t.getComputedTextLength();
+        t.remove();
+        [1, -1].forEach(side => {
+          const x0 = side > 0 ? d.cx + 7 : d.cx - 7 - w, bx = [x0 - 3, d.cy - 8, x0 + w + 3, d.cy + 8];
+          if (bx[0] < pad.l + 4 || bx[2] > W - pad.r - 4 || bx[1] < pad.t + 2 || bx[3] > H - pad.b - 2) return;
+          if (placed.some(o => bx[0] < o[2] + 6 && bx[2] > o[0] - 6 && bx[1] < o[3] + 3 && bx[3] > o[1] - 3)) return;
+          if (series.some(o => [0, 0.25, 0.5, 0.75, 1].some(f => { const px = x0 + f * w, y = Y(interp(ix, o.q[1], xd[0] + (px - pad.l) * (xd[1] - xd[0]) / (W - pad.l - pad.r))); return y > bx[1] - 4 && y < bx[3] + 4; }))) return;
+          if (dots.some(o => o !== d && o.cx > bx[0] - 3 && o.cx < bx[2] + 3 && o.cy > bx[1] - 3 && o.cy < bx[3] + 3)) return;
+          if (!best) best = { d, side, bx };
+        });
+      });
       if (!best) continue;
       placed.push(best.bx);
-      txt(svg, best.d.cx + 6 * best.side, best.d.cy + 4, best.d.m.name, { class: "halo", "text-anchor": best.side > 0 ? "start" : "end", "pointer-events": "none", style: `fill:var(--ct${s.k});font-weight:500` });
+      txt(svg, best.d.cx + 7 * best.side, best.d.cy + 4, best.d.m.name, { class: "halo", "text-anchor": best.side > 0 ? "start" : "end", "pointer-events": "none", style: `fill:var(--ct${s.k});font-weight:500` });
     }
   });
 }
 // front page: resolution index against calibration cost, one dot per model
 document.getElementById("rc-ref").textContent = REF_NAME;
 function renderRC() {
-  const svg = document.getElementById("rc"), W = 900, H = 480, pad = { l: 40, r: 16, t: 26, b: 36 }; svg.innerHTML = "";
+  const svg = document.getElementById("rc"), W = 900, H = 480, pad = { l: 40, r: 16, t: 34, b: 36 }; svg.innerHTML = "";
   svg.setAttribute("aria-label", "Resolution index against calibration cost, one dot per model, with lines of equal index.");
   const pts = M.filter(m => m.res != null && m.cost != null);
   const xr = [Math.min(0, Math.floor(Math.min(...pts.map(m => m.res)) / 10) * 10), Math.ceil(Math.max(...pts.map(m => m.res)) / 10) * 10 + 10];  // room for the best models' names
@@ -957,7 +1058,7 @@ function renderRC() {
   for (let v = Math.ceil((xr[0] - yr[1]) / 20) * 20; v < xr[1]; v += 20) {
     el("line", { x1: X(v + yr[0]), y1: Y(yr[0]), x2: X(v + yr[1]), y2: Y(yr[1]), stroke: "var(--ref)", "stroke-opacity": 0.6, "stroke-dasharray": v === 0 ? "" : "3 3" }, g0);
     const ly = Math.min(yr[0] + (yr[1] - yr[0]) * 0.95, xr[1] - v - (xr[1] - xr[0]) * 0.1), lx = v + ly;
-    if (lx > xr[0] && ly > yr[0] + (yr[1] - yr[0]) * 0.3) { txt(g0, X(lx) + 5, Y(ly) + 3, `Index ${fmt(v, 0)}`, { "font-size": 11.5 }); placed.push(box(X(lx), Y(ly) - 9, 80, 16)); }
+    if (lx > xr[0] && ly > yr[0] + (yr[1] - yr[0]) * 0.3) { txt(g0, X(lx) + 5, Y(ly) + 3, `Index ${fmt(v, 0)}`, {}); placed.push(box(X(lx), Y(ly) - 9, 80, 16)); }
   }
   const dots = pts.map(m => ({ m, cx: X(m.res), cy: Y(m.cost) }));
   dots.slice().sort((a, b) => (a.m.ref ? 1 : 0) - (b.m.ref ? 1 : 0)).forEach(({ m, cx, cy }) => {
@@ -965,7 +1066,7 @@ function renderRC() {
     el("circle", { cx, cy, r: m.ref ? 6 : 4, fill: m.ref ? "var(--ink)" : "var(--accent)", "fill-opacity": m.ref ? 1 : 0.6, stroke: "var(--paper)", "stroke-width": 1 }, g);
     el("circle", { cx, cy, r: 8, fill: "transparent" }, g);
     hover(g, m.name, () => [`Index ${fmt(m.idx[0])} = ${fmt(m.res)} resolution index − ${fmt(m.cost)} calibration cost`, `Rank ${m.rank[0]}`]);
-    g.onclick = () => { tip.hidden = true; curModel = M.indexOf(m); go("model"); };
+    onActivate(g, () => { tip.hidden = true; curModel = M.indexOf(m); go("model"); });
   });
   // names: the reference, the top three by index and the best calibrated first, then the dots furthest from their neighbours, wherever one fits
   const first = new Set([...pts.filter(m => m.ref), ...pts.slice().sort((a, b) => b.idx[0] - a.idx[0]).slice(0, 3), pts.reduce((a, b) => b.cost < a.cost ? b : a)]);
@@ -998,13 +1099,15 @@ function renderCal() {
   const rs = pts.map(m => m.dsc[k]).sort((a, c) => a - c), mc = pts.map(m => m.mcbb[k]).sort((a, c) => a - c);
   const xr = [Math.min(0, Math.floor(rs[Math.floor(rs.length * 0.03)] / 10) * 10), Math.max(10, Math.ceil(rs[rs.length - 1] / 10) * 10)];
   const yr = [0, Math.max(10, Math.ceil(mc[Math.floor(mc.length * 0.97)] / 5) * 5)];
-  const p2 = { l: 40, r: 12, t: 26, b: 36 };
+  const p2 = { l: 40, r: 12, t: 34, b: 36 };
   const [X2, Y2] = axes(s2, W, H, p2, xr, [yr[1], yr[0]], "Resolution, points", "Miscalibration, points (up is better)", 4);
   const g2 = clipTo(s2, "b-clip2", p2.l, p2.t, W - p2.l - p2.r, H - p2.t - p2.b);
   const step = (xr[1] - xr[0]) > 120 ? 50 : 25;
   for (let ssv = Math.floor((xr[0] - yr[1]) / step) * step; ssv <= xr[1]; ssv += step) {
     el("line", { x1: X2(ssv + yr[0]), y1: Y2(yr[0]), x2: X2(ssv + yr[1]), y2: Y2(yr[1]), stroke: "var(--ref)", "stroke-width": 1, "stroke-opacity": 0.6, "stroke-dasharray": ssv === 0 ? "" : "3 3" }, g2);
-    const ly = yr[0] + (yr[1] - yr[0]) * 0.9, lx = ssv + ly; if (lx > xr[0] && lx < xr[1] - 8) txt(g2, X2(lx) + 4, Y2(ly) + 3, `Brier skill ${ssv}`, { "font-size": 11.5 });
+    const ly = yr[0] + (yr[1] - yr[0]) * 0.9, lx = ssv + ly;
+    if (lx > xr[0] && lx <= xr[1] - 12) txt(g2, X2(lx) + 4, Y2(ly) + 3, `Brier skill ${ssv}`, { class: "halo" });
+    else { const ry = xr[1] - ssv; if (ry >= yr[0] + 4 && ry <= yr[1]) txt(g2, X2(xr[1]) - 6, Y2(ry) - 4, `Brier skill ${ssv}`, { "text-anchor": "end", class: "halo" }); }
   }
   document.getElementById("cal-name").textContent = cur.name + (cur.ss[k] == null ? " (didn't run this benchmark)" : "");
   [...pts.filter(m => m !== cur), ...pts.filter(m => m === cur)].forEach(m => {
@@ -1029,28 +1132,28 @@ function renderBench() {
   document.getElementById("b-title").textContent = b.name;
   bSel.value = curBench;
   const st = document.getElementById("b-stat"); st.innerHTML = "";
-  [[b.n, "models"], [fmt(b.med), "median Brier skill"], [fmt(b.info) + "%", "influence"], [fmt(b.slope, 2), "slope"], [fmt(b.d50i), "difficulty (index needed for Brier skill 50)"], [fmt(b.tau), "noise SD, Brier skill points"]]
+  [[b.n, "models"], [fmt(b.med), "median Brier skill"], [fmt(b.info, b.info < 0.1 ? 2 : 1) + "%", "influence"], [fmt(b.slope, 2), "slope"], [fmt(b.d50i), "difficulty (index needed for Brier skill 50)"], [fmt(b.tau), "noise SD, Brier skill points"]]
     .forEach(([v, l]) => { const d = document.createElement("div"); d.innerHTML = "<b></b><span></span>"; d.children[0].textContent = v; d.children[1].textContent = l; st.appendChild(d); });
-  document.getElementById("b-note").textContent = `Domain: ${b.area}. Always giving the most common answer scores ${pct(b.acc0)} correct; the base rate alone scores Brier skill ${fmt(b.base)}${b.base > yd[1] ? " (above the chart)" : b.base < yd[0] ? " (below the chart)" : ""}. The curve goes from ${fmt(mid[0])} at the weakest model's skill to ${fmt(mid[mid.length - 1])} at the strongest.`;
+  document.getElementById("b-note").textContent = `Domain: ${b.area}. Always giving the most common answer scores ${pct(b.acc0)} correct; the base rate alone scores Brier skill ${fmt(b.base)}${b.base > yd[1] ? " (above the chart)" : b.base < yd[0] ? " (below the chart)" : ""}. The curve goes from ${fmt(mid[0])} at the weakest model's capability to ${fmt(mid[mid.length - 1])} at the strongest.`;
   const s1 = document.getElementById("b-ss"); s1.innerHTML = "";
   s1.setAttribute("aria-label", `Brier skill on ${b.name} against the index, with the benchmark's curve.`);
   const pad = { l: 44, r: 12, t: 26, b: 36 };
-  const [XI, Y] = axes(s1, 560, 330, pad, XD.map(ixOf), yd, "Index (0 = uniform guess, 50 = " + REF_NAME + ")", "Brier skill, points"), X = t => XI(ixOf(t));  // curves are stored by latent skill, drawn by index
+  const [XI, Y] = axes(s1, 560, 330, pad, XD.map(ixOf), yd, "Index (0 = uniform guess, 50 = " + REF_NAME + ")", "Brier skill, points"), X = t => XI(ixOf(t));  // curves are stored by latent capability, drawn by index
   const bg = clipTo(s1, "b-clip", pad.l, pad.t, 560 - pad.l - pad.r, 330 - pad.t - pad.b);
   if (showRef) B.forEach((o, i) => { if (i !== k) el("polyline", { points: xs.map((x, j) => `${X(x)},${Y(sl(o.ss)[1][j])}`).join(" "), fill: "none", stroke: "var(--ref)", "stroke-width": 1, "stroke-opacity": 0.35 }, bg); });
   band(s1, X, Y, q, "var(--accent)");
   if (b.base >= yd[0] && b.base <= yd[1]) {
     el("line", { x1: pad.l, x2: 560 - pad.r, y1: Y(b.base), y2: Y(b.base), stroke: "var(--ink)", "stroke-dasharray": "4 3", "stroke-opacity": 0.6 }, s1);
-    txt(s1, 560 - pad.r - 4, Y(b.base) - 5, `base rate ${fmt(b.base)}`, { class: "t-ink", "text-anchor": "end", "font-size": 11.5 });
+    txt(s1, 560 - pad.r - 4, Y(b.base) - 5, `base rate ${fmt(b.base)}`, { class: "t-ink halo", "text-anchor": "end" });
   }
   if (showPts) pts.forEach(m => {
     const y = m.ss[k], cx = X(m.theta), cy = Y(Math.max(y, yd[0]));
     const g = el("g", { "aria-label": `${m.name}: Brier skill ${fmt(y)}, index ${fmt(m.idx[0])}` }, s1);
     el("circle", { cx, cy, r: m.ref ? 4.5 : 2.6, fill: m.ref ? "var(--ink)" : "var(--accent)", "fill-opacity": y < yd[0] ? 0.25 : m.ref ? 1 : 0.55 }, g);
     el("circle", { cx, cy, r: 7, fill: "transparent" }, g);
-    hover(g, m.name, () => [`Brier skill: ${fmt(y)}${y < yd[0] ? " (off the chart)" : ""}; curve at its skill ${fmt(interp(xs, mid, m.theta))}`,
+    hover(g, m.name, () => [`Brier skill: ${fmt(y)}${y < yd[0] ? " (off the chart)" : ""}; curve at its capability ${fmt(interp(xs, mid, m.theta))}`,
       `% correct: ${pct(m.acc[k])} (always the most common answer: ${pct(b.acc0)})`,
-      `Resolution ${fmt(m.dsc[k])}, miscalibration ${fmt(m.mcbb[k])} points`, `Latent skill θ ${fmt(m.theta, 2)}; index ${fmt(m.idx[0])}, rank ${m.rank[0]}`]);
+      `Resolution ${fmt(m.dsc[k])}, miscalibration ${fmt(m.mcbb[k])} points`, `Latent capability θ ${fmt(m.theta, 2)}; index ${fmt(m.idx[0])}, rank ${m.rank[0]}`]);
   });
   renderBenchTable(b, k, pts, mid);
 }
@@ -1071,9 +1174,18 @@ function renderBenchTable(b, k, pts, mid) {
   thead.appendChild(tr);
   rows.slice(0, bAll ? rows.length : B_TOP).forEach(({ m, v, pred, rk }) => {
     const r = document.createElement("tr"), gap = v - pred; r.tabIndex = 0; if (m.ref) r.className = "refrow";
-    [[rk, "num"], [m.name, "name"], [fmt(v), "num"], [fmt(pred), "num"], [(gap >= 0 ? "+" : "") + fmt(gap), "num"], [pct(m.acc[k]), "num"], [fmt(m.idx[0]), "num"]].forEach(([t, c]) => { const td = document.createElement("td"); td.className = c; td.textContent = t; r.appendChild(td); });
     const open = () => { curModel = M.indexOf(m); go("model"); };
-    r.onclick = open; r.onkeydown = e => { if (e.key === "Enter") open(); };
+    [[rk, "num"], [m.name, "name"], [fmt(v), "num"], [fmt(pred), "num"], [(gap >= 0 ? "+" : "") + fmt(gap), "num"], [pct(m.acc[k]), "num"], [fmt(m.idx[0]), "num"]].forEach(([t, c], idx) => {
+      const td = document.createElement("td"); td.className = c;
+      if (idx === 1) {
+        const a = document.createElement("a"); a.className = "row-link"; a.href = "#model/" + encodeURIComponent(m.name); a.textContent = t;
+        a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); open(); };
+        td.appendChild(a);
+      } else td.textContent = t;
+      r.appendChild(td);
+    });
+    r.onclick = e => { if (e.target.closest("a")) return; open(); };
+    r.onkeydown = e => { if (e.key === "Enter" && !e.target.closest("a")) open(); };
     tbody.appendChild(r);
   });
   document.getElementById("b-count").textContent = `Showing ${Math.min(rows.length, bAll ? rows.length : B_TOP)} of ${rows.length} models`;
@@ -1088,21 +1200,21 @@ function renderModel() {
   const m = M[curModel]; sel.value = curModel;
   renderCal();
   document.getElementById("m-title").textContent = m.name;
+  document.getElementById("m-meta").textContent = [m.org, m.kind, m.base ? "base: " + m.base : null].filter(Boolean).join(" · ");
   const miss = quant(B.map((b, k) => m.ss[k] == null ? null : Math.abs(m.ss[k] - interp(G, b.ss[1], m.theta))).filter(v => v != null), 0.5);
-  document.getElementById("m-fit-note").textContent = `How well one skill describes this model: half of its scores are within ${fmt(miss)} points of their prediction. Unevenness compares its misses with the noise the fit expects on each benchmark, so a miss on a noisy benchmark counts for less. At ${fmt(m.uneven, 2)}, it is ${m.uneven > 1.2 ? "more uneven than chance alone usually gives, so the index describes it less well. That isn't worse: it may be a specialist" : m.uneven < 0.8 ? "steadier than chance alone usually gives, so the index describes it better than most" : "within the range chance alone usually gives (about 0.8 to 1.2)"}. ${M.filter(o => o.uneven < m.uneven).length} of the other ${M.length - 1} models are steadier.`;
+  document.getElementById("m-fit-note").textContent = `How well one capability describes this model: half of its scores are within ${fmt(miss)} points of their prediction. Unevenness compares its misses with the noise the fit expects on each benchmark, so a miss on a noisy benchmark counts for less. At ${fmt(m.uneven, 2)}, it is ${m.uneven > 1.2 ? "more uneven than chance alone usually gives, so the index describes it less well. That isn't worse: it may be a specialist" : m.uneven < 0.8 ? "steadier than chance alone usually gives, so the index describes it better than most" : "within the range chance alone usually gives (about 0.8 to 1.2)"}. ${M.filter(o => o.uneven < m.uneven).length} of the other ${M.length - 1} models are steadier.`;
   const st = document.getElementById("m-stat"); st.innerHTML = "";
   [[fmt(m.idx[0]), `index (${fmt(m.idx[1])} to ${fmt(m.idx[2])})`], [`${m.rank[0]}`, `rank (${m.rank[1]} to ${m.rank[2]}${m.rank_b ? `; ${m.rank_b[0]} to ${m.rank_b[1]} with new benchmarks` : ""}${m.rank_a ? `; ${m.rank_a[0]} to ${m.rank_a[1]} with new domains` : ""})`],
-   [ratio(m.idx[0]), "less probability typically left on the wrong answer than a 50/50 guess leaves, on the reference benchmark"], [sizeTxt(m), m.kind || "size"],
+   [ratio(m.idx[0]), "better than a 50/50 guess (reference benchmark)"], [sizeTxt(m), m.kind || "size"],
    [fmt(m.uneven, 2), "unevenness (1 = as the fit expects)"], [fmt(miss), "typical miss, Brier skill points"]]
     .forEach(([v, l]) => { const d = document.createElement("div"); d.innerHTML = `<b>${v}</b><span></span>`; d.querySelector("span").textContent = l; st.appendChild(d); });
-  const cmp = null;
-  document.getElementById("m-note").textContent = `Dot: the model's measured Brier skill on the benchmark. Tick: its predicted Brier skill, the benchmark's fitted curve at the model's skill. The line between them is the gap: blue where the model scores above its prediction, orange where below.${cmp ? ` Hollow diamond: ${cmp.name}'s score, for reference.` : ""} Sorted by the gap; benchmarks below −100 are drawn at the edge. Hover over a row for % correct and the baseline.`;
-  const rows = B.map((b, k) => ({ k, b, name: b.name, obs: m.ss[k], pred: interp(G, b.ss[1], m.theta), ref: cmp ? cmp.ss[k] : null })).filter(r => r.obs != null)
+  document.getElementById("m-note").textContent = `Dot: the model's measured Brier skill on the benchmark. Tick: its predicted Brier skill, the benchmark's fitted curve at the model's capability. The line between them is the gap: blue where the model scores above its prediction, orange where below. Sorted by the gap; benchmarks below −100 are drawn at the edge. Hover over a row for % correct and the baseline, or click for the benchmark's profile.`;
+  const rows = B.map((b, k) => ({ k, b, name: b.name, obs: m.ss[k], pred: interp(G, b.ss[1], m.theta) })).filter(r => r.obs != null)
     .sort((a, c) => (a.obs - a.pred) - (c.obs - c.pred));
   const W = 760, rowH = 18, pad = { l: 190, r: 20, t: 24, b: 30 }, H = pad.t + pad.b + rows.length * rowH;
   const svg = document.getElementById("m-chart"); svg.innerHTML = ""; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("aria-label", `${m.name}: Brier skill on each benchmark against the curve's prediction at its skill.`);
-  const lo = Math.max(-100, Math.min(...rows.map(r => Math.min(r.obs, r.pred, r.ref ?? 1e9)))), hi = Math.max(...rows.map(r => Math.max(r.obs, r.pred, r.ref ?? -1e9)), 10);
+  svg.setAttribute("aria-label", `${m.name}: Brier skill on each benchmark against the curve's prediction at its capability.`);
+  const lo = Math.max(-100, Math.min(...rows.map(r => Math.min(r.obs, r.pred)))), hi = Math.max(...rows.map(r => Math.max(r.obs, r.pred)), 10);
   const xd = [Math.floor(lo / 10) * 10, Math.ceil(hi / 10) * 10];
   const X = x => pad.l + (W - pad.l - pad.r) * (Math.max(x, xd[0]) - xd[0]) / (xd[1] - xd[0]);
   ticks(xd[0], xd[1], 6).forEach(t => { el("line", { x1: X(t), x2: X(t), y1: pad.t - 6, y2: H - pad.b, stroke: t === 0 ? "var(--ref)" : "var(--grid)" }, svg); txt(svg, X(t), H - pad.b + 14, fmt(t, 0), { "text-anchor": "middle" }); });
@@ -1112,23 +1224,22 @@ function renderModel() {
     el("title", {}, txt(svg, pad.l - 8, y + 4, short(r.name), { "text-anchor": "end", class: "t-ink" })).textContent = r.name;
     el("line", { x1: X(r.pred), x2: X(r.obs), y1: y, y2: y, stroke: below ? "var(--accent-2)" : "var(--accent)", "stroke-width": 2, "stroke-opacity": 0.6 }, svg);
     el("line", { x1: X(r.pred), x2: X(r.pred), y1: y - 6, y2: y + 6, stroke: "var(--ink-2)", "stroke-width": 1.5 }, svg);
-    if (r.ref != null) { const rx = X(r.ref); el("path", { d: `M${rx},${y - 4.5}L${rx + 4.5},${y}L${rx},${y + 4.5}L${rx - 4.5},${y}Z`, fill: "none", stroke: "var(--ink)", "stroke-width": 1.2 }, svg); }
     el("circle", { cx: X(r.obs), cy: y, r: 4, fill: below ? "var(--accent-2)" : "var(--accent)" }, svg);
-    const g = el("g", { "aria-label": `${r.name}: Brier skill ${fmt(r.obs)}, predicted ${fmt(r.pred)}` }, svg);
+    const g = el("g", { "aria-label": `${r.name}: Brier skill ${fmt(r.obs)}, predicted ${fmt(r.pred)}`, style: "cursor:pointer" }, svg);
     el("rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
     const k = r.k, b = r.b;
     hover(g, r.name, () => [
       `Brier skill: ${fmt(r.obs)}${r.obs < xd[0] ? " (drawn at the edge)" : ""}; predicted ${fmt(r.pred)} (gap ${r.obs - r.pred >= 0 ? "+" : ""}${fmt(r.obs - r.pred)})`,
       `% correct: ${pct(m.acc[k])}; always the most common answer: ${pct(b.acc0)}`,
       `Resolution ${fmt(m.dsc[k])}, miscalibration ${fmt(m.mcbb[k])} points`,
-      ...(cmp ? [`${cmp.name}: Brier skill ${fmt(r.ref)}`] : []),
-      `${b.n} models ran it; ${fmt(b.info)}% of the information about skill`]);
+      `${b.n} models ran it; ${fmt(b.info, b.info < 0.1 ? 2 : 1)}% of the information about capability`]);
+    onActivate(g, () => { tip.hidden = true; curBench = k; go("benchmark"); });
   });
 }
 
 // method
 const ex = leader, z = S.c - S.alpha * ex.theta, sig = 1 / (1 + Math.exp(-z)), exIx = ixOf(ex.theta);
-document.getElementById("scale-text").textContent = `The constants β and α are set so that a uniform guess scores 0 and ${REF_NAME} scores 50. They are set again on every posterior draw and resample, with the uniform guess's skill θ0 worked out from its exact scores, the way a new model would be scored. At the posterior means, β = ${fmt(S.c, 4)}, α = ${fmt(S.alpha, 4)}, θ0 = ${fmt(S.theta_0, 3)} (90% interval ${fmt(S.theta_0_lo, 3)} to ${fmt(S.theta_0_hi, 3)}) and ${REF_NAME} has θ = ${fmt(S.theta_ref, 3)}. The index always rises with θ, so it ranks models exactly as their skill does.`;
+document.getElementById("scale-text").textContent = `The constants \\(\\beta\\) and \\(\\alpha\\) are set so that a uniform guess scores 0 and ${REF_NAME} scores 50. They are set again on every posterior draw and resample, with the uniform guess's capability \\(\\theta_0\\) located by maximum likelihood from its exact scores against that draw's curves. At the posterior means, \\(\\beta = ${fmt(S.c, 4)}\\), \\(\\alpha = ${fmt(S.alpha, 4)}\\), \\(\\theta_0 = ${fmt(S.theta_0, 3)}\\) (90% interval ${fmt(S.theta_0_lo, 3)} to ${fmt(S.theta_0_hi, 3)}) and ${REF_NAME} has \\(\\theta = ${fmt(S.theta_ref, 3)}\\). The index always rises with \\(\\theta\\), so it ranks models exactly as their capability does.`;
 {
   const med = a => { const v = a.slice().sort((x, y) => x - y), n = v.length; return Math.round(n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2); };
   const R = M.filter(m => !m.pseudo);
@@ -1137,7 +1248,17 @@ document.getElementById("scale-text").textContent = `The constants β and α are
   document.getElementById("rr-area").textContent = med(R.filter(m => m.rank_a).map(m => m.rank_a[1] - m.rank_a[0]));
 }
 document.getElementById("n-below").textContent = `${S.n_below} of the ${M.length} models score below 0.`;
-document.getElementById("worked").textContent = `Worked example: ${ex.name} has posterior-mean skill θ = ${fmt(ex.theta, 3)}. Its Brier score on the reference benchmark is twice the inverse logit of ${fmt(S.c, 4)} − ${fmt(S.alpha, 4)} × ${fmt(ex.theta, 3)}, which is ${(2 * sig).toFixed(4)}, and its index is 100 × (1 − √(${(2 * sig).toFixed(4)} / 0.5)) = ${fmt(exIx)}. The leaderboard averages the index over posterior draws, which gives ${fmt(ex.idx[0]) === fmt(exIx) ? "the same" : fmt(ex.idx[0])} here.`;
+document.getElementById("worked").textContent = `Worked example: ${ex.name} has posterior-mean capability \\(\\theta = ${fmt(ex.theta, 3)}\\). Its Brier score on the reference benchmark is twice the inverse logit of \\(${fmt(S.c, 4)} - ${fmt(S.alpha, 4)} \\times ${fmt(ex.theta, 3)}\\), which is ${(2 * sig).toFixed(4)}, and its index is \\(100 \\times (1 - \\sqrt{${(2 * sig).toFixed(4)} / 0.5}) = ${fmt(exIx)}\\). The leaderboard averages the index over posterior draws, which gives ${fmt(ex.idx[0]) === fmt(exIx) ? "the same" : fmt(ex.idx[0])} here.`;
+if (DATA.diagnostics) {
+  const dg = DATA.diagnostics;
+  if (dg.median_tau != null) document.getElementById("diag-tau").textContent = fmt(dg.median_tau, 0);
+  if (dg.divergences != null) document.getElementById("diag-div").textContent = dg.divergences === 0 ? "no" : String(dg.divergences);
+  if (dg.max_rhat != null) document.getElementById("diag-rhat").textContent = fmt(dg.max_rhat, 3);
+  if (dg.min_ess_bulk != null) document.getElementById("diag-ess").textContent = String(dg.min_ess_bulk);
+  if (dg.n_cov_seeds != null) document.getElementById("cov-seeds").textContent = String(dg.n_cov_seeds);
+  if (dg.cov_index != null) document.getElementById("cov-idx").textContent = fmt(dg.cov_index, 0);
+  if (dg.cov_rank != null) document.getElementById("cov-rk").textContent = fmt(dg.cov_rank, 0);
+}
 {
   // index 50 on one benchmark's own scores: half the uniform guess's root Brier score, a Brier skill of 75
   const ss = REF ? REF.ss.filter(v => v != null) : [];
@@ -1154,24 +1275,23 @@ document.querySelectorAll(".v-pymc").forEach(e => e.textContent = DATA.versions.
 document.querySelectorAll(".v-nutpie").forEach(e => e.textContent = DATA.versions.nutpie);
 document.getElementById("fits").textContent = `Data: Jev Decision Index edition ${DATA.edition}, revision ${DATA.board_revision}; built ${DATA.built}.`;
 
-// one skill or several: each domain's skill against the other domains' (E92)
+// one capability or several: each domain's capability against the other domains' (E92)
 const DF = DATA.domain_fit;
-let dfDom = DF ? DF.domains.slice().sort((x, y) => y.spread_ratio - x.spread_ratio)[0].domain : null;
 const idxAt = ixOf;
 function renderDC() {
   const svg = document.getElementById("dc"), W = 900, H = 420, pad = { l: 44, r: 175, t: 26, b: 36 }; svg.innerHTML = "";
   svg.setAttribute("aria-label", "Information-weighted average Brier skill across each domain's benchmarks against the index.");
   const cs = AREAS.map(a => ({ a, q: sl(DATA.domain_curves[a]), n: B.filter(b => b.area === a).length }));
   const lo = Math.min(...cs.flatMap(c => c.q[0])), hi = Math.max(...cs.flatMap(c => c.q[2]));
-  const [XI, Y] = axes(svg, W, H, pad, XD.map(idxAt), [Math.floor(lo / 20) * 20, Math.ceil(hi / 20) * 20], "Index (0 = uniform guess, 50 = " + REF_NAME + ")", "Weighted average Brier skill, points"), X = t => XI(idxAt(t));  // curves are stored by latent skill, drawn by index
+  const [XI, Y] = axes(svg, W, H, pad, XD.map(idxAt), [Math.floor(lo / 20) * 20, Math.ceil(hi / 20) * 20], "Index (0 = uniform guess, 50 = " + REF_NAME + ")", "Weighted average Brier skill, points"), X = t => XI(idxAt(t));  // curves are stored by latent capability, drawn by index
   [[S.theta_0, "uniform guess"], [S.theta_ref, REF_NAME], [leader.theta, "leader"]].forEach(([t, l]) => {
     el("line", { x1: X(t), x2: X(t), y1: pad.t, y2: H - pad.b, stroke: "var(--ink)", "stroke-dasharray": "3 3", "stroke-opacity": 0.5 }, svg);
-    txt(svg, X(t) - 4, H - pad.b - 6, l, { class: "t-ink halo", "font-size": 11.5, "text-anchor": t === S.theta_0 ? "start" : "end", dx: t === S.theta_0 ? 8 : 0 }); });
+    txt(svg, X(t) - 4, H - pad.b - 6, l, { class: "t-ink halo", "text-anchor": t === S.theta_0 ? "start" : "end", dx: t === S.theta_0 ? 8 : 0 }); });
   cs.forEach(c => band(svg, X, Y, c.q, AREA_COL[c.a]));
   cs.forEach(c => {
-    const at = t => fmt(interp(xs, c.q[1], t)), g = el("g", { "aria-label": `${c.a}: weighted average Brier skill ${at(S.theta_ref)} at ${REF_NAME}'s skill` }, svg);
+    const at = t => fmt(interp(xs, c.q[1], t)), g = el("g", { "aria-label": `${c.a}: weighted average Brier skill ${at(S.theta_ref)} at ${REF_NAME}'s capability` }, svg);
     el("polyline", { points: xs.map((x, i) => `${X(x)},${Y(c.q[1][i])}`).join(" "), fill: "none", stroke: "transparent", "stroke-width": 14, "pointer-events": "stroke" }, g);
-    hover(g, c.a, () => [`Expected weighted average Brier skill at ${REF_NAME}'s skill: ${at(S.theta_ref)}`, `At the leader's: ${at(leader.theta)}; at a uniform guess's: ${at(S.theta_0)}`, `${c.n} benchmarks; most influence: ${B.filter(b => b.area === c.a).sort((x, y) => y.info - x.info).slice(0, 2).map(b => b.name).join(", ")}`]);
+    hover(g, c.a, () => [`Expected weighted average Brier skill at ${REF_NAME}'s capability: ${at(S.theta_ref)}`, `At the leader's: ${at(leader.theta)}; at a uniform guess's: ${at(S.theta_0)}`, `${c.n} benchmarks; most influence: ${B.filter(b => b.area === c.a).sort((x, y) => y.info - x.info).slice(0, 2).map(b => b.name).join(", ")}`]);
   });
   // names at the right end, pushed apart where the curves meet
   const ends = cs.map(c => ({ a: c.a, n: c.n, y0: Y(c.q[1][xs.length - 1]) })).sort((a, b) => a.y0 - b.y0);
@@ -1189,23 +1309,23 @@ function renderDF() {
   {
     // the two domains with the most weight set the order; name the others that agree with the rest less well than both
     const [a, b] = rows, lo = Math.min(a.r_obs, b.r_obs), weak = rows.slice(2).filter(r => r.r_obs < lo).sort((x, y) => x.r_obs - y.r_obs);
-    document.getElementById("df-weights-note").textContent = `The DIRT Index is ordered mainly by ${a.domain} and ${b.domain}, which carry ${fmt(shareOf(a.domain) + shareOf(b.domain))}% of the influence; the official Decision Index sets each domain's weight by hand instead.${weak.length ? ` ${weak.map(r => `${r.domain} (agreement ${fmt(r.r_obs, 2)})`).join(" and ")} map${weak.length === 1 ? "s" : ""} less well onto it.` : ""} That suggests that there is differentiation and specialization in decision models beyond a single strong–weak axis.`;
+    document.getElementById("df-weights-note").textContent = `The DIRT Index is ordered mainly by ${a.domain} and ${b.domain}, which carry ${fmt(shareOf(a.domain) + shareOf(b.domain))}% of the influence; the official Decision Index sets each domain's weight by hand instead.${weak.length ? ` ${joinList(weak.map(r => `${r.domain} (agreement ${fmt(r.r_obs, 2)})`))} map${weak.length === 1 ? "s" : ""} less well onto it.` : ""} That suggests that there is differentiation and specialization in decision models beyond a single strong–weak axis.`;
   }
   const apart = rows.filter(r => r.spread_ratio_lo > 1), byR = rows.slice().sort((x, y) => x.r_obs - y.r_obs), others = byR.slice(1).map(r => r.r_obs);
-  document.getElementById("df-note").textContent = `The index assumes one skill drives every benchmark. To test it, each model is placed twice on the fitted curves: from one domain's benchmarks alone, and from all the others. The two orderings mostly agree: the correlation is lowest in ${byR[0].domain} (${fmt(byR[0].r_obs, 2)}) and ${fmt(Math.min(...others), 2)} to ${fmt(Math.max(...others), 2)} in the rest. But in ${apart.length === rows.length ? "every domain" : `${apart.length} of ${rows.length} domains`} the gaps are larger than noise explains, so those domains also measure something of their own; the panels at the bottom of this tab show which models differ. The new-domains intervals on the leaderboard show what this does to the ranks.`;
+  document.getElementById("df-note").textContent = `The index assumes one capability drives every benchmark. To test it, each model is placed twice on the fitted curves: from one domain's benchmarks alone, and from all the others. The two orderings mostly agree: the correlation is lowest in ${byR[0].domain} (${fmt(byR[0].r_obs, 2)}) and ${fmt(Math.min(...others), 2)} to ${fmt(Math.max(...others), 2)} in the rest. But in ${apart.length === rows.length ? "every domain" : `${apart.length} of ${rows.length} domains`} the gaps are larger than noise explains, so those domains also measure something of their own; the panels at the bottom of this tab show which models differ. The new-domains intervals on the leaderboard show what this does to the ranks. Click a row to jump to that domain's panel below.`;
   const tb = document.querySelector("#df tbody"), th = document.querySelector("#df thead");
   th.innerHTML = ""; tb.innerHTML = "";
   const hr = document.createElement("tr");
   [["Domain", ""], ["Benchmarks", "num"], ["Influence", "num"], ["Official index weight", "num"], ["Influence (blue) against official weight (grey)", ""], ["Agreement", "num"]].forEach(([l, c]) => { const e = document.createElement("th"); e.textContent = l; e.className = c; e.style.cursor = "default"; hr.appendChild(e); });
   th.appendChild(hr);
   rows.forEach(r => {
-    const tr = document.createElement("tr");
+    const tr = document.createElement("tr"); tr.tabIndex = 0;
     [[r.domain, ""], [r.benchmarks, "num"], [fmt(shareOf(r.domain)) + "%", "num"], [officialOf(r.domain), "num"], [null, "pair"], [fmt(r.r_obs, 2), "num"]]
       .forEach(([v, c]) => { const td = document.createElement("td"); td.className = c;
         if (c === "pair") { const ow = (DATA.domain_weights || []).find(x => x.domain === r.domain)?.official_weight ?? 0, sw = 1.6, sv = el("svg", { width: 170, height: 20, "aria-hidden": "true" });
           el("rect", { x: 0, y: 2, width: sw * shareOf(r.domain), height: 7, fill: "var(--accent)", rx: 1 }, sv); el("rect", { x: 0, y: 11, width: sw * ow, height: 7, fill: "var(--ref)", rx: 1 }, sv); td.appendChild(sv); }
         else td.textContent = v; tr.appendChild(td); });
-    tr.onclick = () => { const p = document.querySelector(`#df-sc [data-dom="${CSS.escape(r.domain)}"]`); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    onActivate(tr, () => { const p = document.querySelector(`#df-sc [data-dom="${CSS.escape(r.domain)}"]`); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); });
     tb.appendChild(tr);
   });
   // small multiples: one panel per domain, on shared axes
@@ -1214,8 +1334,9 @@ function renderDF() {
   const vals = all.flatMap(d => d.pts.flatMap(p => [p.x, p.y]));
   const lo = Math.max(-60, Math.floor(Math.min(...vals) / 10) * 10), hi = Math.min(100, Math.ceil(Math.max(...vals) / 10) * 10);
   const cl = v => Math.max(lo, Math.min(hi, v));
+  const clamped = all.some(d => d.pts.some(p => p.x < lo || p.x > hi || p.y < lo || p.y > hi));
   const nOff = all.reduce((s, d) => s + d.pts.filter(p => Math.abs(p.z) > 2).length, 0), nAll = all.reduce((s, d) => s + d.pts.length, 0);
-  document.getElementById("df-sc-note").textContent = `One panel per domain, on shared axes, in the table's order. Each dot is a model, placed from the other domains (across) and from that domain alone (up), both on the index scale; on the dashed diagonal the two agree. Orange: models whose gap is more than twice the noise; if one skill were enough, about 5% of each panel's models would be (here ${nOff} of ${nAll} dots across the panels). Hover a dot for details.`;
+  document.getElementById("df-sc-note").textContent = `One panel per domain, on shared axes, in the table's order. Each dot is a model, placed from the other domains (across) and from that domain alone (up), both on the index scale; on the dashed diagonal the two agree. Orange: models whose gap is more than twice the noise; if one capability were enough, about 5% of each panel's models would be (here ${nOff} of ${nAll} dots across the panels).${clamped ? ` Values beyond ${fmt(lo, 0)} to ${fmt(hi, 0)} are drawn at the edge.` : ""} Hover a dot for details.`;
   all.forEach(({ r, pts }) => {
     const dom = r.domain, off = pts.filter(p => Math.abs(p.z) > 2);
     const fig = document.createElement("figure"); fig.dataset.dom = dom;
@@ -1223,7 +1344,7 @@ function renderDF() {
     cap.querySelector("b").textContent = dom;
     cap.querySelector("span").innerHTML = ` · <span style="color:var(--accent-2-text);font-weight:600"></span>`; cap.querySelector("span span").textContent = `${off.length} of ${pts.length} off by 2 SD`;
     fig.appendChild(cap);
-    const W = 360, H = 320, pad = { l: 40, r: 10, t: 10, b: 34 };
+    const W = 360, H = 320, pad = { l: 36, r: 10, t: 24, b: 34 };
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", style: "width:100%" });
     svg.setAttribute("aria-label", `${dom}: index from this domain against index from the other domains, ${pts.length} models, ${off.length} off by more than 2 SD.`);
     fig.appendChild(svg);
@@ -1232,12 +1353,13 @@ function renderDF() {
       txt(svg, X(v), H - pad.b + 14, fmt(v, 0), { "text-anchor": "middle" }); txt(svg, pad.l - 6, Y(v) + 4, fmt(v, 0), { "text-anchor": "end" }); });
     el("line", { x1: X(lo), y1: Y(lo), x2: X(hi), y2: Y(hi), stroke: "var(--ink)", "stroke-dasharray": "4 3" }, svg);
     txt(svg, (pad.l + W - pad.r) / 2, H - 4, "Index from the other domains", { "text-anchor": "middle" });
-    txt(svg, 11, (pad.t + H - pad.b) / 2, "From this domain alone", { "text-anchor": "middle", transform: `rotate(-90 11 ${(pad.t + H - pad.b) / 2})` });
+    txt(svg, 4, 14, "From this domain alone", {});
     pts.slice().sort((p, q) => Math.abs(p.z) - Math.abs(q.z)).forEach(p => {
       const big = Math.abs(p.z) > 2, g = el("g", { "aria-label": `${p.m.name}: ${fmt(p.y)} from ${dom}, ${fmt(p.x)} elsewhere` }, svg);
+      const edge = p.x < lo || p.x > hi || p.y < lo || p.y > hi;
       el("circle", { cx: X(p.x), cy: Y(p.y), r: big ? 3.4 : 2.6, fill: big ? "var(--accent-2)" : "var(--ref)", "fill-opacity": big ? 0.9 : 0.5 }, g);
       el("circle", { cx: X(p.x), cy: Y(p.y), r: 6, fill: "transparent" }, g);
-      hover(g, p.m.name, () => [`From ${dom} alone: index ${fmt(p.y)} (${p.n} benchmark${p.n === 1 ? "" : "s"})`, `From the other domains: ${fmt(p.x)}`, `Gap ${p.y - p.x >= 0 ? "+" : ""}${fmt(p.y - p.x)}; ${fmt(Math.abs(p.z), 1)} times the noise ${p.z >= 0 ? "above" : "below"}`, `Overall index ${fmt(p.m.idx[0])}, rank ${p.m.rank[0]}`]);
+      hover(g, p.m.name, () => [`From ${dom} alone: index ${fmt(p.y)}${edge ? " (drawn at the edge)" : ""} (${p.n} benchmark${p.n === 1 ? "" : "s"})`, `From the other domains: ${fmt(p.x)}`, `Gap ${p.y - p.x >= 0 ? "+" : ""}${fmt(p.y - p.x)}; ${fmt(Math.abs(p.z), 1)} times the noise ${p.z >= 0 ? "above" : "below"}`, `Overall index ${fmt(p.m.idx[0])}, rank ${p.m.rank[0]}`]);
     });
     const up = pts.filter(p => p.z > 2).sort((p, q) => q.z - p.z).slice(0, 3).map(p => p.m.name), dn = pts.filter(p => p.z < -2).sort((p, q) => p.z - q.z).slice(0, 3).map(p => p.m.name);
     const nt = document.createElement("p"); nt.className = "note";
@@ -1295,8 +1417,8 @@ function renderCompare() {
   const g50 = a.idx[0] - b.idx[0], g05 = quant(gap, 0.05), g95 = quant(gap, 0.95);
   const pA = gap.reduce((s, g) => s + (g > 0 ? 1 : g === 0 ? 0.5 : 0), 0) / gap.length;
   const iA = ivOf(a), iB = ivOf(b);
-  stat(fmt(a.idx[0]), `A: index (${fmt(iA[0])} to ${fmt(iA[1])})`);
-  stat(fmt(b.idx[0]), `B: index (${fmt(iB[0])} to ${fmt(iB[1])})`);
+  stat(fmt(a.idx[0]), a.ref ? "A: index (reference, fixed at 50)" : `A: index (${fmt(iA[0])} to ${fmt(iA[1])})`);
+  stat(fmt(b.idx[0]), b.ref ? "B: index (reference, fixed at 50)" : `B: index (${fmt(iB[0])} to ${fmt(iB[1])})`);
   stat((g50 >= 0 ? "+" : "") + fmt(g50), `gap, A − B (${fmt(g05)} to ${fmt(g95)})`);
   stat(pA > 0.995 ? ">99%" : pA < 0.005 ? "<1%" : Math.round(100 * pA) + "%", "chance A has the higher index");
   stat(beatPct(cmpA, cmpB) + "%", "chance A beats B on a random benchmark");
@@ -1307,7 +1429,9 @@ function renderCompare() {
     : `Neither is clearly ahead: ${lead.name} leads in only ${Math.round(100 * pl)}% of ${kind === "post" ? "posterior draws" : "resamples"}.`;
   document.getElementById("c-gap-note").textContent = `${verdict} Each bar counts ${kind === "post" ? "posterior draws" : "resamples"} (${gap.length}) by the index gap between the two models in that draw, so uncertainty they share cancels; that is why the gap's interval can be narrower than the two models' intervals suggest. Interval: ${IVNAME[kind]}.`;
   const bp = beatPct(cmpA, cmpB), bl = bp >= 50 ? a : b, bo = bl === a ? b : a;
-  document.getElementById("c-beat-note").textContent = `On one of the ${B.length} benchmarks picked at random, ${bp === 50 ? "each model is equally likely to have the better Brier score" : `${bl.name} has a ${Math.max(bp, 100 - bp)}% chance of a better Brier score than ${bo.name}`}. This is usually closer to 50% than the chance of a higher index, because a model often does better or worse on a benchmark than its skill predicts. It comes from the fitted model, counts every benchmark equally, and doesn't change with the interval chosen above.`;
+  document.getElementById("c-beat-note").textContent = `On one of the ${B.length} benchmarks picked at random, ${bp === 50 ? "each model is equally likely to have the better Brier score" : `${bl.name} has ${anPct(Math.max(bp, 100 - bp))} chance of a better Brier score than ${bo.name}`}. This is usually closer to 50% than the chance of a higher index, because a model often does better or worse on a benchmark than its capability predicts. It comes from the fitted model, counts every benchmark equally, and doesn't change with the interval chosen above.`;
+  document.getElementById("c-leg-a").textContent = a.name;
+  document.getElementById("c-leg-b").textContent = b.name;
   // histogram of the gap
   const svg = document.getElementById("c-gap"); svg.innerHTML = "";
   const W = 760, H = 214, pad = { l: 40, r: 20, t: 46, b: 34 };
@@ -1316,12 +1440,20 @@ function renderCompare() {
   gap.forEach(g => { const i = Math.min(nb - 1, Math.max(0, Math.floor((g - lo) / w))); cnt[i]++; });
   const X = x => pad.l + (W - pad.l - pad.r) * (x - lo) / (hi - lo), Y = c => H - pad.b - (H - pad.t - pad.b) * c / Math.max(...cnt);
   ticks(lo, hi, 8).forEach(t => { el("line", { x1: X(t), x2: X(t), y1: pad.t, y2: H - pad.b, stroke: "var(--grid)" }, svg); txt(svg, X(t), H - pad.b + 14, fmt(t, Math.abs(hi - lo) < 4 ? 1 : 0), { "text-anchor": "middle" }); });
-  svg.setAttribute("aria-label", `Distribution of the index gap between ${a.name} and ${b.name}: median ${fmt(g50)}, 90% interval ${fmt(g05)} to ${fmt(g95)}; ${a.name} ahead in ${Math.round(100 * pA)}%.`);
+  svg.setAttribute("aria-label", `Distribution of the index gap between ${a.name} and ${b.name}: gap ${fmt(g50)}, 90% interval ${fmt(g05)} to ${fmt(g95)}; ${a.name} ahead in ${Math.round(100 * pA)}%.`);
   cnt.forEach((c, i) => { if (!c) return; const x0 = lo + i * w, mid = x0 + w / 2;
     el("rect", { x: X(x0) + 0.5, y: Y(c), width: Math.max(1, X(x0 + w) - X(x0) - 1), height: H - pad.b - Y(c), fill: mid >= 0 ? "var(--accent)" : "var(--accent-2)", "fill-opacity": 0.75 }, svg); });
   el("line", { x1: X(0), x2: X(0), y1: 4, y2: H - pad.b, stroke: "var(--ink)", "stroke-dasharray": "4 3" }, svg);
-  txt(svg, X(0) + 6, 14, `${a.name} ahead →`, { class: "t-ink" });
-  txt(svg, X(0) - 6, 14, `← ${b.name} ahead`, { class: "t-ink", "text-anchor": "end" });
+  {
+    const tA = txt(svg, 0, 14, `${a.name} ahead →`, { class: "t-ink halo" }), tB = txt(svg, 0, 14, `← ${b.name} ahead`, { class: "t-ink halo" });
+    const wA = tA.getComputedTextLength(), wB = tB.getComputedTextLength(), x0 = X(0);
+    if (x0 - 6 - wB >= pad.l && x0 + 6 + wA <= W - pad.r) {
+      tA.setAttribute("x", x0 + 6); tB.setAttribute("x", x0 - 6); tB.setAttribute("text-anchor", "end");
+    } else {
+      tB.setAttribute("x", pad.l); tB.setAttribute("text-anchor", "start");
+      tA.setAttribute("x", W - pad.r); tA.setAttribute("text-anchor", "end");
+    }
+  }
   // the 90% interval above the bars, with its end values
   const yi = pad.t - 14;
   el("line", { x1: X(g05), x2: X(g95), y1: yi, y2: yi, stroke: "var(--ink)", "stroke-width": 2 }, svg);
@@ -1335,14 +1467,15 @@ function renderCompare() {
   const items = [];
   AREAS.forEach(ar => { const g = all.filter(r => r.b.area === ar).sort((x, y) => y.d - x.d); if (!g.length) return;
     const wa = g.filter(r => r.d > 0).length, md = quant(g.map(r => r.d), 0.5);
-    items.push({ head: ar, label: `${ar}: ${a.name} higher on ${wa} of ${g.length}; median gap ${md >= 0 ? "+" : ""}${fmt(md)}` }, ...g); });
+    const mdTxt = Math.abs(md) < 0.05 ? "0.0" : (md > 0 ? "+" : "") + fmt(md);
+    items.push({ head: ar, label: `${ar}: ${a.name} higher on ${wa} of ${g.length}; median gap ${mdTxt}` }, ...g); });
   const rows = all;
-  document.getElementById("c-bench-note").textContent = `Grouped by domain, each domain's benchmarks sorted by the gap. Bar: A's Brier skill minus B's on each benchmark both ran, blue where A scores higher and orange where B does. Tick: the gap the fitted curve predicts from the two models' skills; a bar that runs past its tick is a benchmark where the gap is larger than their skills imply. Gaps beyond ±100 are drawn at the edge. Hover over a row for both models' scores.`;
+  document.getElementById("c-bench-note").textContent = `Grouped by domain, each domain's benchmarks sorted by the gap. Bar: A's Brier skill minus B's on each benchmark both ran, blue where A scores higher and orange where B does. Tick: the gap the fitted curve predicts from the two models' capabilities; a bar that runs past its tick is a benchmark where the gap is larger than their capabilities imply. Gaps beyond ±100 are drawn at the edge. Hover over a row for both models' scores.`;
   const W2 = 760, rowH = 18, headH = 26, p2 = { l: 190, r: 20, t: 24, b: 30 };
   const ys = []; let yy = p2.t; items.forEach(it => { if (it.head) { yy += headH; ys.push(yy - 8); } else { ys.push(yy + rowH / 2); yy += rowH; } });
   const H2 = yy + p2.b;
   const s2 = document.getElementById("c-bench"); s2.innerHTML = ""; s2.setAttribute("viewBox", `0 0 ${W2} ${H2}`);
-  s2.setAttribute("aria-label", `${a.name} minus ${b.name}: Brier skill gap on each of ${rows.length} shared benchmarks, with the gap their skills predict.`);
+  s2.setAttribute("aria-label", `${a.name} minus ${b.name}: Brier skill gap on each of ${rows.length} shared benchmarks, with the gap their capabilities predict.`);
   const m = Math.min(100, Math.max(10, ...rows.map(r => Math.max(Math.abs(r.d), Math.abs(r.pd))))), xd = [-Math.ceil(m / 10) * 10, Math.ceil(m / 10) * 10];
   const cl = x => Math.max(xd[0], Math.min(xd[1], x)), X2 = x => p2.l + (W2 - p2.l - p2.r) * (cl(x) - xd[0]) / (xd[1] - xd[0]);
   ticks(xd[0], xd[1], 8).forEach(t => { el("line", { x1: X2(t), x2: X2(t), y1: p2.t - 6, y2: H2 - p2.b, stroke: t === 0 ? "var(--ink)" : "var(--grid)" }, s2); txt(s2, X2(t), H2 - p2.b + 14, fmt(t, 0), { "text-anchor": "middle" }); });
@@ -1351,7 +1484,7 @@ function renderCompare() {
   txt(s2, (p2.l + W2 - p2.r) / 2, H2 - 4, "Brier skill gap, A − B (points)", { "text-anchor": "middle" });
   items.forEach((r, i) => {
     const y = ys[i];
-    if (r.head) { txt(s2, 4, y, r.label, { class: "t-ink", "font-weight": 600, "font-size": 12 }); el("line", { x1: 4, x2: W2 - p2.r, y1: y + 5, y2: y + 5, stroke: "var(--rule)" }, s2); return; }
+    if (r.head) { el("rect", { x: 0, y: y - 16, width: W2, height: 22, fill: "var(--paper)" }, s2); txt(s2, 4, y, r.label, { class: "t-ink", "font-weight": 600 }); el("line", { x1: 4, x2: W2 - p2.r, y1: y + 5, y2: y + 5, stroke: "var(--rule)" }, s2); return; }
     const col = r.d >= 0 ? "var(--accent)" : "var(--accent-2)";
     el("title", {}, txt(s2, p2.l - 8, y + 4, short(r.b.name), { "text-anchor": "end", class: "t-ink" })).textContent = r.b.name;
     el("rect", { x: Math.min(X2(0), X2(r.d)), y: y - 5, width: Math.max(1, Math.abs(X2(r.d) - X2(0))), height: 10, fill: col, "fill-opacity": 0.75 }, s2);
@@ -1364,7 +1497,7 @@ function renderCompare() {
       `${b.name}: Brier skill ${fmt(r.bv)}; ${pct(b.acc[k])} correct`,
       `Gap ${r.d >= 0 ? "+" : ""}${fmt(r.d)}${Math.abs(r.d) > xd[1] ? " (drawn at the edge)" : ""}; the curve predicts ${r.pd >= 0 ? "+" : ""}${fmt(r.pd)}`,
       `Resolution ${fmt(a.dsc[k])} vs ${fmt(b.dsc[k])}; miscalibration ${fmt(a.mcbb[k])} vs ${fmt(b.mcbb[k])}`,
-      `${fmt(r.b.info)}% of the information about skill`]);
+      `${fmt(r.b.info, r.b.info < 0.1 ? 2 : 1)}% of the information about capability`]);
   });
   const onlyA = B.filter((bb, k) => a.ss[k] != null && b.ss[k] == null).map(bb => bb.name), onlyB = B.filter((bb, k) => b.ss[k] != null && a.ss[k] == null).map(bb => bb.name);
   document.getElementById("c-only").textContent = [onlyA.length ? `Only ${a.name} ran: ${onlyA.join(", ")}.` : "", onlyB.length ? `Only ${b.name} ran: ${onlyB.join(", ")}.` : ""].filter(Boolean).join(" ") + (onlyA.length || onlyB.length ? " The index places both on one scale anyway; these benchmarks aren't in the chart." : "");
@@ -1396,13 +1529,12 @@ function readHash() {
 }
 // Method: contents panel; sections inside the folded model open when picked
 const methodBody = document.getElementById("method-body"), methodToc = document.getElementById("method-toc");
-const secOf = name => [...methodBody.querySelectorAll("h3")].find(h => h.textContent === name);
 function goSection(h) { if (!h) return; const d = h.closest("details"); if (d && !d.open) d.open = true; h.scrollIntoView({ behavior: "smooth", block: "start" }); }
 methodToc.innerHTML = "<b>On this tab</b>";
 methodBody.querySelectorAll("h3").forEach(h => {
   const a = document.createElement("a"); a.href = "#method"; a.textContent = h.textContent;
+  if (h.closest("details")) a.className = "sub";
   a.onclick = e => { e.preventDefault(); goSection(h); }; methodToc.appendChild(a); });
-methodBody.querySelectorAll("a[data-sec]").forEach(a => a.onclick = e => { e.preventDefault(); goSection(secOf(a.dataset.sec)); });
 document.getElementById("model-math").addEventListener("toggle", () => typesetView());
 function show() {
   VIEWS.forEach(x => document.getElementById("v-" + x).hidden = x !== view);
@@ -1422,7 +1554,11 @@ function show() {
 }
 function typesetView() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById("v-" + view)]).catch(() => {}); }
 window.typesetView = typesetView;
-function navMore() { const nav = document.querySelector("nav"); nav.classList.toggle("more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2); }
+function navMore() {
+  const nav = document.querySelector("nav");
+  nav.classList.toggle("more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+}
 document.querySelector("nav").addEventListener("scroll", navMore);
 window.addEventListener("resize", navMore);
 document.querySelectorAll("nav a").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.view); });

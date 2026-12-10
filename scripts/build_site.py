@@ -190,6 +190,48 @@ def domain_fit(path: Path | None, models: list[str]) -> dict[str, object] | None
     return {"domains": rows, "models": per}
 
 
+def fit_diagnostics(
+    fit_path: Path,
+    summary_path: Path | None,
+    coverage_path: Path | None,
+    bench: list[dict[str, object]],
+) -> dict[str, object]:
+    """Sampling and coverage diagnostics for the Methodology prose."""
+    dt = xr.open_datatree(fit_path)
+    sample_stats = dt["sample_stats"]
+    if not isinstance(sample_stats, xr.DataTree):
+        raise TypeError(f"{fit_path}: no sample_stats group")
+    divergences = int(np.asarray(sample_stats.to_dataset()["diverging"]).sum())
+    max_rhat: float | None = None
+    min_ess_bulk: int | None = None
+    if summary_path is not None and summary_path.exists():
+        s = pl.read_parquet(summary_path)
+        max_rhat = rnd(s["r_hat"].max(), 3)
+        ess_min = s["ess_bulk"].min()
+        if ess_min is not None:
+            min_ess_bulk = round(float(cast("float", ess_min)))
+    cov_index: float | None = None
+    cov_rank: float | None = None
+    n_cov_seeds: int | None = None
+    if coverage_path is not None and coverage_path.exists():
+        cov = pl.read_parquet(coverage_path)
+        in_idx = (cov["index_true"] >= cov["index_lo"]) & (cov["index_true"] <= cov["index_hi"])
+        in_rk = (cov["rank_true"] >= cov["rank_lo"]) & (cov["rank_true"] <= cov["rank_hi"])
+        cov_index = rnd(100 * float(in_idx.to_numpy().mean()), 0)
+        cov_rank = rnd(100 * float(in_rk.to_numpy().mean()), 0)
+        n_cov_seeds = int(cov["seed"].n_unique())
+    median_tau = rnd(float(np.median([cast("float", b["tau"]) for b in bench])), 0)
+    return {
+        "divergences": divergences,
+        "max_rhat": max_rhat,
+        "min_ess_bulk": min_ess_bulk,
+        "cov_index": cov_index,
+        "cov_rank": cov_rank,
+        "n_cov_seeds": n_cov_seeds,
+        "median_tau": median_tau,
+    }
+
+
 def write_release(  # noqa: PLR0915
     out: Path,
     *,
@@ -385,6 +427,8 @@ def main() -> None:  # noqa: PLR0915
     """Write the site."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--fit", type=Path, default=FITS / "index.nc")
+    ap.add_argument("--fit-summary", type=Path, default=FITS / "index_summary.parquet")
+    ap.add_argument("--coverage", type=Path, default=CHECKS / "coverage.parquet")
     ap.add_argument("--anchor", default="di__jev1140", help="model_id placed at 50")
     ap.add_argument("--boot", type=Path, default=BOOT / "family.nc")
     ap.add_argument("--boot-area", type=Path, default=BOOT / "area.nc")
@@ -671,6 +715,7 @@ def main() -> None:  # noqa: PLR0915
             }
             for d in domains
         ],
+        "diagnostics": fit_diagnostics(a.fit, a.fit_summary, a.coverage, bench),
     }
     if a.release is not None:
         write_release(

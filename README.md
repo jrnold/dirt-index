@@ -1,10 +1,12 @@
 # DIRT Index
 
-**Alpha version 0.1, a work in progress:** the method, scores and ranks may change.
+**Alpha version 0.2, a work in progress:** the method, scores and ranks may change. See
+[CHANGELOG.md](CHANGELOG.md).
 
-The Decision IRT (item response theory) Index: one latent skill per decision model, estimated from Brier scores on the
-[Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (39
-benchmarks, 184 models). The index reads each model's skill on one imaginary yes/no
+The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from Brier scores on the
+[Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (34 of its 39
+benchmarks, 184 models: the five the kit's own index leaves out are left out here too, see
+`EXCLUDED_BENCHMARKS` in `src/skill_index/board.py`). The index reads each model's capability on one imaginary yes/no
 benchmark, as the share of a 50/50 guess's root-mean-square error the model removes, with 0 at a
 uniform guess and 50 at Jev 1.14, and reports 90% posterior and
 benchmark-resampling intervals for scores and ranks.
@@ -30,7 +32,7 @@ The page is `site/index.html`, a single file built from `site/index.template.htm
 A cell is one model on one benchmark. Its Brier score as a share of the worst possible score
 (2), y = BS / 2, follows a Student t with 3 degrees of freedom truncated to [0, 1], around the
 curve mu = sigmoid(c_b − α_b θ_j). The scale combines the cell's own case-clustered standard error
-with a per-benchmark noise SD τ_b that shrinks near both bounds. Skill θ is standardized within
+with a per-benchmark noise SD τ_b that shrinks near both bounds. Capability θ is standardized within
 each draw; slopes, intercepts and the pooled noise have the priors given in
 `src/skill_index/model.py` and on the page. Brier skill is measured against the uniform guess
 (1/K on every option).
@@ -91,7 +93,7 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `fit` | NUTS fit of the index model, 4 chains × 1,000 draws after 3,000 tuning steps | 2 min |
 | `holdout` | The same with 10% of cells held out, and their predictive check | 2 min |
 | `boot@family`, `boot@area` | 500 MAP refits each, with Bayesian bootstrap weights on families or capability areas | 20 min each |
-| `domain-fit` | Does one skill fit each capability domain? | 4 min |
+| `domain-fit` | Does one capability fit each domain? | 4 min |
 | `coverage` | 20 datasets simulated from the fit and refitted; interval coverage | 40 min |
 | `validation` | Held-out benchmarks and domains, and the private Full score | 7 min |
 | `site` | Embed everything into the page | seconds |
@@ -118,9 +120,10 @@ pre-push hook checks this, and passes when no remote is configured.
   twice and check that the two fits match before trusting the draws.
 - `score` holds every run in memory (several GB for 184 runs), because each benchmark is scored
   over all models at once. Run nothing else large alongside it on a 16 GB machine.
-- Several numbers in the page's prose (sampling diagnostics, coverage) are written into
-  `site/index.template.html` by hand. After rerunning `fit` or `coverage`, update them from the
-  stage's printed output.
+- `build_site.py` reads sampling diagnostics and simulation coverage from `data/fits/index.nc`,
+  `data/fits/index_summary.parquet` and `data/checks/coverage.parquet` automatically. Other
+  numbers in the page's prose (like the HLE correlations in the FAQ) are still in
+  `site/index.template.html`.
 
 ## Dataset release
 

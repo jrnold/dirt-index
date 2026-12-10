@@ -2,10 +2,12 @@
 
     uv run python scripts/build_cells.py
 
-From data/scores/: keep the questions at least 95% of the index models answered (GSM8K whole),
-drop cells covering under half their benchmark's kept questions, and summarize each (model,
-benchmark) cell. Also, on the kept questions: each benchmark's mean Brier score of the uniform
-guess (1/K on every option) and its share correct when always picking the most common answer.
+From data/scores/: drop the benchmarks in EXCLUDED_BENCHMARKS (those the kit's index leaves
+out), keep the questions at
+least 95% of the index models answered (GSM8K whole), drop cells covering under half their
+benchmark's kept questions, and summarize each (model, benchmark) cell. Also, on the kept questions:
+each benchmark's mean Brier score of the uniform guess (1/K on every option) and its share correct
+when always picking the most common answer.
 
 Writes data/cells/ (cells, uniform_brier and base_accuracy parquet) and compares each table with
 the snapshot first built in system1-bench (data/reference/), printing the largest differences.
@@ -20,6 +22,7 @@ import duckdb
 import numpy as np
 import polars as pl
 
+from skill_index.board import EXCLUDED_BENCHMARKS
 from skill_index.paths import CELL_DIR, REFERENCE, RUNS, SCORES, persistent
 from skill_index.scoring.score import cells, kept_questions, thin_cells
 
@@ -44,6 +47,8 @@ def compare(name: str, new: pl.DataFrame, keys: list[str]) -> None:
     if not ref_path.exists():
         return
     ref = pl.read_parquet(ref_path)
+    if "benchmark_id" in ref.columns:
+        ref = ref.filter(~pl.col("benchmark_id").is_in(list(EXCLUDED_BENCHMARKS)))
     j = new.join(ref, on=keys, how="full", suffix="_ref", coalesce=True)
     only = j.filter(pl.any_horizontal(pl.col(c).is_null() for c in ref.columns if c not in keys))
     diffs = {}
@@ -78,7 +83,8 @@ def main() -> None:
             f"select benchmark_id, item_id, count(*) m from '{SCORES}/item_scores.parquet' "  # noqa: S608
             "group by 1, 2"
         )
-    )
+    ).filter(~pl.col("benchmark_id").is_in(list(EXCLUDED_BENCHMARKS)))
+    print("left out: " + "; ".join(f"{b} ({why})" for b, why in EXCLUDED_BENCHMARKS.items()))
     kept = kept_questions(counts, n_models)
     print(f"{n_models} models; kept {kept.height:,} of {counts.height:,} questions")
     items = pl.read_parquet(SCORES / "items.parquet").join(
