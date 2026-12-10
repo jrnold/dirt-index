@@ -42,6 +42,7 @@ Not part of the pipeline.
 from __future__ import annotations
 
 import os
+import sys
 
 os.environ.setdefault("XLA_FLAGS", "--xla_force_host_platform_device_count=4")
 
@@ -66,6 +67,9 @@ from numpyro.infer.autoguide import AutoLowRankMultivariateNormal
 from numpyro.infer.initialization import init_to_value
 from numpyro.infer.util import constrain_fn, potential_energy
 
+sys.path.insert(0, str(Path(__file__).parent))
+from explore_common import kit_excluded
+
 from skill_index.paths import RUNS, SCORES, persistent
 from skill_index.scoring.score import kept_questions
 
@@ -79,9 +83,10 @@ def slug(bench: str) -> str:
 
 
 def benchmarks() -> list[str]:
-    """Every benchmark in the scores."""
+    """Every benchmark in the scores except those the kit's index leaves out."""
     rel = duckdb.sql(f"select distinct benchmark_id from '{SCORES}/item_scores.parquet'")  # noqa: S608
-    return sorted(rel.pl()["benchmark_id"].to_list())  # ty: ignore[missing-union-attribute]
+    ids = rel.pl()["benchmark_id"].to_list()  # ty: ignore[missing-union-attribute]
+    return sorted(set(ids) - kit_excluded())
 
 
 def responses(bench: str) -> tuple[np.ndarray, np.ndarray, list[str], list[str], np.ndarray]:

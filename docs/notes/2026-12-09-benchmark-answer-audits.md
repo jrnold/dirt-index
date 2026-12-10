@@ -2,7 +2,9 @@
 
 2026-12-09. For Jeff and anyone deciding which benchmarks the index should keep. Exploratory;
 nothing here changes the pipeline or the page. Follows
-`2026-12-09-capabilities-and-benchmark-tests.md`, which flagged these four benchmarks.
+`2026-12-09-capabilities-and-benchmark-tests.md`, which flagged these four benchmarks. SGD/SGD-X is
+one of the five benchmarks the kit's own index leaves out, so the other analyses now exclude it
+(`2026-12-09-kit-exclusions.md`); its audit stays here as the record of why.
 
 Each of the four has a different cause, and only one is a bug. SGD/SGD-X can't be answered as
 posed: a bug in the DecisionIndex kit shows every question the whole dialogue, though the key
@@ -12,12 +14,12 @@ the rest. HLE is built correctly, but its questions were chosen to defeat strong
 every group of models here scores at or below chance. cfcolor and Humicroedit are correct but
 noisy: their keys are one person's taste and small differences between a few raters, so strong
 models lose on the questions where the key departs from common judgment. I recommend dropping
-SGD/SGD-X and HLE from the index, keeping cfcolor, and keeping Humicroedit, perhaps only its
-pairs with larger grade gaps.
+SGD/SGD-X, as the kit already does, and HLE from the index, keeping cfcolor, and keeping
+Humicroedit, perhaps only its pairs with larger grade gaps.
 
 | Benchmark | Questions | Cause | Keys | Recommendation |
 |---|---|---|---|---|
-| SGD/SGD-X | 2,500 | Build bug: the whole dialogue is shown | Right, for a turn the question doesn't name | Drop, or wait for a corrected edition |
+| SGD/SGD-X | 2,500 | Build bug: the whole dialogue is shown | Right, for a turn the question doesn't name | Drop (the kit already does), or wait for a corrected edition |
 | HLE | 500 | Questions selected to defeat strong models | Not checkable here | Drop |
 | cfcolor | 5,000 | One user's taste | Right, noisy | Keep |
 | Humicroedit | 2,628 | Small rating differences | Right, noisy | Keep, perhaps with a gap filter |
@@ -27,7 +29,7 @@ pairs with larger grade gaps.
 The scoring step computes each model's chosen option but doesn't store it, so
 `scripts/explore_choices.py` reads it back from the run files: for every model and question, the
 option with the highest stated probability. Models are split into quarters by general knowledge
-(factor 1 in the capabilities note). Each check reads the kit's code that builds the questions,
+(factor 1 in the capabilities note, from the 34 benchmarks it analyzes). Each check reads the kit's code that builds the questions,
 then compares the keys with what the strongest and weakest quarters choose. The question text,
 keys, and choices stay local in `data/explore/`.
 
@@ -53,16 +55,16 @@ most one of each set can be answered right.
 ### Strong models answer for the end of the dialogue
 
 Most dialogues end with the user saying goodbye, when no intent is active. Strong models choose
-NONE on 80% of questions; the key is NONE on 7%. Weak models seldom choose NONE.
+NONE on 71% of questions; the key is NONE on 7%. Weak models seldom choose NONE.
 
 | Labeled turn | Questions | Key is NONE | Strongest quarter chooses NONE | Strongest quarter accuracy | Weakest quarter accuracy |
 |---|---|---|---|---|---|
-| First user turn | 233 | 0% | 90% | 0.21 | 0.42 |
-| A middle turn | 2,063 | 3% | 80% | 0.32 | 0.52 |
-| Last user turn | 204 | 50% | 68% | 0.57 | 0.51 |
+| First user turn | 233 | 0% | 83% | 0.25 | 0.42 |
+| A middle turn | 2,063 | 3% | 71% | 0.37 | 0.52 |
+| Last user turn | 204 | 50% | 59% | 0.57 | 0.52 |
 
-That is why stronger models do worse on 45% of SGD's questions, and why SGD has the largest
-benchmark-specific share in the capabilities note (0.93).
+That is why, when the capabilities analysis still included SGD, stronger models did worse on 45%
+of its questions and it had the largest benchmark-specific share (0.93).
 
 ### The board runs it this way
 
@@ -82,7 +84,7 @@ and service has the same hash, and token counts agree (`scripts/explore_sgd_payl
 ### Six models were run on corrected questions
 
 Six models have a different hash for each turn: AInvest Decision 27B, EmbeddingGemma 2
-System-One, Model, ModeM, ModeS, and NTele Hybrid 27B, run between 2026-10-29 and 2026-11-05.
+System-One, MoDe-L, MoDe-M, MoDe-S, and NTele Hybrid 27B, run between 2026-10-29 and 2026-11-05.
 They rarely choose NONE and score 0.60 to 0.82 on SGD, against a field mean of 0.44. They were
 most likely run on questions rebuilt from the kit's `main` without the revert. Their SGD scores
 can't be compared with the other 178 models', and SGD feeds their index scores.
@@ -99,8 +101,8 @@ among the options. The keys are spread across letters as expected (15% to 18% ea
 
 | Quarter by general knowledge | Accuracy | Chance | Probability on chosen option |
 |---|---|---|---|
-| Weakest | 0.148 | 0.165 | 0.40 |
-| Second | 0.127 | 0.165 | 0.46 |
+| Weakest | 0.146 | 0.165 | 0.42 |
+| Second | 0.129 | 0.165 | 0.44 |
 | Third | 0.128 | 0.165 | 0.49 |
 | Strongest | 0.147 | 0.165 | 0.57 |
 
@@ -130,25 +132,25 @@ and the kit checks each key against the mean grades.
 ### Both work as tests
 
 Neither has a position bias: the key is the first option for 50% of cfcolor questions and 49% of
-Humicroedit's, and both quarters of models choose the first option 49% to 52% of the time.
+Humicroedit's, and both quarters of models choose the first option 47% to 52% of the time.
 Accuracy rises with model strength and with the gap between the human ratings:
 
 | | Weakest quarter | Strongest quarter |
 |---|---|---|
-| cfcolor, all questions | 0.57 | 0.67 |
-| cfcolor, rating gap 3 or 4 | 0.60 | 0.73 |
+| cfcolor, all questions | 0.58 | 0.67 |
+| cfcolor, rating gap 3 or 4 | 0.61 | 0.73 |
 | Humicroedit, all questions | 0.57 | 0.66 |
-| Humicroedit, grade gap under 0.4 | 0.52 | 0.56 |
-| Humicroedit, grade gap over 1.0 | 0.61 | 0.76 |
+| Humicroedit, grade gap under 0.4 | 0.53 | 0.57 |
+| Humicroedit, grade gap over 1.0 | 0.62 | 0.76 |
 
 ### Why stronger models look worse on some questions
 
-Strong models converge on the common judgment. On 749 cfcolor and 305 Humicroedit questions, at
-least 90% of the strongest models choose the option that isn't the key, and 97% of those
+Strong models converge on the common judgment. On 709 cfcolor and 300 Humicroedit questions, at
+least 90% of the strongest models choose the option that isn't the key, and 97% to 98% of those
 questions are the ones the capabilities note flagged as "stronger models worse." Weak models
 answer closer to randomly and sometimes land on the key there. In cfcolor the key is one user's
 taste; in Humicroedit, half the pairs differ by 0.6 grade points or less. This noise also
-explains why the two benchmarks track the shared capabilities weakly (R^2 of 0.22 and 0.31).
+explains why the two benchmarks track the shared capabilities weakly (R^2 of 0.23 and 0.33).
 
 ## Limits
 
@@ -163,8 +165,9 @@ explains why the two benchmarks track the shared capabilities weakly (R^2 of 0.2
 
 ## Next steps
 
-1. Decide whether to drop SGD/SGD-X and HLE from the index, and how to treat the six models' SGD
-   scores meanwhile. That is a change to the index and needs its own proposal.
+1. Decide whether to drop HLE from the index, and confirm dropping SGD/SGD-X (the
+   `fix/remove-sgd` branch). Dropping SGD also removes the six models' incomparable SGD scores.
+   Each is a change to the index and needs its own proposal.
 2. Comment on issue #274 with the evidence above: the strong-model pattern, the 166 dialogues
    with identical inputs, and the six models run on corrected questions. Posting is public, so
    it needs Jeff's go-ahead.

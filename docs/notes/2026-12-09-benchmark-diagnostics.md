@@ -9,8 +9,8 @@ theory (IRT) model can now be fitted to each benchmark by variational inference 
 two fixes: a guessing floor of 1/k, and model skill standardized within each draw. With them, VI
 matches the No-U-Turn Sampler (NUTS) on the fitted probabilities of correct answers for all four
 calibration benchmarks (correlation 0.992 to 0.9998). The first diagnostic is the share of
-questions that weak models get wrong more often than chance. It is 80% for SGD/SGD-X, 48% for
-HLE, and 36% for PhishNChips. For the next step I recommend judging each question against model
+questions that weak models get wrong more often than chance. Among the 34 benchmarks the
+analyses keep, it is highest for HLE (48%) and PhishNChips (36%). For the next step I recommend judging each question against model
 skill estimated from the *other* benchmarks, not fitting more per-benchmark IRT models. That
 removes the circularity of judging a benchmark by itself. It also turns each question into a
 two-parameter logistic regression, which is fast and exact.
@@ -18,19 +18,25 @@ two-parameter logistic regression, which is fast and exact.
 The note covers the data, the models tried and why each one changed, the results so far, the
 lessons, and the plan.
 
-## The data: 39 benchmarks, nearly complete binary responses
+## The data: 34 benchmarks, nearly complete binary responses
+
+The analyses leave out the five scored benchmarks that the kit's own index leaves out
+(`data/raw/kit/index-0.3.json`, `not_in_index`): SGD/SGD-X, SimpleBench, MMLU, ARC-Easy, and
+ARC-Challenge (`scripts/explore_common.py`). `2026-12-09-kit-exclusions.md` covers how the index
+handled them. ARC-Challenge is still one of the four benchmarks used to calibrate VI against NUTS
+below, as a test of the fitting method.
 
 The responses are `correct` in `data/scores/item_scores.parquet`: 1 if the option with the
 highest stated probability is the gold option. The analysis keeps the questions `build_cells`
 keeps (answered by at least 95% of the 184 models). These facts shaped the design:
 
 - The scores hold 40 benchmark ids, PhishNChips phishing decisions twice (once as `:noul`).
-  ForecastBench has no kept questions, so 39 benchmarks are fitted.
+  ForecastBench has no kept questions, so 39 benchmarks have fits, and the analyses use 34.
 - The model by question matrices are nearly full. Before the 95% filter, every benchmark except
   ACOS, GSM8K, and the home appliance simulator is over 99% filled. ACOS samples questions per
   model; its 91,092 kept questions are the ones nearly every model answered. GSM8K is exempt from
   the filter, so its 5,276 questions are about 55% filled.
-- Sizes range from SimpleBench (10 questions) to ACOS (91,092 questions, 16.8 million
+- Sizes range from GPQA Diamond (196 questions) to ACOS (91,092 questions, 16.8 million
   responses). SATA-Bench is next (15,517 questions, 2.85 million responses).
 - Every kept question has a one-hot gold label, so `correct` is defined everywhere. A soft-label
   question would have `correct` null and would be dropped without notice (see plan item 6).
@@ -90,18 +96,17 @@ agreeing on means. I read that as slow mixing near the ceiling, not a model prob
 
 VI took 7 s (SimpleBench) to 13 min (MMLU) per benchmark, and 34 min for ACOS. In six fits the
 evidence lower bound (ELBO) was still rising at the end. Over the last tenth of the run it rose by
-more than 40 nats: ACOS (383, out of a total of 1.5 million), PhishNChips (201), SATA-Bench (59), MMLU (51),
-PhishNChips:noul (50), and HellaSwag (49). They should be refitted with more steps before anyone
+more than 40 nats: ACOS (383, out of a total of 1.5 million),
+PhishNChips (201), SATA-Bench (59), MMLU (51), PhishNChips:noul (50), and HellaSwag (49).
+MMLU is now out of the analyses. They should be refitted with more steps before anyone
 reads their questions.
 
 The floor itself is the first diagnostic. `below_floor` is the share of a benchmark's questions
 that the weakest quarter of models gets right less often than 1/k, by more than two binomial
-standard errors. All 39 benchmarks with kept questions:
+standard errors. The 34 benchmarks the analyses keep:
 
 | Benchmark | Questions | Below floor |
 |---|---|---|
-| SimpleBench | 10 | 0.80 |
-| SGD/SGD-X | 2,500 | 0.80 |
 | HLE | 500 | 0.48 |
 | PhishNChips phishing decisions | 6,000 | 0.36 |
 | CRUXEval | 570 | 0.28 |
@@ -111,21 +116,16 @@ standard errors. All 39 benchmarks with kept questions:
 | WinoGrande, NLI4CT, HoVer claim verification | | 0.16 |
 | GPQA Diamond, CLadder | | 0.15 |
 | Humicroedit | 2,628 | 0.14 |
-| MMLU | 14,033 | 0.12 |
 | VAST, cfcolor, SATA-Bench | | 0.11 |
 | MuSR | 752 | 0.10 |
 | BBH fixed-option tasks, New Yorker caption matching | | 0.09 |
 | Amazon ESCI | 5,000 | 0.07 |
 | MMLU-Pro, iSarcasmEval, RAGTruth | | 0.06 |
 | ContractNLI | 2,091 | 0.05 |
-| ACOS, ARC-Challenge | | 0.03 |
+| ACOS | 91,092 | 0.03 |
 | BPoMP, When2Call MCQ, HellaSwag | | 0.02 |
-| FinEntity, ARC-Easy, BFCL | | 0.01 |
+| FinEntity, BFCL | | 0.01 |
 | Home appliance simulator, API-Bank, BANKING77, CLINC150+OOS, POP909-CL | | 0 |
-
-SGD/SGD-X stands out. Four in five of its questions trap weak models below chance. That points
-to a systematic cause, such as a bias in how the options are presented or in the keys, more than
-to hard questions. SimpleBench's 0.80 is 8 of 10 questions.
 
 A question below the floor is either a trap (a distractor that attracts weak models) or a wrong
 key; this table can't tell which. On HLE the floor also costs fit: the 3PL's ELBO is about 3,500
@@ -151,8 +151,7 @@ questions. Those constraints suit measuring a benchmark; finding its problems ne
 
 Judging a benchmark by its own questions is circular. If many keys are wrong, or the benchmark
 measures something other than decision skill, every question agrees with the others and looks
-fine. The earlier factor models already showed benchmark-level problems of this kind. HLE and
-SimpleBench load on neither of the two factors in `nn2p` (`scripts/explore_domain_factors.py`).
+fine. The earlier factor models already showed benchmark-level problems of this kind. HLE loads on neither of the two factors in `nn2p` (`scripts/explore_domain_factors.py`).
 
 ## Plans, in order
 
@@ -163,7 +162,7 @@ SimpleBench load on neither of the two factors in `nn2p` (`scripts/explore_domai
    no VI, so each fit is exact and takes milliseconds, even for SATA-Bench and ACOS. The slope
    a_i can take either sign, so P(a_i < 0) flags suspect keys. Adding factor 2 separates a
    question that measures something else from one that measures nothing. Two cautions apply.
-   The index theta already includes b, which matters little with 39 benchmarks; a MAP refit
+   The index theta already includes b, which matters little with 34 benchmarks; a MAP refit
    without b's cells would remove it. And theta has a posterior SD of about 0.1, which averaging
    over theta draws handles.
 2. Run classical item analysis and the same-wrong-option check. Per question, record the
@@ -178,8 +177,8 @@ SimpleBench load on neither of the two factors in `nn2p` (`scripts/explore_domai
    the calibration supports.
 4. Refit flagged benchmarks with the constraints relaxed: alpha of either sign and a fitted
    floor. Use NUTS where the benchmark is small enough, for calibrated uncertainty on the flags.
-5. Refit the six unconverged VI fits with more steps: ACOS, PhishNChips (both), SATA-Bench,
-   MMLU, and HellaSwag.
+5. Refit the five unconverged VI fits among the 34 benchmarks with more steps: ACOS,
+   PhishNChips (both), SATA-Bench, and HellaSwag.
 6. Guard against soft labels. Make `responses()` count or refuse questions whose `correct` is
    null, so a future soft-label benchmark can't drop out without notice. If soft labels appear,
    use the gold probability of the chosen option as a fractional outcome.

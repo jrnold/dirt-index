@@ -39,11 +39,11 @@ import polars as pl
 import xarray as xr
 
 sys.path.insert(0, str(Path(__file__).parent))
+from explore_common import kit_excluded, load_cells
 from explore_dimensions import loadings, matrix, soft_impute, standardize
 from explore_item_irt import OUT as IRT
 from explore_item_irt import benchmarks, responses, slug
 
-from skill_index import model
 from skill_index.paths import persistent
 
 OUT = Path("data/explore/tests")
@@ -260,7 +260,7 @@ def validity(c: pl.DataFrame, ext: dict[str, np.ndarray]) -> tuple[pl.DataFrame,
 
 def main() -> None:
     """Compute the per-benchmark test statistics and write them."""
-    c = model.load()
+    c = load_cells()
     X, S, models, benches = matrix(c)
     Z, _, _ = standardize(X, S)
     Zf = np.where(np.isnan(Z), soft_impute(Z, 3), Z)
@@ -272,7 +272,7 @@ def main() -> None:
     val, outl = validity(c, ext_short)
     rows, flags = [], []
     for b in benchmarks():
-        if b not in ext:
+        if b not in ext or b in kit_excluded():
             continue
         print(f"{b} ...", flush=True)
         row, fl = one_benchmark(b, ext[b], models)

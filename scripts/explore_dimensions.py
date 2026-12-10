@@ -31,6 +31,7 @@ import numpy as np
 import polars as pl
 
 sys.path.insert(0, str(Path(__file__).parent))
+from explore_common import load_cells
 from explore_domain_factors import domains, varimax
 
 from skill_index import model
@@ -255,7 +256,7 @@ def checks(
 
 def main() -> None:
     """Run the analyses and write their tables."""
-    c = model.load()
+    c = load_cells()
     X, S, models, benches = matrix(c)
     dom, dnames = domains(c)
     Z, Sz, rel = standardize(X, S)
