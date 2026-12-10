@@ -22,6 +22,16 @@ dependencies = [
 
 [dependency-groups]
 dev = ["dvc[gs]", "ruff", "ty"]
+explore = [
+    "jax==0.12.1",
+    "numpyro==0.22.0",
+]
+post = [
+    "jupyter>=1.1",
+    "matplotlib>=3.11",
+    "pandas>=3.1",
+    "tabulate>=0.10",
+]
 
 [build-system]
 requires = ["uv_build>=0.9,<1"]
