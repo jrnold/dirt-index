@@ -1,0 +1,6 @@
+outs:
+- md5: 3106201a7ba947a5a5030794f996ab27.dir
+  size: 16434
+  nfiles: 3
+  hash: md5
+  path: kit_exclusions

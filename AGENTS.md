@@ -10,6 +10,11 @@ The DIRT Index (Decision IRT Index): code, pipeline and page. See `README.md` fo
   `data/runs/`, `data/local_runs/` and `data/scores/` stay local (and in Jeff's private remote).
   Only per-cell aggregates and metadata are in git.
 - `local-runs` is frozen: it calls paid APIs. Never unfreeze or run it without Jeff asking.
+- Experimental models (not part of the index or the page) live in `src/skill_index_experimental`,
+  with their own pipeline, `experimental/dvc.yaml`, and outputs in `data/experimental/`. The main
+  build never runs them. Run them from `experimental/` with `dvc repro --downstream lock`, or
+  `dvc repro -s <stage>`; a bare `dvc repro` there would also rebuild the main pipeline. Packages
+  used only there go in the `experimental` dependency group.
 
 ## Data (DVC)
 
@@ -28,5 +33,8 @@ Exception to L1: `data/raw/` and `data/reference/` are in git, not DVC, so the r
 without access to a remote (under 400 KB).
 Exception to T1: the public runs and the suite are downloaded or rebuilt by stages (`runs`,
 `suite`) rather than `dvc add`, so their pins live in `data/raw/runs.csv` and the kit commit.
+Exception to T3: `data/experimental/archive/` holds code outputs added with `dvc add`, because
+their inputs no longer exist (the v0.1 cells with 39 benchmarks); each says so in its module or
+README.
 Exception to C1: `.dvc/config` has no remote; the remote lives in `.dvc/config.local`, because
 intermediate outputs are not distributed.

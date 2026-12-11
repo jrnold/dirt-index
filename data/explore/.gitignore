@@ -1,0 +1,5 @@
+# Outputs of the exploratory scripts stay local (most are symlinks into the main checkout).
+/*
+!/.gitignore
+!/*.dvc
+/irt
