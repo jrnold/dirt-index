@@ -4,19 +4,19 @@ No stage: it needs the v0.1 fit (39 benchmarks), and the cells and data/fits/ind
 34. Its outputs, made at commit 884bf09, are in data/experimental/archive/kit_exclusions (DVC).
 Kept as the record of how they were made; it won't reproduce them on the current cells.
 
-    uv run --frozen --group experimental python -m skill_index_experimental.kit_exclusions
+    uv run --frozen --group experimental python -m dirt_experimental.kit_exclusions
 
 The kit's 0.3 recipe (data/raw/kit/index-0.3.json, `not_in_index`) leaves out RouterBench, SGD,
 MMLU, ARC-Easy, ARC-Challenge and SimpleBench. Our index v0.1 scores all but RouterBench. For
 each benchmark this reports, from the fitted index (data/fits/index.nc):
 
-- its share of the information about skill, overall and among the weakest, middle and strongest
-  thirds of models (where on the skill scale it measures);
-- its slope alpha, benchmark noise tau, and the skill at which it is half-way between the uniform
-  guess and perfect;
+- its share of the information about capability, overall and among the weakest, middle and
+  strongest thirds of models (where on the capability scale it measures);
+- its slope alpha, benchmark noise tau, and the capability at which it is half-way between the
+  uniform guess and perfect;
 
-and, from posterior-mode refits, how skill estimates change when SGD alone, or all five, are left
-out. Writes {information,refits}.parquet in OUT (aggregates only).
+and, from posterior-mode refits, how capability estimates change when SGD alone, or all five, are
+left out. Writes {information,refits}.parquet in OUT (aggregates only).
 """
 
 from __future__ import annotations
@@ -28,8 +28,8 @@ import numpy as np
 import polars as pl
 from scipy.stats import spearmanr
 
-from skill_index import model
-from skill_index.paths import persistent
+from dirt import model
+from dirt.paths import persistent
 
 OUT = Path("data/experimental/archive/kit_exclusions")
 FIT = Path("data/fits/index.nc")
@@ -43,7 +43,7 @@ def excluded_names() -> dict[str, str]:
 
 
 def info_by_region(p: dict[str, np.ndarray], c: pl.DataFrame) -> pl.DataFrame:
-    """Per benchmark: information share overall and within skill thirds, at posterior means."""
+    """Per benchmark: information share overall and within capability thirds, at posterior means."""
     m = {k: p[k].mean(0) for k in model.POST_VARS}
     j, b = c["j"].to_numpy(), c["b"].to_numpy()
     mu = model.sigmoid(m["c_bs"][b] - m["alpha_bs"][b] * m["theta"][j])
@@ -60,7 +60,7 @@ def info_by_region(p: dict[str, np.ndarray], c: pl.DataFrame) -> pl.DataFrame:
         rows[name] = np.bincount(b[third == k], cell[third == k], minlength=B)
     df = pl.DataFrame(rows)
     df = df.with_columns([(pl.col(x) / pl.col(x).sum()).alias(x) for x in rows if x != "b"])
-    # skill at which the expected Brier score is halfway from the uniform guess to perfect:
+    # capability at which the expected Brier score is halfway from the uniform guess to perfect:
     # mu = m0 / 2  ->  c - alpha * theta = logit(m0 / 2)
     half = (m["c_bs"] - np.log((m0 / 2) / (1 - m0 / 2))) / m["alpha_bs"]
     return df.with_columns(
@@ -71,7 +71,7 @@ def info_by_region(p: dict[str, np.ndarray], c: pl.DataFrame) -> pl.DataFrame:
 
 
 def refit(c: pl.DataFrame, drop: list[int]) -> np.ndarray:
-    """Posterior-mode skill with the benchmarks in drop left out (all models kept)."""
+    """Posterior-mode capability with the benchmarks in drop left out (all models kept)."""
     keep = ~np.isin(c["b"].to_numpy(), drop)
     m = model.build(c, keep)
     point = model.find_map(m, model.start(c, keep))
@@ -79,7 +79,7 @@ def refit(c: pl.DataFrame, drop: list[int]) -> np.ndarray:
 
 
 def compare(base: np.ndarray, other: np.ndarray) -> dict[str, float]:
-    """How far a refit's skill estimates move from the base fit's."""
+    """How far a refit's capability estimates move from the base fit's."""
     rb = (-base).argsort().argsort()
     ro = (-other).argsort().argsort()
     top = 20

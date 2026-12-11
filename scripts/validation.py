@@ -4,7 +4,7 @@
 
 Compares four per-model summaries of the public suite:
 
-- irt: the skill theta of the index model, refit by MAP. The index is increasing in theta, so
+- irt: the capability theta of the index model, refit by MAP. The index is increasing in theta, so
   ranks and monotone maps are the same for both.
 - avg_ss: the mean Brier skill over the benchmarks the model ran.
 - avg_acc: the mean accuracy over the benchmarks the model ran.
@@ -38,7 +38,7 @@ bounded logistic in theta, fitted by least squares on the training models.
 Writes data/checks/validation/: per_bench.parquet (held-out unit, benchmark, summary, target,
 Spearman, RMSE, MAE, n), preds.parquet (cross-fitted predictions per cell), full.parquet (Full-score
 correlations with bootstrap intervals), agg.parquet (the tables printed at the end), theta.parquet
-(each refit's skills).
+(each refit's capabilities).
 """
 
 from __future__ import annotations
@@ -54,12 +54,12 @@ import polars as pl
 from scipy.optimize import isotonic_regression, least_squares
 from scipy.stats import pearsonr, spearmanr
 
-from skill_index import model
-from skill_index.anchor import anchored as anchored_at
-from skill_index.anchor import theta0_mode
-from skill_index.board import AREA_NAME, bench_areas, board_file, family_of
-from skill_index.model import W_MAX, post
-from skill_index.paths import CHECKS, FITS, KIT_SPEC, RUNS, persistent
+from dirt import model
+from dirt.anchor import anchored as anchored_at
+from dirt.anchor import theta0_mode
+from dirt.board import AREA_NAME, bench_areas, board_file, family_of
+from dirt.model import W_MAX, post
+from dirt.paths import CHECKS, FITS, KIT_SPEC, RUNS, persistent
 
 ANCHOR = "di__jev1140"
 # Board names that differ from the 0.3 spec's names.
@@ -348,7 +348,7 @@ def main() -> None:  # noqa: PLR0912, PLR0915
     X0["jev_board"] = np.array([pub.get(names.get(m, m)) or np.nan for m in models], dtype=float)
     X0["irt_map"] = mp0["theta"]
     # Plain averages over one or two domains: is IRT's edge on Full its weighting? Knowledge &
-    # reasoning carries 36% of the information about skill (10 of 34 benchmarks).
+    # reasoning carries 36% of the information about capability (10 of 34 benchmarks).
     for key, doms in (
         ("kr", {"Knowledge & reasoning"}),
         ("kl", {"Knowledge & reasoning", "Language understanding"}),

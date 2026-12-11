@@ -17,7 +17,7 @@ from pathlib import Path
 import polars as pl
 from huggingface_hub import hf_hub_download
 
-from skill_index.paths import RUNS, RUNS_DIR, persistent
+from dirt.paths import RUNS, RUNS_DIR, persistent
 
 
 def run_dir(row: dict[str, str]) -> Path:

@@ -1,4 +1,4 @@
-"""The index's latent skill model (m2b3hp), its data, and posterior access.
+"""The index's latent capability model (m2b3hp), its data, and posterior access.
 
 Model (j a decision model, b a benchmark). A cell's observed score is its Brier score as a share
 of the worst possible Brier score W = 2, y_jb = BS_jb / W in [0, 1]:
@@ -33,7 +33,7 @@ from scipy.special import logit
 from scipy.stats import norm
 from scipy.stats import t as student_t
 
-from skill_index.paths import CELLS, UNIFORM
+from dirt.paths import CELLS, UNIFORM
 
 type Tensor = pt.TensorVariable[Any, Any]
 
@@ -109,7 +109,7 @@ def build(
     C = bench_c(c)
     m = pm.Model()
     with m:
-        # Skill standardized within each draw fixes location and scale exactly.
+        # Capability standardized within each draw fixes location and scale exactly.
         z = pm.Normal("theta_z", 0.0, 1.0, shape=J)
         theta = pm.Deterministic("theta", (z - z.mean()) / z.std())
         log_a = pm.Normal("log_a_bs", 0.0, 1.5, shape=B)
@@ -131,7 +131,7 @@ def build(
 
 
 def start(c: pl.DataFrame, train: np.ndarray | None = None) -> dict[str, np.ndarray]:
-    """Initial skill near the data: each model's mean rank-normal Brier skill, standardized.
+    """Initial capability near the data: each model's mean rank-normal Brier skill, standardized.
 
     Random starts left chains in a worse local mode.
     """
@@ -182,7 +182,7 @@ def post(path: Path) -> dict[str, np.ndarray]:
 
 
 def means(path: Path) -> dict[str, np.ndarray]:
-    """Posterior means of the curve parameters and skills."""
+    """Posterior means of the curve parameters and capabilities."""
     P = draws(path)
     return {v: P[v].mean(axis=(0, 1)) for v in POST_VARS}
 
@@ -209,7 +209,7 @@ def simulate(c: pl.DataFrame, m: dict[str, np.ndarray], rng: np.random.Generator
 
 
 def information(p: dict[str, np.ndarray], c: pl.DataFrame) -> np.ndarray:
-    """Each benchmark's share of the information about skill, at the posterior means.
+    """Each benchmark's share of the information about capability, at the posterior means.
 
     Sum over the benchmark's cells of (d mu / d theta)^2 / s^2.
     """

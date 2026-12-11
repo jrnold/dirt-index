@@ -7,11 +7,11 @@ The posterior intervals condition on these 34 benchmarks. This reweights benchma
 the board's five capability areas) with Bayesian bootstrap weights, n times a Dirichlet(1, ..., 1)
 draw over the n units (Rubin 1981), weights every benchmark's cells by its unit's weight, and
 refits the model by MAP from the full-data MAP, keeping the prior at full weight: the weighted
-likelihood bootstrap of Newton and Raftery (1994). The refits approximate the posterior of skill
-relative to the population of benchmarks (or areas) the suite is drawn from, and stay valid when
-the one-skill model is misspecified. Saves each resample's skills, curve parameters (the site
-anchors each resample on its own curves) and weights, and a weighted mean-of-curves index for
-the printed summary.
+likelihood bootstrap of Newton and Raftery (1994). The refits approximate the posterior of
+capability relative to the population of benchmarks (or areas) the suite is drawn from, and stay
+valid when the one-capability model is misspecified. Saves each resample's capabilities, curve
+parameters (the site anchors each resample on its own curves) and weights, and a weighted
+mean-of-curves index for the printed summary.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
-from skill_index import board, model
-from skill_index.paths import persistent
+from dirt import board, model
+from dirt.paths import persistent
 
 
 def bayes_weights(n_units: int, n: int, rng: np.random.Generator) -> np.ndarray:
@@ -33,7 +33,7 @@ def bayes_weights(n_units: int, n: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def mean_curves(mp: dict[str, np.ndarray], w_bench: np.ndarray, C: np.ndarray) -> np.ndarray:
-    """Weighted mean of the Brier skill curves at each model's skill, points."""
+    """Weighted mean of the Brier skill curves at each model's capability, points."""
     x = mp["c_bs"][None] - mp["alpha_bs"][None] * mp["theta"][:, None]
     ss = 1 - model.W_MAX / (1 + np.exp(-x)) / C[None]
     return 100 * (ss * w_bench[None]).sum(axis=1) / w_bench.sum()

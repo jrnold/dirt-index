@@ -23,8 +23,8 @@ configs:
     data_files: domains.parquet
   - config_name: index_draws
     data_files: index_draws.parquet
-  - config_name: skill_draws
-    data_files: skill_draws.parquet
+  - config_name: capability_draws
+    data_files: capability_draws.parquet
   - config_name: benchmark_draws
     data_files: benchmark_draws.parquet
 ---
@@ -34,7 +34,7 @@ configs:
 **Alpha version 0.2, a work in progress:** the method, scores and ranks may change. Changes
 from version 0.1 are in `CHANGELOG.md` at `jrnold/dirt-index`.
 
-The Decision IRT (item response theory) Index: one latent skill per decision model, estimated from the Brier scores of 184 models on 34 of the 39
+The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from the Brier scores of 184 models on 34 of the 39
 benchmarks of the [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public
 suite (the five benchmarks the kit's own index leaves out are left out here too). This dataset holds the index, its intervals, the per-benchmark scores it was fitted to,
 the fitted benchmark curves, and the posterior draws behind them. The page that presents it, and the code that rebuilds every
@@ -52,9 +52,9 @@ cells = load_dataset("jrnold/dirt-index", "cells", split="train")
 
 ## The index
 
-Each benchmark's mean Brier skill is modeled as a bounded logistic curve in one skill θ per
+Each benchmark's mean Brier skill is modeled as a bounded logistic curve in one capability θ per
 model, with t₃ errors whose scale is the cell's sampling error plus a per-benchmark noise term
-τ_b. The index reads skill through one reference curve, a balanced yes/no benchmark, as
+τ_b. The index reads capability through one reference curve, a balanced yes/no benchmark, as
 
     index = 100 × (1 − √(Brier score / 0.5)),
 
@@ -75,7 +75,7 @@ Three kinds of 90% interval are given:
 - **Families:** the 33 benchmark families (the two PhishNChips benchmarks count as one
   family) get Bayesian bootstrap weights (33 times a flat Dirichlet draw) and the model is
   refitted by MAP, 500 times: the weighted likelihood bootstrap. This counts the luck of which
-  benchmarks were included, and approximates the posterior of skill across the population of
+  benchmarks were included, and approximates the posterior of capability across the population of
   benchmarks the suite is drawn from.
 - **Domains:** the same with the five capability domains.
 
@@ -89,9 +89,9 @@ be negative.
 
 | Column | Meaning |
 |---|---|
-| `model_id` | Stable id, joins to `cells`, `index_draws` and `skill_draws`; `uniform_guess` and `base_rate_model` for the pseudo-models |
+| `model_id` | Stable id, joins to `cells`, `index_draws` and `capability_draws`; `uniform_guess` and `base_rate_model` for the pseudo-models |
 | `model`, `organization`, `kind`, `base_model`, `params_b`, `params_estimated` | From the Decision Index leaderboard snapshot; `params_b` in billions |
-| `skill`, `skill_sd` | Posterior mean and SD of the skill θ (standardized: mean 0, SD 1 across models in every draw) |
+| `capability`, `capability_sd` | Posterior mean and SD of the capability θ (standardized: mean 0, SD 1 across models in every draw) |
 | `index`, `index_lo90`, `index_hi90` | Posterior mean and 90% interval of the index |
 | `rank`, `rank_lo90`, `rank_hi90` | Rank by posterior mean index, and the 90% posterior rank interval |
 | `index_lo90_families`, `index_hi90_families`, `rank_lo90_families`, `rank_hi90_families` | 90% intervals from resampling benchmark families |
@@ -105,7 +105,7 @@ be negative.
 | `run_license` | The license the run's submitter declared, if any |
 
 Two pseudo-models are fixed rules rather than models. They are scored on every benchmark but
-kept out of the fit. On each posterior draw and resample, a pseudo-model's skill is the value at
+kept out of the fit. On each posterior draw and resample, a pseudo-model's capability is the value at
 which that draw's curves best explain its exact Brier scores, the way a new model would be scored
 against fixed benchmarks. They have no rank, so the models' ranks are the same with or without
 them, and no rows in `cells`, since their Brier scores are columns there.
@@ -142,21 +142,21 @@ them, and no rows in `cells`, since their Brier scores are columns there.
 | `base_rate_skill` | Brier skill of the base rates, in points |
 | `majority_accuracy` | Share correct when always picking the most common answer |
 | `median_brier_skill` | Median Brier skill across models, in points |
-| `information_share` | Share of the information about skill this benchmark provides, in percent |
+| `information_share` | Share of the information about capability this benchmark provides, in percent |
 | `slope`, `intercept` | Posterior means of the curve's α_b and β_b (see `benchmark_draws`) |
 | `difficulty` | The index a model needs for an expected `brier_skill` of 50 on the benchmark, halfway between a uniform guess and perfect (posterior median, from −100 to 100) |
 | `noise` | Posterior mean of the benchmark noise τ_b, in Brier skill points |
 
 ### `domains` (5 rows)
 
-Each capability domain's share of the information about skill: the sum of its benchmarks'
-`information_share`, so the five add to 100%. It says how much of what the index knows about skill
+Each capability domain's share of the information about capability: the sum of its benchmarks'
+`information_share`, so the five add to 100%. It says how much of what the index knows about capability
 comes from each kind of task, and so which benchmarks drive the ranking, not which domains matter.
 
 | Column | Meaning |
 |---|---|
 | `domain`, `n_benchmarks` | The domain and its benchmarks in the index |
-| `information_share` | Its share of the information about skill, in percent |
+| `information_share` | Its share of the information about capability, in percent |
 | `official_weight` | The fixed weight the official Decision Index 0.3 gives the domain, in percent, for comparison |
 
 ### `index_draws` (818,400 rows)
@@ -168,17 +168,17 @@ pseudo-models are included; the uniform guess is 0 in every draw.
 Within one `interval` and `draw`, all models' values come from the same fit, so differences
 between models cancel what they share.
 
-### `skill_draws` (744,000 rows) and `benchmark_draws` (156,000 rows)
+### `capability_draws` (744,000 rows) and `benchmark_draws` (156,000 rows)
 
 The posterior draws of the model's parameters, 4,000 per parameter, for curves, bands and other
 quantities the tables above don't give. `draw` is the same draw in both tables and in
 `index_draws` (`interval = "posterior"`), so they can be joined.
 
-- `skill_draws`: `draw`, `model_id`, `skill` (θ). The pseudo-models are included.
+- `capability_draws`: `draw`, `model_id`, `capability` (θ). The pseudo-models are included.
 - `benchmark_draws`: `draw`, `benchmark_id`, `slope` (α_b), `intercept` (β_b), and `noise`
   (τ_b in Brier skill points).
 
-A benchmark's curve, the Brier skill expected from a model of skill θ, is
+A benchmark's curve, the Brier skill expected from a model of capability θ, is
 
     S_b(θ) = 100 × (1 − (2 / C_b) × logistic(β_b − α_b θ)),
 
@@ -212,7 +212,7 @@ lo, mid, hi = np.percentile(curve, [5, 50, 95], axis=0)
 
 The repository gives the full chain, its checks and the exact package versions. Those checks are
 a 10% held-out cell fit, coverage on 20 simulated datasets, a per-domain check of the single
-skill, and the index's agreement with the leaderboard's private Full score (Spearman 96.8% over
+capability, and the index's agreement with the leaderboard's private Full score (Spearman 96.8% over
 the 183 models that have one).
 
 ## Terms

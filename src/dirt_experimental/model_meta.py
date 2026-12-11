@@ -1,7 +1,7 @@
 """Experimental: what each index model's run file says about the model behind it.
 
     cd experimental && dvc repro -s model-meta
-    uv run --frozen --group experimental python -m skill_index_experimental.model_meta
+    uv run --frozen --group experimental python -m dirt_experimental.model_meta
 
 Reads the first records of each model's results file (data/runs/, data/local_runs/) and writes
 data/experimental/model_meta/model_meta.parquet: the model name the server reported, the
@@ -21,7 +21,7 @@ from statistics import median
 
 import polars as pl
 
-from skill_index.paths import LOCAL_RUNS, RUNS, RUNS_DIR, persistent
+from dirt.paths import LOCAL_RUNS, RUNS, RUNS_DIR, persistent
 
 OUT = Path("data/experimental/model_meta/model_meta.parquet")
 N_RECORDS = 400

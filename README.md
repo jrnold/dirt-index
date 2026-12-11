@@ -6,7 +6,7 @@
 The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from Brier scores on the
 [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (34 of its 39
 benchmarks, 184 models: the five the kit's own index leaves out are left out here too, see
-`EXCLUDED_BENCHMARKS` in `src/skill_index/board.py`). The index reads each model's capability on one imaginary yes/no
+`EXCLUDED_BENCHMARKS` in `src/dirt/board.py`). The index reads each model's capability on one imaginary yes/no
 benchmark, as the share of a 50/50 guess's root-mean-square error the model removes, with 0 at a
 uniform guess and 50 at Jev 1.14, and reports 90% posterior and
 benchmark-resampling intervals for scores and ranks.
@@ -17,8 +17,8 @@ The page is `site/index.html`, a single file built from `site/index.template.htm
 
 | Path | What it is |
 |---|---|
-| `src/skill_index/` | The model (`model.py`), the index scale (`anchor.py`), the pinned board snapshot (`board.py`), paths |
-| `src/skill_index/scoring/` | Scoring runs against the suite: proper scores, recalibration, cells |
+| `src/dirt/` | The model (`model.py`), the index scale (`anchor.py`), the pinned board snapshot (`board.py`), paths |
+| `src/dirt/scoring/` | Scoring runs against the suite: proper scores, recalibration, cells |
 | `scripts/` | One entry point per pipeline stage, plus `rebuild_suite.sh` |
 | `data/raw/` | In git: the pinned run list (`runs.csv`) and the kit's 0.3 recipe |
 | `data/reference/` | In git: the cells as first built in `system1-bench`, which `cells` compares against |
@@ -34,7 +34,7 @@ A cell is one model on one benchmark. Its Brier score as a share of the worst po
 curve mu = sigmoid(c_b − α_b θ_j). The scale combines the cell's own case-clustered standard error
 with a per-benchmark noise SD τ_b that shrinks near both bounds. Capability θ is standardized within
 each draw; slopes, intercepts and the pooled noise have the priors given in
-`src/skill_index/model.py` and on the page. Brier skill is measured against the uniform guess
+`src/dirt/model.py` and on the page. Brier skill is measured against the uniform guess
 (1/K on every option).
 
 ## Run it
@@ -128,7 +128,7 @@ pre-push hook checks this, and passes when no remote is configured.
 ## Dataset release
 
 The `site` stage also writes the public dataset to `data/release/`: `models`, `cells`,
-`benchmarks`, `domains`, `index_draws`, `skill_draws` and `benchmark_draws`, all parquet. They hold
+`benchmarks`, `domains`, `index_draws`, `capability_draws` and `benchmark_draws`, all parquet. They hold
 aggregates and posterior draws only, never questions, answer keys or run files. Its card is
 `release/README.md`. Upload it to the Hub by hand after reviewing it:
 

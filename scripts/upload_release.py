@@ -19,7 +19,7 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 
-from skill_index.paths import RELEASE
+from dirt.paths import RELEASE
 
 TABLES = (
     "models",
@@ -27,7 +27,7 @@ TABLES = (
     "benchmarks",
     "domains",
     "index_draws",
-    "skill_draws",
+    "capability_draws",
     "benchmark_draws",
 )
 CARD = Path("release/README.md")

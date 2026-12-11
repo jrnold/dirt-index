@@ -3,12 +3,12 @@
     uv run python scripts/coverage_check.py --n-seeds 20
 
 For each seed: draw every cell from the model at the fit's posterior means (the truth), refit with
-the site's sampler settings, and score the 90% posterior intervals of skill, the index (anchored
-per draw, as on the site) and rank against the truth. The true index anchors on the true uniform
-guess skill, located on the true curves the way the site locates it on each draw's.
+the site's sampler settings, and score the 90% posterior intervals of capability, the index
+(anchored per draw, as on the site) and rank against the truth. The true index anchors on the true
+uniform guess capability, located on the true curves the way the site locates it on each draw's.
 
-Each refit's curve parameters and skills are kept in data/checks/coverage_draws/s<seed>.nc so the
-scoring can be rerun without refitting. Writes one row per (seed, model) to
+Each refit's curve parameters and capabilities are kept in data/checks/coverage_draws/s<seed>.nc so
+the scoring can be rerun without refitting. Writes one row per (seed, model) to
 data/checks/coverage.parquet. Seeds are the independent unit: the anchors are shared by every
 model in a seed, so per-model coverage within a seed is correlated.
 """
@@ -26,10 +26,10 @@ import xarray as xr
 from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).parent))
+from dirt import model
+from dirt.anchor import GRID, anchored, pseudo_loglik, theta0_mode
+from dirt.paths import CHECKS, FITS, persistent
 from fit import diagnostics, sample
-from skill_index import model
-from skill_index.anchor import GRID, anchored, pseudo_loglik, theta0_mode
-from skill_index.paths import CHECKS, FITS, persistent
 
 
 def ranks(x: np.ndarray) -> np.ndarray:
@@ -38,7 +38,7 @@ def ranks(x: np.ndarray) -> np.ndarray:
 
 
 def refit(c: pl.DataFrame, truth: dict[str, np.ndarray], seed: int, a: argparse.Namespace) -> Path:
-    """Simulate from the truth, refit, and keep the curve parameters and skills."""
+    """Simulate from the truth, refit, and keep the curve parameters and capabilities."""
     path = persistent(a.draws_dir / f"s{seed}.nc")
     if path.exists():
         return path
@@ -74,7 +74,7 @@ def score_seed(path: Path, truth: dict[str, np.ndarray], jr: int) -> pl.DataFram
 
 
 def report(df: pl.DataFrame, n_seeds: int) -> None:
-    """Print coverage by group, with SEs across seeds, and the per-model skill bias."""
+    """Print coverage by group, with SEs across seeds, and the per-model capability bias."""
     cov = [
         (pl.col(f"{n}_true") >= pl.col(f"{n}_lo")) & (pl.col(f"{n}_true") <= pl.col(f"{n}_hi"))
         for n in ("theta", "index", "rank")
@@ -145,7 +145,7 @@ def main() -> None:
         "index": anchored(th_true, t0_true, th_true[jr]),
         "rank": ranks(th_true).astype(float),
     }
-    print(f"{len(models)} models, true uniform-guess skill {t0_true:.3f}")
+    print(f"{len(models)} models, true uniform-guess capability {t0_true:.3f}")
     rows = []
     for s in range(1, a.n_seeds + 1):
         d = score_seed(refit(c, mt, s, a), truth, jr).with_columns(
@@ -154,7 +154,7 @@ def main() -> None:
         rows.append(d)
         print(
             f"  seed {s:2d}: theta rho {spearmanr(d['theta_est'], d['theta_true'])[0]:.4f}, "
-            f"uniform-guess skill {d['t0_est'][0]:.3f}",
+            f"uniform-guess capability {d['t0_est'][0]:.3f}",
             flush=True,
         )
     df = pl.concat(rows)

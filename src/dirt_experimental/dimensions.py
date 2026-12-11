@@ -1,7 +1,7 @@
 """Experimental: how many capabilities do the benchmarks measure, and what separates the models.
 
     cd experimental && dvc repro -s dimensions
-    uv run --frozen --group experimental python -m skill_index_experimental.dimensions
+    uv run --frozen --group experimental python -m dirt_experimental.dimensions
 
 Works on the model x benchmark matrix of Brier skill against the uniform guess (ss_pri, the
 score the index uses), each benchmark standardized across models. Prints, and writes to
@@ -12,7 +12,7 @@ data/experimental/dimensions/:
    floor that the cells' own standard errors set: rank K keeps paying until its error reaches the
    floor.
 3. Varimax loadings for K = 2..4, set beside each benchmark's domain, its reliability, and its
-   reliable variance that the K factors leave unexplained (benchmark-specific skill).
+   reliable variance that the K factors leave unexplained (benchmark-specific capability).
 4. A difficulty-factor check: factor loadings against how hard or saturated each benchmark is.
 5. Within each domain, the same eigenvalue and parallel analysis.
 6. Model factor scores against what the run files and names say about each model
@@ -30,10 +30,10 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from skill_index import model
-from skill_index.paths import persistent
-from skill_index_experimental.cells import load_cells
-from skill_index_experimental.domain_factors import domains, varimax
+from dirt import model
+from dirt.paths import persistent
+from dirt_experimental.cells import load_cells
+from dirt_experimental.domain_factors import domains, varimax
 
 OUT = Path("data/experimental/dimensions")
 META = Path("data/experimental/model_meta/model_meta.parquet")
@@ -41,7 +41,7 @@ RNG = np.random.default_rng(0)
 
 
 def matrix(c: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, list[str], list[str]]:
-    """(models, benchmarks) skill and standard error, NaN where a cell is missing."""
+    """(models, benchmarks) Brier skill and standard error, NaN where a cell is missing."""
     J, B = c["j"].n_unique(), c["b"].n_unique()
     X = np.full((J, B), np.nan)
     S = np.full((J, B), np.nan)
@@ -283,7 +283,8 @@ def main() -> None:
     ceiling = np.nanmean(
         c.pivot(index="j", on="b", values="accuracy").sort("j").drop("j").to_numpy() > 0.95, 0
     )
-    # The index fit keeps the models load_cells drops, so match its skills to ours by model id.
+    # The index fit keeps the models load_cells drops, so match its
+    # capabilities to ours by model id.
     full = model.load()
     fit_ids = full.group_by("j").agg(pl.col("model_id").first()).sort("j")["model_id"].to_list()
     fit_theta = model.post(Path("data/fits/index.nc"))["theta"].mean(0)

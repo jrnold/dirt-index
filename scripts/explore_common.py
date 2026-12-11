@@ -1,6 +1,6 @@
-"""Shared pieces of the exploratory scripts; moved to skill_index_experimental.cells."""
+"""Shared pieces of the exploratory scripts; moved to dirt_experimental.cells."""
 
-from skill_index_experimental.cells import (
+from dirt_experimental.cells import (
     ALIAS,
     DROPPED_MODELS,
     RECIPE,

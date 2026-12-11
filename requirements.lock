@@ -24,9 +24,9 @@ arviz==1.3.0 \
     --hash=sha256:16ab348e94c80295d205ea65e695d835b66daef8b31eddf71b88fd9b48490a85 \
     --hash=sha256:9e332c0a0da370cb1c00823678065e9b0462fbdf1efa0f38c37485cc78c8a576
     # via
+    #   dirt-index
     #   nutpie
     #   pymc
-    #   skill-index
 arviz-base==1.3.1 \
     --hash=sha256:4b4d60807f0e136af295a3c64aa13d87d3b7ba78b54acb015f6cb515ffd4b8fd \
     --hash=sha256:f83c49d1842ca93821d38bc03f1d75df18d56d507694804a07ce6c1b3bbf2d6c
@@ -44,7 +44,7 @@ arviz-stats==1.3.3 \
     # via
     #   arviz
     #   arviz-plots
-    #   skill-index
+    #   dirt-index
 better-optimize==0.5.1 \
     --hash=sha256:3cfc2408db1d161bc9d8cfef8192081e5bd6d3989dda70fae302e76e2c1e07ee \
     --hash=sha256:e6adf6473e4e416d7abf642c903701b1482ef3b2fb4607faf253e90bba10e9d0
@@ -80,7 +80,7 @@ duckdb==2.0.1 \
     --hash=sha256:ba06918b64d4061bd9ed722dc10adf66f9a10f96426e2403db93a36f590ba3dc \
     --hash=sha256:c73e8f28853c66d0590ec1bd35ee6ef837ccd50fa4b429149f79ec57e0f0556a \
     --hash=sha256:f9458590d4f88d3c862393e3f709c097dc61dcb68533cc895b5d91545736bed6
-    # via skill-index
+    # via dirt-index
 filelock==4.3.2 \
     --hash=sha256:02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b \
     --hash=sha256:4f0a21c70447782453c06bb20a9863ee385ead1abaef22049af79289496851b3
@@ -106,7 +106,7 @@ h11==0.16.0 ; sys_platform != 'emscripten' \
 h5netcdf==1.8.3 \
     --hash=sha256:767a61acaf0a2a2a99937ecd92c496c78dd54ad207b693c57211c466a975c75b \
     --hash=sha256:95b5d1972894a28f3237aa6497fd34d365610c22880803c2640b0b49dcae85da
-    # via skill-index
+    # via dirt-index
 h5py==3.16.0 \
     --hash=sha256:099f2525c9dcf28de366970a5fb34879aab20491589fa89ce2863a84218bb524 \
     --hash=sha256:171038f23bccddfc23f344cadabdfc9917ff554db6a0d417180d2747fe4c75a7 \
@@ -117,7 +117,7 @@ h5py==3.16.0 \
     --hash=sha256:7e420b539fb6023a259a1b14d4c9f6df8cf50d7268f48e161169987a57b737ff \
     --hash=sha256:9300ad32dea9dfc5171f94d5f6948e159ed93e4701280b0f508773b3f582f402 \
     --hash=sha256:a0dbaad796840ccaa67a4c144a0d0c8080073c34c76d5a6941d6818678ef2738
-    # via skill-index
+    # via dirt-index
 hf-xet==1.8.0 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' \
     --hash=sha256:10ed23b51dacf7917d64f335c25048deb470efa755e9989b218fc0531386138e \
     --hash=sha256:1ebaf248c9bef8bb0c9d1d8d71db1fdf0cac14f922cc7a936a81adbf12eb5f01 \
@@ -144,7 +144,7 @@ httpx2-jsfetch==1.0 ; sys_platform == 'emscripten' \
 huggingface-hub==2.5.0 \
     --hash=sha256:6ad8a9ea6f7e7b193f16cd94616cd2291fcde073bd20c28a73b567bfcc2ed94d \
     --hash=sha256:f8565260f2031f5a62301d01d8d80bf6f889390f3c3f1b1cfe6d7e10b5a02db8
-    # via skill-index
+    # via dirt-index
 idna==3.20 \
     --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \
     --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
@@ -221,6 +221,7 @@ numpy==2.5.5 \
     #   arviz-base
     #   arviz-stats
     #   better-optimize
+    #   dirt-index
     #   h5netcdf
     #   h5py
     #   numba
@@ -229,7 +230,6 @@ numpy==2.5.5 \
     #   pymc
     #   pytensor
     #   scipy
-    #   skill-index
     #   xarray
     #   xarray-einstats
     #   zarr
@@ -240,7 +240,7 @@ nutpie==0.16.11 \
     --hash=sha256:cf006a9f1372dd21147c0ca511702658ac094155b52223ac00ce1f17a800d5d8 \
     --hash=sha256:d8586bb001198b2944547ebcf7b60869af41629476478d3d015dc6ff05afcd20 \
     --hash=sha256:e00bf6c004a345ca95d50a57aa794b1b6a2c39270987da131011e7f672589487
-    # via skill-index
+    # via dirt-index
 obstore==0.12.1 \
     --hash=sha256:1b902e538809fd01e938707cc785e2efdfedc17600223323ef7b6a3d5c0874d9 \
     --hash=sha256:2da906fb0b5c28f6389a9561b96a5cc4da92f5eb9c2aeb3e2bd3768ab87e3717 \
@@ -303,7 +303,7 @@ platformdirs==4.14.9 \
 polars==2.2.0 \
     --hash=sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f \
     --hash=sha256:fce26202b9b6c3b6f4139dccef29ed46303d9461d30d9dab9965cc552e44c8b1
-    # via skill-index
+    # via dirt-index
 polars-runtime-32==2.2.0 \
     --hash=sha256:28755e0890786cfa762141a8a927ac332bd236f599950012b414a7e1c35692b9 \
     --hash=sha256:3f2d5e0a7d9e03aef11d382b36dc94246ab481b183ec3607a5d92c587f58dacf \
@@ -332,7 +332,7 @@ pygments==2.21.0 \
 pymc==6.4.0 \
     --hash=sha256:319348878ec698b6cc406320456b2bc00d80bea9bfb72b6ab02b2ce6b179e3b5 \
     --hash=sha256:fa0dd3574b4465662f7aa70e8f1bd02dc2081e05a99ba65fb33c3f3614271f86
-    # via skill-index
+    # via dirt-index
 pytensor==3.3.6 \
     --hash=sha256:06da90b7e1b64d6897db2c81c600c55c1cd57a6a9901119453d6d9adf6153743 \
     --hash=sha256:0d045d35543258d81d0fdc245c598a94a786871305f3d954bb09a7851ccd3bfc \
@@ -341,8 +341,8 @@ pytensor==3.3.6 \
     --hash=sha256:8cfb8cbdf46993ca71b4550a9dcbe6a36467ea92740150fa252b8e42d1a25f81 \
     --hash=sha256:9f7b0e7e1b68e67c48a5df82079806cbe0d1e30488aea2edfc171fd538a988e5
     # via
+    #   dirt-index
     #   pymc
-    #   skill-index
 python-dateutil==2.9.0.post0 \
     --hash=sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3 \
     --hash=sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427
@@ -383,9 +383,9 @@ scipy==1.18.1 \
     # via
     #   arviz-stats
     #   better-optimize
+    #   dirt-index
     #   pymc
     #   pytensor
-    #   skill-index
     #   xarray-einstats
 setuptools==84.2.1 \
     --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \
@@ -431,8 +431,8 @@ xarray==2026.9.0 \
     # via
     #   arviz-base
     #   arviz-stats
+    #   dirt-index
     #   nutpie
-    #   skill-index
     #   xarray-einstats
 xarray-einstats==0.11.0 \
     --hash=sha256:69f48a60f62151d40c49fd6d9a6dc0b970aecef2813a33209e4dcde897fca48b \

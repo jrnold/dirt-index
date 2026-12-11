@@ -21,8 +21,8 @@ import xarray as xr
 from arviz_stats.summary import summary
 from pytensor.graph.basic import Variable
 
-from skill_index import model
-from skill_index.paths import persistent
+from dirt import model
+from dirt.paths import persistent
 
 Adaptation = Literal["diag", "low_rank"]
 

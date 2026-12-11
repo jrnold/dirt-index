@@ -13,7 +13,7 @@ from pathlib import Path
 
 import polars as pl
 
-from skill_index import model
+from dirt import model
 
 RECIPE = Path("data/raw/kit/index-0.3.json")
 ALIAS = {"SGD": "SGD/SGD-X"}
