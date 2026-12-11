@@ -656,18 +656,17 @@ def compare_nn2(args: argparse.Namespace) -> None:
         cols |= {f"lam{k + 1}": lm[:, k], f"lam{k + 1}_lo": llo[:, k], f"lam{k + 1}_hi": lhi[:, k]}
     shares = [f"f{k + 1}_share" for k in range(K)]
     cols |= {s_: share[:, k] for k, s_ in enumerate(shares)}
+    cols["benchmark_id"] = list(benches)
     rows = pl.DataFrame(cols).sort(pl.col("f1_share"), descending=True)
     with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=250, float_precision=3):
-        print(rows)
+        print(rows.drop("benchmark_id"))
         print(
             rows.group_by("domain")
             .agg(pl.col(shares).median(), pl.len())
             .sort("f1_share", descending=True)
         )
     out = persistent(EXPLORE / f"{args.name}{TAG}_loadings.parquet")
-    rows.with_columns(benchmark_id=pl.Series(list(benches))).sort("benchmark_id").write_parquet(
-        out, compression="zstd"
-    )
+    rows.sort("benchmark_id").write_parquet(out, compression="zstd")
     t0 = p0["theta"].mean(0)
     rk = lambda x: np.argsort(np.argsort(-x))  # noqa: E731
     r0 = rk(t0)
