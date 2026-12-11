@@ -1,23 +1,31 @@
-"""Exploratory: the index model with skill specific to each capability domain, or K factors.
+"""Experimental: the index model with skill specific to each capability domain, or K factors.
 
-The cells leave out the kit-excluded benchmarks (explore_common.load_cells, 34 benchmarks), and
-every fit is named {model}34_{holdout,index}; the earlier 39-benchmark fits keep their old names.
+Not part of the index or the page. The fits and comparisons are stages of experimental/dvc.yaml,
+which the main build never runs; their outputs are in data/experimental/domain_factors/ (DVC).
 
-    S=scripts/explore_domain_factors.py
-    for m in one lkj nn2p nn3p; do
-      uv run python $S fit --model $m --out data/explore/${m}34_holdout --holdout 0.1 --seed 0
-      uv run python $S fit --model $m --out data/explore/${m}34_index --seed 1
-    done
-    uv run python $S compare
-    uv run python $S compare-lkj --name lkj
-    uv run python $S compare-nn2 --name nn2p   # or nn3p
+    cd experimental
+    dvc repro --downstream lock        # every fit, then the comparisons; never the main build
+    dvc repro -s fit-holdout@bifactor  # one stage
 
+    M=skill_index_experimental.domain_factors
+    uv run python -m $M fit --model bifactor --out data/experimental/domain_factors/fits/x --seed 1
+    uv run python -m $M compare             # held-out elpd of every fit in MODELS
+    uv run python -m $M compare-bifactor --name bifactor   # or testlet, bifactor_r
+    uv run python -m $M compare-lkj
+    uv run python -m $M compare-nn2 --name nn2p            # or nn3p
+
+The cells leave out the kit-excluded benchmarks (experimental.cells.load_cells: 34 benchmarks).
 one is model.build, the current one-skill index, refit on these cells as the baseline.
 
 The models, all as model.build except for the curve (d(b) the benchmark's domain):
 
 - testlet: mu_jb = sigmoid(c_b - alpha_b (theta_j + sigma_d u_{j,d(b)})), u_{.,d} standardized
   within each draw and sigma_d ~ HalfNormal(0.5). theta is the general skill.
+- bifactor: mu_jb = sigmoid(c_b - r_b (cos phi_b theta_j + sin phi_b u_{j,d(b)})), each
+  benchmark with its own split between general and domain skill, the angles pooled within
+  domains (see build_bifactor); the testlet is its limit with equal angles in a domain.
+- bifactor_r: bifactor with correlated domain factors, u_j. ~ MVN(0, R), R ~ LKJ(4).
+  Compare these with compare-bifactor --name {testlet,bifactor,bifactor_r}.
 - lkj: mu_jb = sigmoid(c_b - alpha_b theta_{j,d(b)}), a skill per domain, theta_j. ~ MVN(0, R)
   with R ~ LKJ(2) and unit SDs (the prior, not standardization, sets location and scale). The
   index is a fixed weighted average of the domain skills (equal or official weights), standardized.
@@ -32,7 +40,7 @@ The models, all as model.build except for the curve (d(b) the benchmark's domain
 - nn3p: nn2p with three orthogonal factors and spherical loadings, lambda_b = r_b (cos phi_b1,
   sin phi_b1 cos phi_b2, sin phi_b1 sin phi_b2), both angles in [0, pi/2]; three anchors.
 
-Not part of the pipeline.
+lkj2, nn2 and nn2o are superseded and have no stage.
 """
 
 from __future__ import annotations
@@ -48,7 +56,6 @@ import nutpie
 import polars as pl
 import pymc as pm
 import pytensor.tensor as pt
-from explore_common import load_cells
 from scipy.special import expit, logit, logsumexp
 from scipy.stats import norm
 
@@ -57,14 +64,23 @@ from skill_index.anchor import t3_trunc_logp as t3_np
 from skill_index.board import bench_areas
 from skill_index.model import INTERCEPT_SD, W_MAX, Tensor, bench_c, t3_trunc_logp
 from skill_index.paths import KIT_SPEC, persistent
+from skill_index_experimental.cells import load_cells
 
-EXPLORE = Path("data/explore")
-TAG = "34"  # the number of benchmarks; fits are {model}{TAG}_{holdout,index}.nc
+OUT = Path("data/experimental/domain_factors")
+# The models with a stage in experimental/dvc.yaml, in the order compare reports them.
+MODELS = ("one", "testlet", "bifactor", "bifactor_r", "lkj", "nn2p", "nn3p")
 
 
 def fit_path(name: str, kind: str = "index") -> Path:
-    """Where a fit of these cells lives: kind is index (all cells) or holdout."""
-    return EXPLORE / f"{name}{TAG}_{kind}.nc"
+    """Where a fit lives: kind is index (all cells) or holdout."""
+    return OUT / "fits" / f"{name}_{kind}.nc"
+
+
+def compare_path(name: str) -> Path:
+    """Where a comparison table goes, created if need be."""
+    p = persistent(OUT / "compare" / name)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
 
 
 def domains(c: pl.DataFrame) -> tuple[np.ndarray, list[str]]:
@@ -146,6 +162,60 @@ def build_lkj(
         h = mu * (1 - mu) / (m0 * (1 - m0))[b]
         s3 = pm.math.sqrt((se**2 + tau[b] ** 2 * h) / 3)
         pm.Potential("y", t3_trunc_logp(t["s_pri"].to_numpy() / W_MAX, mu, s3))
+    return m
+
+
+PHI_M0 = float(logit(np.arctan(0.33) / (np.pi / 2)))  # prior center: domain loading 1/3 of general
+
+
+def build_bifactor(
+    c: pl.DataFrame, train: np.ndarray, *, correlated: bool = False, eta: float = 4.0
+) -> pm.Model:
+    """General skill plus a skill specific to each domain; each benchmark splits its loading.
+
+    eta_jb = r_b (cos phi_b theta_j + sin phi_b u_{j,d(b)}), so alpha_b = r_b cos phi_b loads on
+    general skill and lam_b = r_b sin phi_b on the domain factor, both >= 0. The angles are
+    pooled within domains: phi_b / (pi / 2) = logistic(m_d + s z_b). With s -> 0 this is the
+    proportional testlet, sigma_d = tan phi_d. theta is standardized within draws, as in
+    model.build. u is standardized within draws and independent, or, if correlated,
+    u_j. ~ MVN(0, R) with R ~ LKJ(eta) and the prior setting location and scale (as lkj).
+    log r_b ~ N(0, 1.5) as log alpha_b; log tau_b centered, as nn2p.
+    """
+    J, B = c["j"].n_unique(), c["b"].n_unique()
+    dom, names = domains(c)
+    D = len(names)
+    t = c.filter(pl.Series(train))
+    j, b = t["j"].to_numpy(), t["b"].to_numpy()
+    C = bench_c(c)
+    m = pm.Model()
+    with m:
+        z = pm.Normal("theta_z", 0.0, 1.0, shape=J)
+        theta = pm.Deterministic("theta", (z - z.mean()) / z.std())
+        uz = pm.Normal("u_z", 0.0, 1.0, shape=(J, D))
+        if correlated:
+            L = pm.LKJCorr("chol_corr", n=D, eta=eta)
+            pm.Deterministic("corr_dom", L @ L.T)
+            u = pm.Deterministic("u", uz @ L.T)
+        else:
+            u = pm.Deterministic("u", (uz - uz.mean(0)) / uz.std(0))
+        m_d = pm.Normal("phi_m", PHI_M0, 1.0, shape=D)
+        s = pm.HalfNormal("phi_s", 1.0)
+        phi = pm.Deterministic(
+            "phi_bs",
+            np.pi / 2 * pm.math.sigmoid(m_d[dom] + s * pm.Normal("phi_z", 0.0, 1.0, shape=B)),
+        )
+        r = pm.math.exp(pm.Normal("log_r_bs", 0.0, 1.5, shape=B))
+        alpha = pm.Deterministic("alpha_bs", r * pt.cos(phi))
+        lam = pm.Deterministic("lam_dom", r * pt.sin(phi))
+        cc = pm.Normal("c_bs", logit(0.5 * C / W_MAX), INTERCEPT_SD, shape=B)
+        pm.Deterministic("Cref_bs", pt.as_tensor(C))
+        tau_mu = pm.Normal("log_tau_ss_mu", np.log(0.1), 1.0)
+        tau_sd = pm.HalfNormal("log_tau_ss_sd", 1.0)
+        log_tau_ss = pm.Normal("log_tau_ss", tau_mu, tau_sd, shape=B)
+        db = dom[b]
+        likelihood(
+            t, b, C, cc=cc, eta=alpha[b] * theta[j] + lam[b] * u[j, db], log_tau_ss=log_tau_ss
+        )
     return m
 
 
@@ -412,6 +482,13 @@ def start(c: pl.DataFrame, train: np.ndarray) -> dict[str, np.ndarray]:
     return {**model.start(c, train), "u_z": dev}
 
 
+def start_bifactor(c: pl.DataFrame, train: np.ndarray) -> dict[str, np.ndarray]:
+    """The testlet's start for theta and u; angles at their prior center."""
+    s = start(c, train)
+    D = s["u_z"].shape[1]
+    return {**s, "phi_m": np.full(D, PHI_M0)}
+
+
 def fit(a: argparse.Namespace) -> None:
     """Sample and save, like scripts/fit.py."""
     out = persistent(a.out)
@@ -427,6 +504,8 @@ def fit(a: argparse.Namespace) -> None:
         "nn2p": (build_nnp, start_nnp),
         "nn3p": (lambda c, t: build_nnp(c, t, 3), lambda c, t: start_nnp(c, t, 3)),
         "one": (model.build, model.start),
+        "bifactor": (build_bifactor, start_bifactor),
+        "bifactor_r": (lambda c, t: build_bifactor(c, t, correlated=True), start_bifactor),
     }[a.model]
     m = builder(c, train)
     mp = model.find_map(m, starter(c, train))
@@ -453,7 +532,15 @@ def fit(a: argparse.Namespace) -> None:
         f"{out.name}: {time.time() - t0:.0f} s, divergences {div}, "
         f"max R-hat {float(s['r_hat'].max()):.3f}, min bulk ESS {float(s['ess_bulk'].min()):.0f}"
     )
-    print(s.loc[[i for i in s.index if i.startswith(("sigma_dom", "corr_dom", "corr_f"))]])
+    print(
+        s.loc[
+            [
+                i
+                for i in s.index
+                if i.startswith(("sigma_dom", "corr_dom", "corr_f", "phi_m", "phi_s"))
+            ]
+        ]
+    )
 
 
 def cell_logp(
@@ -465,6 +552,8 @@ def cell_logp(
     j, b = t["j"].to_numpy(), t["b"].to_numpy()
     if "lam" in p:
         eta = (p["lam"][:, b] * p["theta_f"][:, j]).sum(-1)
+    elif "lam_dom" in p:
+        eta = p["alpha_bs"][:, b] * p["theta"][:, j] + p["lam_dom"][:, b] * p["u"][:, j, dom[b]]
     else:
         th = p["theta_dom"][:, j, dom[b]] if "theta_dom" in p else p["theta"][:, j]
         if "sigma_dom" in p:
@@ -481,18 +570,12 @@ def cell_logp(
 
 
 def compare(args: argparse.Namespace) -> None:  # noqa: ARG001
-    """Held-out cells under both models, and the full fits side by side."""
+    """Held-out log predictive density of every model in MODELS, and their differences."""
     c = load_cells()
-    _, names = domains(c)
     acos = c["benchmark_id"].to_numpy() == "di:ACOS"
     rows: list[dict[str, Any]] = []
-    for name, path in (
-        ("one skill", fit_path("one", "holdout")),
-        ("testlet", fit_path("domain", "holdout")),
-        *((n, fit_path(n, "holdout")) for n in ("lkj", "lkj2", "nn2", "nn2o", "nn2p", "nn3p")),
-    ):
-        if not path.exists():
-            continue
+    for name in MODELS:
+        path = fit_path(name, "holdout")
         test = ~np.load(str(path).removesuffix(".nc") + "_train.npy")
         p = model.post(path)
         lp, mu = cell_logp(p, c, test)
@@ -502,7 +585,7 @@ def compare(args: argparse.Namespace) -> None:  # noqa: ARG001
         keep = ~acos[test]
         rows.append(
             {
-                "model": name,
+                "model": "one skill" if name == "one" else name,
                 "held_out": int(test.sum()),
                 "elpd": float(lpd.sum()),
                 "elpd_no_acos": float(lpd[keep].sum()),
@@ -511,69 +594,34 @@ def compare(args: argparse.Namespace) -> None:  # noqa: ARG001
                 "_lpd": lpd,
             }
         )
-    for r in rows[1:]:
-        d = r["_lpd"] - rows[0]["_lpd"]
-        print(
-            f"held-out elpd difference ({r['model']} - one skill): {d.sum():.1f} "
-            f"(SE {np.sqrt(len(d)) * d.std():.1f}); per cell positive share {np.mean(d > 0):.2f}"
-        )
-    by = {r["model"]: r["_lpd"] for r in rows}
-    for hi, lo in (("nn3p", "nn2p"), ("nn3p", "lkj"), ("nn2p", "lkj")):
-        if hi in by and lo in by:
-            d = by[hi] - by[lo]
-            print(
-                f"held-out elpd difference ({hi} - {lo}): {d.sum():.1f} (SE "
-                f"{np.sqrt(len(d)) * d.std():.1f})"
-            )
-    for r in rows:
-        r.pop("_lpd")
-    with pl.Config(tbl_cols=-1, tbl_width_chars=200):
-        print(pl.DataFrame(rows))
-
-    full = fit_path("domain")
-    if full.exists():
-        p0, p1 = model.post(fit_path("one")), model.post(full)
-        t0, t1 = p0["theta"].mean(0), p1["theta"].mean(0)
-        r0 = np.argsort(np.argsort(-t0))
-        r1 = np.argsort(np.argsort(-t1))
-        print(
-            f"general skill vs current skill: Pearson {np.corrcoef(t0, t1)[0, 1]:.4f}, "
-            f"Spearman {np.corrcoef(r0, r1)[0, 1]:.4f}, max rank move {np.abs(r0 - r1).max()}, "
-            f"median rank move {np.median(np.abs(r0 - r1)):.0f}"
-        )
-        print(
-            "posterior SD of skill, median over models: "
-            f"one {np.median(p0['theta'].std(0)):.3f}, domain {np.median(p1['theta'].std(0)):.3f}"
-        )
-        sig = p1["sigma_dom"]
-        for k, n in enumerate(names):
-            lo, md, hi = np.percentile(sig[:, k], [5, 50, 95])
-            print(f"  sigma[{n}]: {md:.3f} ({lo:.3f}, {hi:.3f})")
-        ratio = p1["tau"].mean(0) / p0["tau"].mean(0)
-        print(
-            f"tau_b ratio domain/one: median {np.median(ratio):.3f}, "
-            f"range {ratio.min():.3f} to {ratio.max():.3f}"
-        )
-        models = c.group_by("j").agg(pl.col("model_id").first()).sort("j")["model_id"].to_list()
-        mv = r1 - r0
-        for i in np.argsort(-np.abs(mv))[:8]:
-            print(f"  {models[i]}: rank {r0[i] + 1} -> {r1[i] + 1}")
-        um = p1["u"].mean(0) * sig.mean(0)  # domain deviation in skill units
-        corr = np.corrcoef(um.T)
-        print("correlation of domain deviations across models:")
-        print(pl.DataFrame(corr.round(2), schema=[n[:12] for n in names]))
-        out = persistent(EXPLORE / f"domain{TAG}_compare_models.parquet")
-        pl.DataFrame(
+    by = {r["model"]: r.pop("_lpd") for r in rows}
+    pairs = [(m, "one skill") for m in by if m != "one skill"] + [
+        ("bifactor", "testlet"),
+        ("bifactor_r", "bifactor"),
+        ("lkj", "testlet"),
+        ("lkj", "bifactor"),
+        ("nn2p", "lkj"),
+        ("nn2p", "bifactor"),
+        ("nn2p", "bifactor_r"),
+        ("nn3p", "nn2p"),
+    ]
+    diffs = []
+    for hi, lo in pairs:
+        d = by[hi] - by[lo]
+        diffs.append(
             {
-                "model_id": models,
-                "theta_one": t0,
-                "theta_general": t1,
-                "rank_one": r0 + 1,
-                "rank_general": r1 + 1,
-                **{f"dev_{n}": um[:, k] for k, n in enumerate(names)},
+                "model": hi,
+                "versus": lo,
+                "elpd_diff": float(d.sum()),
+                "se": float(np.sqrt(len(d)) * d.std()),
+                "share_better": float(np.mean(d > 0)),
             }
-        ).write_parquet(out, compression="zstd")
-        print(f"wrote {out}")
+        )
+    with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=200, float_precision=3):
+        print(pl.DataFrame(rows))
+        print(pl.DataFrame(diffs))
+    pl.DataFrame(rows).write_parquet(compare_path("elpd.parquet"), compression="zstd")
+    pl.DataFrame(diffs).write_parquet(compare_path("elpd_diffs.parquet"), compression="zstd")
 
 
 def compare_lkj(args: argparse.Namespace) -> None:
@@ -627,7 +675,102 @@ def compare_lkj(args: argparse.Namespace) -> None:
         cols[f"theta_{short[k]}"] = tm[:, k]
         rho = np.corrcoef(np.argsort(np.argsort(tm[:, k])), np.argsort(np.argsort(t0)))[0, 1]
         print(f"  {n}: Spearman with current skill {rho:.3f}")
-    out = persistent(EXPLORE / f"{args.name}{TAG}_compare_models.parquet")
+    out = compare_path(f"{args.name}_models.parquet")
+    pl.DataFrame(cols).write_parquet(out, compression="zstd")
+    print(f"wrote {out}")
+
+
+def noise(x: np.ndarray) -> dict[str, float]:
+    """Precision of a score, x (draws, models): reliability and the 89% rank-interval width.
+
+    Reliability is the variance of the posterior means over itself plus the mean posterior
+    variance: the share of the score's spread across models that is not estimation noise.
+    """
+    m, v = x.mean(0), x.var(0)
+    ranks = np.argsort(np.argsort(-x, axis=1), axis=1)
+    w = np.quantile(ranks, 0.945, 0) - np.quantile(ranks, 0.055, 0)
+    return {
+        "reliability": float(m.var() / (m.var() + v.mean())),
+        "rank_width_med": float(np.median(w)),
+    }
+
+
+def compare_bifactor(args: argparse.Namespace) -> None:
+    """A general-plus-domain fit (testlet, bifactor, bifactor_r) beside the one-skill fit."""
+    c = load_cells()
+    dom, names = domains(c)
+    p0, p1 = model.post(fit_path("one")), model.post(fit_path(args.name))
+    benches = c.group_by("b").agg(pl.col("benchmark_id").first()).sort("b")["benchmark_id"]
+    models = c.group_by("j").agg(pl.col("model_id").first()).sort("j")["model_id"].to_list()
+    th, u = p1["theta"], p1["u"]
+    if "lam_dom" in p1:
+        alpha, lam = p1["alpha_bs"], p1["lam_dom"]
+    else:  # the proportional testlet: lam_b = alpha_b sigma_d
+        alpha, lam = p1["alpha_bs"], p1["alpha_bs"] * p1["sigma_dom"][:, dom]
+    share = lam**2 / (alpha**2 + lam**2)  # domain share of the benchmark's systematic variance
+    lo, md, hi = np.percentile(share, [5, 50, 95], axis=0)
+    rows = pl.DataFrame(
+        {
+            "benchmark": [x.removeprefix("di:")[:24] for x in benches],
+            "domain": [names[d].split()[0] for d in dom],
+            "alpha": np.median(alpha, 0),
+            "lam": np.median(lam, 0),
+            "dom_share": md,
+            "lo": lo,
+            "hi": hi,
+            "benchmark_id": list(benches),
+        }
+    ).sort("domain", "dom_share", descending=[False, True])
+    with pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=200, float_precision=3):
+        print("domain share of each benchmark's systematic variance, lam^2 / (alpha^2 + lam^2):")
+        print(rows.drop("benchmark_id"))
+    if "phi_s" in p1:
+        print(f"phi_s, spread of angles within a domain (logit): {np.median(p1['phi_s']):.3f}")
+    rows.write_parquet(compare_path(f"{args.name}_loadings.parquet"), compression="zstd")
+
+    rk = lambda x: np.argsort(np.argsort(-x))  # noqa: E731
+    t0 = p0["theta"].mean(0)
+    r0 = rk(t0)
+    tg = th.mean(0)
+    print(
+        f"general skill vs current skill: Spearman {np.corrcoef(rk(tg), r0)[0, 1]:.4f}, "
+        f"max rank move {np.abs(rk(tg) - r0).max()}, median {np.median(np.abs(rk(tg) - r0)):.0f}"
+    )
+    print(f"  one skill: {noise(p0['theta'])}")
+    print(f"  general:   {noise(th)}")
+    if "corr_dom" in p1:
+        print("domain-factor correlation R, posterior median:")
+        print(pl.DataFrame(np.median(p1["corr_dom"], 0).round(2), schema=[n[:10] for n in names]))
+    S = np.stack([np.corrcoef(x.T) for x in u[::4]])
+    print("correlation of domain factors across models, median within draws:")
+    print(pl.DataFrame(np.median(S, 0).round(2), schema=[n[:10] for n in names]))
+
+    cols: dict[str, Any] = {"model_id": models, "theta_one": t0, "theta_general": tg}
+    stats = []
+    for d, n in enumerate(names):
+        k = dom == d
+        # The domain's skill: skill on a benchmark with the domain's average loadings.
+        x = alpha[:, k].mean(1)[:, None] * th + lam[:, k].mean(1)[:, None] * u[:, :, d]
+        x = (x - x.mean(1, keepdims=True)) / x.std(1, keepdims=True)
+        xm = x.mean(0)
+        nz, nu = noise(x), noise(u[:, :, d])
+        stats.append(
+            {
+                "domain": n,
+                "benchmarks": int(k.sum()),
+                "skill_spearman_one": float(np.corrcoef(rk(xm), r0)[0, 1]),
+                "skill_median_move": float(np.median(np.abs(rk(xm) - r0))),
+                "skill_reliability": nz["reliability"],
+                "skill_rank_width": nz["rank_width_med"],
+                "specific_reliability": nu["reliability"],
+                "specific_rank_width": nu["rank_width_med"],
+            }
+        )
+        cols |= {f"skill_{n.split()[0]}": xm, f"specific_{n.split()[0]}": u[:, :, d].mean(0)}
+    with pl.Config(tbl_cols=-1, tbl_width_chars=220, float_precision=3):
+        print("domain indexes: domain skill (general + specific) and the specific factor alone")
+        print(pl.DataFrame(stats))
+    out = compare_path(f"{args.name}_models.parquet")
     pl.DataFrame(cols).write_parquet(out, compression="zstd")
     print(f"wrote {out}")
 
@@ -665,7 +808,7 @@ def compare_nn2(args: argparse.Namespace) -> None:
             .agg(pl.col(shares).median(), pl.len())
             .sort("f1_share", descending=True)
         )
-    out = persistent(EXPLORE / f"{args.name}{TAG}_loadings.parquet")
+    out = compare_path(f"{args.name}_loadings.parquet")
     rows.sort("benchmark_id").write_parquet(out, compression="zstd")
     t0 = p0["theta"].mean(0)
     rk = lambda x: np.argsort(np.argsort(-x))  # noqa: E731
@@ -682,9 +825,8 @@ def compare_nn2(args: argparse.Namespace) -> None:
     models = c.group_by("j").agg(pl.col("model_id").first()).sort("j")["model_id"].to_list()
     for i in np.argsort(-np.abs(r1 - r0))[:6]:
         print(f"    {models[i]}: rank {r0[i] + 1} -> {r1[i] + 1}")
-    lkj = fit_path("lkj")
-    if lkj.exists():
-        p1 = model.post(lkj)
+    if args.with_lkj:
+        p1 = model.post(fit_path("lkj"))
         off = composite(p1["theta_dom"], official_weights(names)).mean(0)
         print(
             f"index vs LKJ official-weights index: Spearman {np.corrcoef(rk(off), r1)[0, 1]:.4f}, "
@@ -693,7 +835,7 @@ def compare_nn2(args: argparse.Namespace) -> None:
     f = th.mean(0)
     for k in range(K):
         print(f"factor {k + 1} vs current skill: Spearman {np.corrcoef(rk(f[:, k]), r0)[0, 1]:.3f}")
-    out = persistent(EXPLORE / f"{args.name}{TAG}_compare_models.parquet")
+    out = compare_path(f"{args.name}_models.parquet")
     pl.DataFrame(
         {
             "model_id": models,
@@ -719,7 +861,18 @@ def main() -> None:
     f.add_argument("--tune", type=int, default=2000)
     f.add_argument(
         "--model",
-        choices=("one", "testlet", "lkj", "lkj2", "nn2", "nn2o", "nn2p", "nn3p"),
+        choices=(
+            "one",
+            "testlet",
+            "bifactor",
+            "bifactor_r",
+            "lkj",
+            "lkj2",
+            "nn2",
+            "nn2o",
+            "nn2p",
+            "nn3p",
+        ),
         default="testlet",
     )
     # scripts/fit.py's default; the fits before nn2p used nutpie's diagonal default.
@@ -729,8 +882,12 @@ def main() -> None:
     g = sub.add_parser("compare-lkj")
     g.add_argument("--name", default="lkj", choices=("lkj", "lkj2"))
     g.set_defaults(func=compare_lkj)
+    g = sub.add_parser("compare-bifactor")
+    g.add_argument("--name", default="bifactor", choices=("testlet", "bifactor", "bifactor_r"))
+    g.set_defaults(func=compare_bifactor)
     g = sub.add_parser("compare-nn2")
-    g.add_argument("--name", default="nn2", choices=("nn2", "nn2o", "nn2p", "nn3p"))
+    g.add_argument("--name", default="nn2p", choices=("nn2", "nn2o", "nn2p", "nn3p"))
+    g.add_argument("--with-lkj", action="store_true", help="compare with the lkj index too")
     g.set_defaults(func=compare_nn2)
     a = ap.parse_args()
     a.func(a)

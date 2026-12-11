@@ -1,10 +1,12 @@
-"""Exploratory: what each index model's run file says about the model behind it.
+"""Experimental: what each index model's run file says about the model behind it.
 
-    uv run --frozen python scripts/explore_model_meta.py
+    cd experimental && dvc repro -s model-meta
+    uv run --frozen --group experimental python -m skill_index_experimental.model_meta
 
 Reads the first records of each model's results file (data/runs/, data/local_runs/) and writes
-data/explore/model_meta.parquet: the model name the server reported, the inference engine, the
-median time per call, the run date, and a size parsed from the names. Not part of the pipeline.
+data/experimental/model_meta/model_meta.parquet: the model name the server reported, the
+inference engine, the median time per call, the run date, and a size parsed from the names. Not
+part of the index: a stage of experimental/dvc.yaml.
 """
 
 from __future__ import annotations
@@ -19,15 +21,24 @@ from statistics import median
 
 import polars as pl
 
-sys.path.insert(0, str(Path(__file__).parent))
-from score import results_file
+from skill_index.paths import LOCAL_RUNS, RUNS, RUNS_DIR, persistent
 
-from skill_index.paths import RUNS, persistent
-
-OUT = Path("data/explore/model_meta.parquet")
+OUT = Path("data/experimental/model_meta/model_meta.parquet")
 N_RECORDS = 400
 SERVED = re.compile(r"""['"]model['"]\s*:\s*['"]([^'"]+)['"]""")
 SIZE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*[bB](?![a-zA-Z])")
+
+
+def results_file(row: dict[str, str]) -> Path:
+    """A model's results file, as scripts/score.py finds it (scripts/fetch_runs.py's layout)."""
+    if row["source"] == "local":
+        return LOCAL_RUNS / row["local_name"] / "results.jsonl.gz"
+    return (
+        RUNS_DIR
+        / row["repo"].replace("/", "__")
+        / row["run"].split("/", 1)[-1]
+        / Path(row["results_file"]).name
+    )
 
 
 def opener(path: Path):  # noqa: ANN201
@@ -88,7 +99,9 @@ def main() -> None:
         except (OSError, ValueError) as e:
             print(f"{row['model_id']}: {e}", file=sys.stderr)
     df = pl.DataFrame(out)
-    df.write_parquet(persistent(OUT), compression="zstd")
+    out_path = persistent(OUT)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    df.write_parquet(out_path, compression="zstd")
     print(f"wrote {OUT}: {df.height} models")
     with pl.Config(tbl_rows=12, fmt_str_lengths=50):
         print(df.select("model_id", "served_model", "engine", "median_call_ms", "size_b"))

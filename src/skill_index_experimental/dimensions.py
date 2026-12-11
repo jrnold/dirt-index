@@ -1,10 +1,11 @@
-"""Exploratory: how many capabilities do the benchmarks measure, and what separates the models.
+"""Experimental: how many capabilities do the benchmarks measure, and what separates the models.
 
-    uv run --frozen python scripts/explore_dimensions.py
+    cd experimental && dvc repro -s dimensions
+    uv run --frozen --group experimental python -m skill_index_experimental.dimensions
 
 Works on the model x benchmark matrix of Brier skill against the uniform guess (ss_pri, the
 score the index uses), each benchmark standardized across models. Prints, and writes to
-data/explore/dims/:
+data/experimental/dimensions/:
 
 1. Eigenvalues of the benchmark correlations against column-permuted data (parallel analysis).
 2. Cross-validated rank-K reconstruction error (5 folds of held-out cells) against the noise
@@ -15,30 +16,27 @@ data/explore/dims/:
 4. A difficulty-factor check: factor loadings against how hard or saturated each benchmark is.
 5. Within each domain, the same eigenvalue and parallel analysis.
 6. Model factor scores against what the run files and names say about each model
-   (data/explore/model_meta.parquet, from explore_model_meta.py): size, base family, encoder
+   (data/experimental/model_meta/model_meta.parquet, from model_meta.py): size, base family, encoder
    or decoder, mixture of experts.
 
-Not part of the pipeline.
+Not part of the index: a stage of experimental/dvc.yaml.
 """
 
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 
-sys.path.insert(0, str(Path(__file__).parent))
-from explore_common import load_cells
-from explore_domain_factors import domains, varimax
-
 from skill_index import model
 from skill_index.paths import persistent
+from skill_index_experimental.cells import load_cells
+from skill_index_experimental.domain_factors import domains, varimax
 
-OUT = Path("data/explore/dims")
-META = Path("data/explore/model_meta.parquet")
+OUT = Path("data/experimental/dimensions")
+META = Path("data/experimental/model_meta/model_meta.parquet")
 RNG = np.random.default_rng(0)
 
 
@@ -285,7 +283,12 @@ def main() -> None:
     ceiling = np.nanmean(
         c.pivot(index="j", on="b", values="accuracy").sort("j").drop("j").to_numpy() > 0.95, 0
     )
-    theta = model.post(Path("data/fits/index.nc"))["theta"].mean(0)
+    # The index fit keeps the models load_cells drops, so match its skills to ours by model id.
+    full = model.load()
+    fit_ids = full.group_by("j").agg(pl.col("model_id").first()).sort("j")["model_id"].to_list()
+    fit_theta = model.post(Path("data/fits/index.nc"))["theta"].mean(0)
+    by_id = dict(zip(fit_ids, fit_theta, strict=True))
+    theta = np.array([by_id[m] for m in models])
     for k in (2, 3, 4):
         R, scores = loadings(Zf, k)
         h2 = (R**2).sum(1)

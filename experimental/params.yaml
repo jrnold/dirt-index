@@ -1,0 +1,21 @@
+# Settings for the experimental stages (experimental/dvc.yaml). Not part of the main build.
+domain_factors:
+  holdout:
+    share: 0.1  # cells held out for the elpd comparison; the same mask for every model
+    seed: 0
+  index:
+    share: 0.0
+    seed: 1
+  # Sampler settings per model (nutpie, 4 chains). The testlet needs diagonal adaptation: with
+  # low-rank adaptation whole chains stuck at a tiny step size and every transition diverged. The
+  # bifactor mixes slowly: in Arts and Tools one or two benchmarks carry the domain factor, whose
+  # loading then trades off with their noise tau (posterior correlation -0.7 to -0.8). A
+  # non-centered tau mixed worse.
+  models:
+    one: {adaptation: low_rank, draws: 1000, tune: 2000}
+    testlet: {adaptation: diag, draws: 1000, tune: 2000}
+    bifactor: {adaptation: diag, draws: 3000, tune: 3000}
+    bifactor_r: {adaptation: low_rank, draws: 1000, tune: 2000}
+    lkj: {adaptation: low_rank, draws: 1000, tune: 2000}
+    nn2p: {adaptation: low_rank, draws: 1000, tune: 2000}
+    nn3p: {adaptation: low_rank, draws: 1000, tune: 2000}

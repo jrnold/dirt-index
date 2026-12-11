@@ -22,10 +22,12 @@ dependencies = [
 
 [dependency-groups]
 dev = ["dvc[gs]", "ruff", "ty"]
-explore = [
+# Packages used only by experimental and exploratory code, never by the main build.
+experimental = [
     "jax==0.12.1",
     "numpyro==0.22.0",
 ]
+explore = [{ include-group = "experimental" }]  # the old name, for the research branches
 post = [
     "jupyter>=1.1",
     "matplotlib>=3.11",
@@ -36,6 +38,11 @@ post = [
 [build-system]
 requires = ["uv_build>=0.9,<1"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# skill_index_experimental is separate so that the main build's stages, which depend on
+# src/skill_index, don't go stale when experimental code changes.
+module-name = ["skill_index", "skill_index_experimental"]
 
 [tool.ruff]
 line-length = 100
@@ -60,6 +67,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["T201"]
+"src/skill_index_experimental/**" = ["T201"]  # command-line tools that report to stdout
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

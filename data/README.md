@@ -32,3 +32,16 @@ questions, answer keys or model run files: keep them out of any public place.
 | `checks/domain_fit.parquet` | domain | domain | `domain-fit` | `_models`: per model and domain |
 | `checks/coverage.parquet` | seed and model | seed, model_id | `coverage` | `coverage_draws/`: each refit's posterior |
 | `checks/validation/` | see `scripts/validation.py` | | `validation` | |
+
+## Experimental
+
+`experimental/` holds outputs of `experimental/dvc.yaml`, which the main build never runs: models
+that aren't part of the index or the page (code in `src/skill_index_experimental`). They are
+cached by DVC like the rest; `experimental/logs/` is not tracked.
+
+| Table | One row per | Key | Stage | Notes |
+|---|---|---|---|---|
+| `experimental/domain_factors/fits/{model}_{holdout,index}.nc` | posterior draw | chain, draw | `fit-holdout`, `fit-index` | Models: one, testlet, bifactor, bifactor_r, lkj, nn2p, nn3p; `_train.npy` is the training mask |
+| `experimental/domain_factors/compare/elpd.parquet` | model | model | `compare-elpd` | Held-out elpd; `elpd_diffs.parquet`: one row per pair compared |
+| `experimental/domain_factors/compare/{model}_models.parquet` | model | model_id | `compare-*` | Skills and domain indexes beside the one-skill skill |
+| `experimental/domain_factors/compare/{model}_loadings.parquet` | benchmark | benchmark_id | `compare-bifactor`, `compare-nn` | Loadings and domain shares |

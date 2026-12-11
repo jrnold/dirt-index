@@ -3320,6 +3320,10 @@ dev = [
     { name = "ruff" },
     { name = "ty" },
 ]
+experimental = [
+    { name = "jax" },
+    { name = "numpyro" },
+]
 explore = [
     { name = "jax" },
     { name = "numpyro" },
@@ -3353,6 +3357,10 @@ dev = [
     { name = "dvc", extras = ["gs"] },
     { name = "ruff" },
     { name = "ty" },
+]
+experimental = [
+    { name = "jax", specifier = "==0.12.1" },
+    { name = "numpyro", specifier = "==0.22.0" },
 ]
 explore = [
     { name = "jax", specifier = "==0.12.1" },

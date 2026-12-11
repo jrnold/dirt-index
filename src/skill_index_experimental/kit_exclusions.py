@@ -1,6 +1,10 @@
-"""Exploratory: how the index handled the benchmarks the kit leaves out of its own index.
+"""Experimental, archived: how index v0.1 handled the benchmarks the kit leaves out of its index.
 
-    uv run --frozen python scripts/explore_kit_exclusions.py
+No stage: it needs the v0.1 fit (39 benchmarks), and the cells and data/fits/index.nc now have
+34. Its outputs, made at commit 884bf09, are in data/experimental/archive/kit_exclusions (DVC).
+Kept as the record of how they were made; it won't reproduce them on the current cells.
+
+    uv run --frozen --group experimental python -m skill_index_experimental.kit_exclusions
 
 The kit's 0.3 recipe (data/raw/kit/index-0.3.json, `not_in_index`) leaves out RouterBench, SGD,
 MMLU, ARC-Easy, ARC-Challenge and SimpleBench. Our index v0.1 scores all but RouterBench. For
@@ -12,8 +16,7 @@ each benchmark this reports, from the fitted index (data/fits/index.nc):
   guess and perfect;
 
 and, from posterior-mode refits, how skill estimates change when SGD alone, or all five, are left
-out. Writes data/explore/kit_exclusions/{information,refits}.parquet (aggregates only).
-Not part of the pipeline.
+out. Writes {information,refits}.parquet in OUT (aggregates only).
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from scipy.stats import spearmanr
 from skill_index import model
 from skill_index.paths import persistent
 
-OUT = Path("data/explore/kit_exclusions")
+OUT = Path("data/experimental/archive/kit_exclusions")
 FIT = Path("data/fits/index.nc")
 RECIPE = Path("data/raw/kit/index-0.3.json")
 

@@ -1,0 +1,178 @@
+# Experimental builds: not part of the DIRT Index, and the main build (../dvc.yaml) never runs
+# them. Run from this directory with `dvc repro --downstream lock` for all, or
+# `dvc repro -s fit-index@bifactor` for one. Not a bare `dvc repro`: that would also rebuild the main
+# pipeline upstream of data/cells. Each fit takes a few minutes here and none calls a paid API.
+# Code: src/skill_index_experimental. Packages: `uv sync --group experimental`.
+vars:
+  - params.yaml
+
+stages:
+  lock:
+    wdir: ..
+    cmd: >-
+      uv export --no-dev --group experimental --frozen --no-header --no-emit-project
+      -o experimental/requirements.lock
+    deps:
+      - uv.lock
+    outs:
+      - experimental/requirements.lock:
+          cache: false
+
+  fit-holdout:
+    foreach: ${domain_factors.models}
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen --group experimental python -m skill_index_experimental.domain_factors
+        fit --model ${key} --out data/experimental/domain_factors/fits/${key}_holdout
+        --holdout ${domain_factors.holdout.share} --seed ${domain_factors.holdout.seed}
+        --draws ${item.draws} --tune ${item.tune} --adaptation ${item.adaptation}
+      deps:
+        - data/cells
+        - data/raw/kit/index-0.3.json
+        - src/skill_index
+        - src/skill_index_experimental/__init__.py
+        - src/skill_index_experimental/cells.py
+        - src/skill_index_experimental/domain_factors.py
+        - experimental/requirements.lock
+      params:
+        - experimental/params.yaml:
+            - domain_factors.holdout
+            - domain_factors.models.${key}
+      outs:
+        - data/experimental/domain_factors/fits/${key}_holdout.nc
+        - data/experimental/domain_factors/fits/${key}_holdout_train.npy
+
+  fit-index:
+    foreach: ${domain_factors.models}
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen --group experimental python -m skill_index_experimental.domain_factors
+        fit --model ${key} --out data/experimental/domain_factors/fits/${key}_index
+        --holdout ${domain_factors.index.share} --seed ${domain_factors.index.seed}
+        --draws ${item.draws} --tune ${item.tune} --adaptation ${item.adaptation}
+      deps:
+        - data/cells
+        - data/raw/kit/index-0.3.json
+        - src/skill_index
+        - src/skill_index_experimental/__init__.py
+        - src/skill_index_experimental/cells.py
+        - src/skill_index_experimental/domain_factors.py
+        - experimental/requirements.lock
+      params:
+        - experimental/params.yaml:
+            - domain_factors.index
+            - domain_factors.models.${key}
+      outs:
+        - data/experimental/domain_factors/fits/${key}_index.nc
+        - data/experimental/domain_factors/fits/${key}_index_train.npy
+
+  compare-elpd:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m skill_index_experimental.domain_factors
+      compare
+    deps:
+      - data/experimental/domain_factors/fits/one_holdout.nc
+      - data/experimental/domain_factors/fits/testlet_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_r_holdout.nc
+      - data/experimental/domain_factors/fits/lkj_holdout.nc
+      - data/experimental/domain_factors/fits/nn2p_holdout.nc
+      - data/experimental/domain_factors/fits/nn3p_holdout.nc
+      - src/skill_index
+      - src/skill_index_experimental/__init__.py
+      - src/skill_index_experimental/cells.py
+      - src/skill_index_experimental/domain_factors.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/domain_factors/compare/elpd.parquet
+      - data/experimental/domain_factors/compare/elpd_diffs.parquet
+
+  compare-bifactor:
+    foreach: [testlet, bifactor, bifactor_r]
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen --group experimental python -m skill_index_experimental.domain_factors
+        compare-bifactor --name ${item}
+      deps:
+        - data/experimental/domain_factors/fits/one_index.nc
+        - data/experimental/domain_factors/fits/${item}_index.nc
+        - src/skill_index
+        - src/skill_index_experimental/__init__.py
+        - src/skill_index_experimental/cells.py
+        - src/skill_index_experimental/domain_factors.py
+        - experimental/requirements.lock
+      outs:
+        - data/experimental/domain_factors/compare/${item}_loadings.parquet
+        - data/experimental/domain_factors/compare/${item}_models.parquet
+
+  compare-lkj:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m skill_index_experimental.domain_factors
+      compare-lkj --name lkj
+    deps:
+      - data/experimental/domain_factors/fits/one_index.nc
+      - data/experimental/domain_factors/fits/lkj_index.nc
+      - src/skill_index
+      - src/skill_index_experimental/__init__.py
+      - src/skill_index_experimental/cells.py
+      - src/skill_index_experimental/domain_factors.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/domain_factors/compare/lkj_models.parquet
+
+  compare-nn:
+    foreach: [nn2p, nn3p]
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen --group experimental python -m skill_index_experimental.domain_factors
+        compare-nn2 --name ${item} --with-lkj
+      deps:
+        - data/experimental/domain_factors/fits/one_index.nc
+        - data/experimental/domain_factors/fits/lkj_index.nc
+        - data/experimental/domain_factors/fits/${item}_index.nc
+        - src/skill_index
+        - src/skill_index_experimental/__init__.py
+        - src/skill_index_experimental/cells.py
+        - src/skill_index_experimental/domain_factors.py
+        - experimental/requirements.lock
+      outs:
+        - data/experimental/domain_factors/compare/${item}_loadings.parquet
+        - data/experimental/domain_factors/compare/${item}_models.parquet
+
+  # What each model's run file says about it (served name, engine, size). Reads run files, which
+  # are never distributed; the output is per-model metadata only.
+  model-meta:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m skill_index_experimental.model_meta
+    deps:
+      - data/raw/runs.csv
+      - data/runs
+      - data/local_runs
+      - src/skill_index_experimental/model_meta.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/model_meta/model_meta.parquet
+
+  # How many capabilities the benchmarks measure (docs/notes/2026-12-09-index-capabilities.md).
+  dimensions:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m skill_index_experimental.dimensions
+    deps:
+      - data/cells
+      - data/raw/kit/index-0.3.json
+      - data/fits/index.nc
+      - data/experimental/model_meta/model_meta.parquet
+      - src/skill_index
+      - src/skill_index_experimental/__init__.py
+      - src/skill_index_experimental/cells.py
+      - src/skill_index_experimental/domain_factors.py
+      - src/skill_index_experimental/dimensions.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/dimensions

@@ -14,9 +14,8 @@ developers, which points to post-training. A weaker third factor is calibration 
 benchmarks whose keys are noisy, and is also set by the developer. Beyond the shared factors,
 each benchmark carries a large reliable component of its own.
 
-Scripts: `scripts/explore_dimensions.py` and `scripts/explore_model_meta.py`; the index models
-with domain-specific skill or K factors are in `scripts/explore_domain_factors.py`. The
-benchmark list is in `scripts/explore_common.py`.
+Code: `skill_index_experimental.dimensions` and `.model_meta`; the index models with
+domain-specific skill or K factors are in `.domain_factors`. The benchmark list is in `.cells`.
 
 ## The data and the score
 
@@ -124,9 +123,9 @@ reading of factor 2 and the developer reading of factor 3 directly.
 
 ## Reproduce
 
-Run from the worktree, with `data/` linked from the main checkout:
+These are experimental stages (`experimental/dvc.yaml`, code in `src/skill_index_experimental`):
 
-    uv run --frozen python scripts/explore_model_meta.py
-    uv run --frozen python scripts/explore_dimensions.py
+    cd experimental
+    dvc repro -s model-meta && dvc repro -s dimensions
 
-Outputs go to `data/explore/dims/`.
+Outputs go to `data/experimental/dimensions/` and `data/experimental/model_meta/` (DVC).

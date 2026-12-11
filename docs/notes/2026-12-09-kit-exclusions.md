@@ -96,8 +96,8 @@ weight, the whole change comes from MMLU and the two ARC benchmarks.
 
 ## Reproduce
 
-    uv run --frozen python scripts/explore_kit_exclusions.py
-
-It reads `data/fits/index.nc` and `data/cells/`, runs three posterior-mode refits (a few
-minutes), and writes `data/explore/kit_exclusions/` (per-benchmark and per-refit aggregates, and
-the refit skill estimates).
+This needs the v0.1 index (39 benchmarks), which the cells and fit no longer have, so it can't be
+rerun on the current data. The code is `skill_index_experimental.kit_exclusions`: it reads
+`data/fits/index.nc` and `data/cells/`, runs three posterior-mode refits (a few minutes), and
+writes per-benchmark and per-refit aggregates and the refit skill estimates. The outputs it made
+are archived in DVC at `data/experimental/archive/kit_exclusions/`.
