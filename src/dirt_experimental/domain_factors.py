@@ -1,4 +1,4 @@
-"""Experimental: the index model with skill specific to each capability domain, or K factors.
+"""Experimental: the index model with capability specific to each capability domain, or K factors.
 
 Not part of the index or the page. The fits and comparisons are stages of experimental/dvc.yaml,
 which the main build never runs; their outputs are in data/experimental/domain_factors/ (DVC).
@@ -7,7 +7,7 @@ which the main build never runs; their outputs are in data/experimental/domain_f
     dvc repro --downstream lock        # every fit, then the comparisons; never the main build
     dvc repro -s fit-holdout@bifactor  # one stage
 
-    M=skill_index_experimental.domain_factors
+    M=dirt_experimental.domain_factors
     uv run python -m $M fit --model bifactor --out data/experimental/domain_factors/fits/x --seed 1
     uv run python -m $M compare             # held-out elpd of every fit in MODELS
     uv run python -m $M compare-bifactor --name bifactor   # or testlet, bifactor_r
@@ -15,25 +15,26 @@ which the main build never runs; their outputs are in data/experimental/domain_f
     uv run python -m $M compare-nn2 --name nn2p            # or nn3p
 
 The cells leave out the kit-excluded benchmarks (experimental.cells.load_cells: 34 benchmarks).
-one is model.build, the current one-skill index, refit on these cells as the baseline.
+one is model.build, the current one-capability index, refit on these cells as the baseline.
 
 The models, all as model.build except for the curve (d(b) the benchmark's domain):
 
 - testlet: mu_jb = sigmoid(c_b - alpha_b (theta_j + sigma_d u_{j,d(b)})), u_{.,d} standardized
-  within each draw and sigma_d ~ HalfNormal(0.5). theta is the general skill.
+  within each draw and sigma_d ~ HalfNormal(0.5). theta is the general capability.
 - bifactor: mu_jb = sigmoid(c_b - r_b (cos phi_b theta_j + sin phi_b u_{j,d(b)})), each
-  benchmark with its own split between general and domain skill, the angles pooled within
+  benchmark with its own split between general and domain capability, the angles pooled within
   domains (see build_bifactor); the testlet is its limit with equal angles in a domain.
 - bifactor_r: bifactor with correlated domain factors, u_j. ~ MVN(0, R), R ~ LKJ(4).
   Compare these with compare-bifactor --name {testlet,bifactor,bifactor_r}.
-- lkj: mu_jb = sigmoid(c_b - alpha_b theta_{j,d(b)}), a skill per domain, theta_j. ~ MVN(0, R)
+- lkj: mu_jb = sigmoid(c_b - alpha_b theta_{j,d(b)}), a capability per domain, theta_j. ~ MVN(0, R)
   with R ~ LKJ(2) and unit SDs (the prior, not standardization, sets location and scale). The
-  index is a fixed weighted average of the domain skills (equal or official weights), standardized.
+  index is a fixed weighted average of the domain capabilities (equal or official weights),
+  standardized.
 - lkj2: lkj with centered log tau_b (fit with the low-rank mass matrix).
 - nn2: mu_jb = sigmoid(c_b - lambda_b . theta_j), two factors, theta_j ~ MVN(0, R) with
   R ~ LKJ(2), lambda_bk >= 0 ~ HalfNormal(1.5). Two anchor benchmarks, chosen by a
   varimax-rotated SVD of the training cells, load on one factor only; that fixes the rotation.
-  The index is the skill on a benchmark with the average loadings, lambda_bar . theta_j.
+  The index is the capability on a benchmark with the average loadings, lambda_bar . theta_j.
 - nn2o: nn2 with orthogonal factors, standardized and Gram-Schmidt orthogonalized within draws.
 - nn2p: nn2o with polar loadings lambda_b = r_b (cos phi_b, sin phi_b), phi_b in [0, pi/2], and
   centered log tau_b.
@@ -59,12 +60,12 @@ import pytensor.tensor as pt
 from scipy.special import expit, logit, logsumexp
 from scipy.stats import norm
 
-from skill_index import board, model
-from skill_index.anchor import t3_trunc_logp as t3_np
-from skill_index.board import bench_areas
-from skill_index.model import INTERCEPT_SD, W_MAX, Tensor, bench_c, t3_trunc_logp
-from skill_index.paths import KIT_SPEC, persistent
-from skill_index_experimental.cells import load_cells
+from dirt import board, model
+from dirt.anchor import t3_trunc_logp as t3_np
+from dirt.board import bench_areas
+from dirt.model import INTERCEPT_SD, W_MAX, Tensor, bench_c, t3_trunc_logp
+from dirt.paths import KIT_SPEC, persistent
+from dirt_experimental.cells import load_cells
 
 OUT = Path("data/experimental/domain_factors")
 # The models with a stage in experimental/dvc.yaml, in the order compare reports them.
@@ -127,7 +128,7 @@ def build(c: pl.DataFrame, train: np.ndarray) -> pm.Model:
 def build_lkj(
     c: pl.DataFrame, train: np.ndarray, eta: float = 2.0, *, centered_tau: bool = False
 ) -> pm.Model:
-    """model.build with a correlated skill per domain; each benchmark loads on its own domain.
+    """model.build with a correlated capability per domain; each benchmark loads on its own domain.
 
     centered_tau: log tau_b ~ N(m, s) directly, as in nn2p (every benchmark has ~184 cells).
     """
@@ -171,10 +172,10 @@ PHI_M0 = float(logit(np.arctan(0.33) / (np.pi / 2)))  # prior center: domain loa
 def build_bifactor(
     c: pl.DataFrame, train: np.ndarray, *, correlated: bool = False, eta: float = 4.0
 ) -> pm.Model:
-    """General skill plus a skill specific to each domain; each benchmark splits its loading.
+    """General capability plus one specific to each domain; each benchmark splits its loading.
 
     eta_jb = r_b (cos phi_b theta_j + sin phi_b u_{j,d(b)}), so alpha_b = r_b cos phi_b loads on
-    general skill and lam_b = r_b sin phi_b on the domain factor, both >= 0. The angles are
+    general capability and lam_b = r_b sin phi_b on the domain factor, both >= 0. The angles are
     pooled within domains: phi_b / (pi / 2) = logistic(m_d + s z_b). With s -> 0 this is the
     proportional testlet, sigma_d = tan phi_d. theta is standardized within draws, as in
     model.build. u is standardized within draws and independent, or, if correlated,
@@ -235,7 +236,7 @@ def domain_z(c: pl.DataFrame, train: np.ndarray) -> np.ndarray:
 
 
 def start_lkj(c: pl.DataFrame, train: np.ndarray) -> dict[str, np.ndarray]:
-    """Domain skills near the data; the correlation starts at the LKJ's default point."""
+    """Domain capabilities near the data; the correlation starts at the LKJ's default point."""
     zjd = domain_z(c, train)
     zjd = (zjd - zjd.mean(0)) / zjd.std(0)
     # z for an identity correlation; find_MAP moves both from there.
@@ -459,13 +460,13 @@ def official_weights(names: list[str]) -> np.ndarray:
 
 
 def composite(theta_dom: np.ndarray, w: np.ndarray) -> np.ndarray:
-    """Weighted average of domain skills, standardized within each draw, (draws, models)."""
+    """Weighted average of domain capabilities, standardized within each draw, (draws, models)."""
     x = theta_dom @ w
     return (x - x.mean(1, keepdims=True)) / x.std(1, keepdims=True)
 
 
 def start(c: pl.DataFrame, train: np.ndarray) -> dict[str, np.ndarray]:
-    """model.start for theta; u from each model's mean rank-normal skill within the domain."""
+    """model.start for theta; u from each model's mean rank-normal capability within the domain."""
     dom, _ = domains(c)
     t = c.filter(pl.Series(train)).with_columns(
         d=pl.col("b").replace_strict(dict(enumerate(dom.tolist()))),
@@ -625,7 +626,7 @@ def compare(args: argparse.Namespace) -> None:  # noqa: ARG001
 
 
 def compare_lkj(args: argparse.Namespace) -> None:
-    """The full LKJ fit beside the current one-skill fit."""
+    """The full LKJ fit beside the current one-capability fit."""
     c = load_cells()
     _, names = domains(c)
     p0, p1 = model.post(fit_path("one")), model.post(fit_path(args.name))
@@ -633,7 +634,7 @@ def compare_lkj(args: argparse.Namespace) -> None:
     R = p1["corr_dom"]
     S = np.stack([np.corrcoef(td[k].T) for k in range(len(td))])
     short = [n.split(" ")[0] for n in names]
-    print("domain-skill correlation, posterior median (lower: prior R; upper: across models):")
+    print("domain-capability correlation, posterior median (lower: prior R; upper: across models):")
     med_r, med_s = np.median(R, 0), np.median(S, 0)
     tab = np.where(np.tril(np.ones_like(med_r), -1) > 0, med_r, med_s)
     print(pl.DataFrame(tab.round(3), schema=short).with_columns(domain=pl.Series(short)))
@@ -656,10 +657,10 @@ def compare_lkj(args: argparse.Namespace) -> None:
         t1 = ix.mean(0)
         r1 = np.argsort(np.argsort(-t1))
         print(
-            f"index ({label} weights {np.round(w, 3)}) vs current skill: Pearson "
+            f"index ({label} weights {np.round(w, 3)}) vs current capability: Pearson "
             f"{np.corrcoef(t0, t1)[0, 1]:.4f}, Spearman {np.corrcoef(r0, r1)[0, 1]:.4f}, "
             f"max rank move {np.abs(r0 - r1).max()}, median {np.median(np.abs(r0 - r1)):.0f}; "
-            f"posterior SD median {np.median(ix.std(0)):.3f} (one skill "
+            f"posterior SD median {np.median(ix.std(0)):.3f} (one capability "
             f"{np.median(p0['theta'].std(0)):.3f})"
         )
         for i in np.argsort(-np.abs(r1 - r0))[:6]:
@@ -674,7 +675,7 @@ def compare_lkj(args: argparse.Namespace) -> None:
     for k, n in enumerate(names):
         cols[f"theta_{short[k]}"] = tm[:, k]
         rho = np.corrcoef(np.argsort(np.argsort(tm[:, k])), np.argsort(np.argsort(t0)))[0, 1]
-        print(f"  {n}: Spearman with current skill {rho:.3f}")
+        print(f"  {n}: Spearman with current capability {rho:.3f}")
     out = compare_path(f"{args.name}_models.parquet")
     pl.DataFrame(cols).write_parquet(out, compression="zstd")
     print(f"wrote {out}")
@@ -696,7 +697,7 @@ def noise(x: np.ndarray) -> dict[str, float]:
 
 
 def compare_bifactor(args: argparse.Namespace) -> None:
-    """A general-plus-domain fit (testlet, bifactor, bifactor_r) beside the one-skill fit."""
+    """A general-plus-domain fit (testlet, bifactor, bifactor_r) beside the one-capability fit."""
     c = load_cells()
     dom, names = domains(c)
     p0, p1 = model.post(fit_path("one")), model.post(fit_path(args.name))
@@ -733,10 +734,10 @@ def compare_bifactor(args: argparse.Namespace) -> None:
     r0 = rk(t0)
     tg = th.mean(0)
     print(
-        f"general skill vs current skill: Spearman {np.corrcoef(rk(tg), r0)[0, 1]:.4f}, "
+        f"general capability vs current capability: Spearman {np.corrcoef(rk(tg), r0)[0, 1]:.4f}, "
         f"max rank move {np.abs(rk(tg) - r0).max()}, median {np.median(np.abs(rk(tg) - r0)):.0f}"
     )
-    print(f"  one skill: {noise(p0['theta'])}")
+    print(f"  one capability: {noise(p0['theta'])}")
     print(f"  general:   {noise(th)}")
     if "corr_dom" in p1:
         print("domain-factor correlation R, posterior median:")
@@ -749,7 +750,7 @@ def compare_bifactor(args: argparse.Namespace) -> None:
     stats = []
     for d, n in enumerate(names):
         k = dom == d
-        # The domain's skill: skill on a benchmark with the domain's average loadings.
+        # The domain's capability: capability on a benchmark with the domain's average loadings.
         x = alpha[:, k].mean(1)[:, None] * th + lam[:, k].mean(1)[:, None] * u[:, :, d]
         x = (x - x.mean(1, keepdims=True)) / x.std(1, keepdims=True)
         xm = x.mean(0)
@@ -768,7 +769,9 @@ def compare_bifactor(args: argparse.Namespace) -> None:
         )
         cols |= {f"skill_{n.split()[0]}": xm, f"specific_{n.split()[0]}": u[:, :, d].mean(0)}
     with pl.Config(tbl_cols=-1, tbl_width_chars=220, float_precision=3):
-        print("domain indexes: domain skill (general + specific) and the specific factor alone")
+        print(
+            "domain indexes: domain capability (general + specific) and the specific factor alone"
+        )
         print(pl.DataFrame(stats))
     out = compare_path(f"{args.name}_models.parquet")
     pl.DataFrame(cols).write_parquet(out, compression="zstd")
@@ -776,7 +779,7 @@ def compare_bifactor(args: argparse.Namespace) -> None:
 
 
 def compare_nn2(args: argparse.Namespace) -> None:
-    """The full K-factor fit beside the one-skill and LKJ fits."""
+    """The full K-factor fit beside the one-capability and LKJ fits."""
     c = load_cells()
     dom, names = domains(c)
     p0, p2 = model.post(fit_path("one")), model.post(fit_path(args.name))
@@ -834,7 +837,10 @@ def compare_nn2(args: argparse.Namespace) -> None:
         )
     f = th.mean(0)
     for k in range(K):
-        print(f"factor {k + 1} vs current skill: Spearman {np.corrcoef(rk(f[:, k]), r0)[0, 1]:.3f}")
+        print(
+            f"factor {k + 1} vs current capability: Spearman "
+            f"{np.corrcoef(rk(f[:, k]), r0)[0, 1]:.3f}"
+        )
     out = compare_path(f"{args.name}_models.parquet")
     pl.DataFrame(
         {

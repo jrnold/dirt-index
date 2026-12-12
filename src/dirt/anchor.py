@@ -1,11 +1,12 @@
 """The index scale: 0 at the uniform guess, 50 at the anchor model, on one reference curve.
 
 A fixed forecaster (the uniform guess: 1/K on every option) has an exact score y_b on every
-benchmark. Its skill is located against each posterior draw's curves the way a new model would be
-scored against fixed benchmark parameters: the model's likelihood (truncated t3, noise shrinking
-near the bounds, no sampling SE) on a grid of theta, a flat prior, and the likelihood's mode.
+benchmark. Its capability is located against each posterior draw's curves the way a new model
+would be scored against fixed benchmark parameters: the model's likelihood (truncated t3, noise
+shrinking near the bounds, no sampling SE) on a grid of theta, a flat prior, and the likelihood's
+mode.
 
-The index reads skill through a reference benchmark, an imaginary balanced yes/no benchmark
+The index reads capability through a reference benchmark, an imaginary balanced yes/no benchmark
 (uniform-guess Brier score C = 0.5), whose curve is placed per draw so the uniform guess scores
 Brier skill 0 and the anchor model 50:
 
@@ -17,7 +18,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.special import expit, logit
 
-from skill_index.model import W_MAX
+from dirt.model import W_MAX
 
 C_REF = 0.5
 GRID = np.linspace(-12.0, 6.0, 1801)
@@ -68,7 +69,7 @@ def theta0_mode(
     w: np.ndarray | None = None,
     y: np.ndarray | None = None,
 ) -> np.ndarray:
-    """A fixed forecaster's skill per parameter set (rows are draws or resamples), (n,)."""
+    """A fixed forecaster's capability per parameter set (rows are draws or resamples), (n,)."""
     out = np.empty(len(c_bs))
     for d in range(len(c_bs)):
         Cd = C if C.ndim == 1 else C[d]

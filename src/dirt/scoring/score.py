@@ -29,8 +29,8 @@ import duckdb
 import numpy as np
 import polars as pl
 
-from skill_index.scoring import proper as sc
-from skill_index.scoring.suite import run_id
+from dirt.scoring import proper as sc
+from dirt.scoring.suite import run_id
 
 CUSTOM = {"retrieval_ranking", "routing_outcome", "chess_reference_value", "human_group_rank"}
 YES = {"yes", "true", "1"}

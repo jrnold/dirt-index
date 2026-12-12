@@ -12,8 +12,8 @@ import argparse
 import shutil
 from pathlib import Path
 
-from skill_index.paths import persistent
-from skill_index.scoring.suite import EXCLUSIONS, FILES, HASHES, SUITE, sha256_both
+from dirt.paths import persistent
+from dirt.scoring.suite import EXCLUSIONS, FILES, HASHES, SUITE, sha256_both
 
 
 def main() -> None:

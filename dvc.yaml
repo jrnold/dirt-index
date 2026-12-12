@@ -17,7 +17,7 @@ stages:
       uv run --frozen python scripts/import_suite.py --kit ${local.kit} --work ${local.kit_work}
     deps:
       - scripts/import_suite.py
-      - src/skill_index/scoring/suite.py
+      - src/dirt/scoring/suite.py
     params:
       - local
     outs:
@@ -50,7 +50,7 @@ stages:
       - data/runs
       - data/local_runs
       - data/raw/runs.csv
-      - src/skill_index/scoring
+      - src/dirt/scoring
       - scripts/score.py
       - requirements.lock
     outs:
@@ -61,8 +61,8 @@ stages:
     deps:
       - data/scores
       - data/raw/runs.csv
-      - src/skill_index/scoring
-      - src/skill_index/board.py
+      - src/dirt/scoring
+      - src/dirt/board.py
       - scripts/build_cells.py
       - requirements.lock
     outs:
@@ -74,7 +74,7 @@ stages:
       --seed ${fit.seed} --draws ${fit.draws} --tune ${fit.tune}
     deps:
       - data/cells
-      - src/skill_index
+      - src/dirt
       - scripts/fit.py
       - requirements.lock
     params:
@@ -91,7 +91,7 @@ stages:
       && uv run --frozen python scripts/holdout_check.py --fit data/fits/holdout.nc
     deps:
       - data/cells
-      - src/skill_index
+      - src/dirt
       - scripts/fit.py
       - scripts/holdout_check.py
       - requirements.lock
@@ -111,7 +111,7 @@ stages:
         --n-boot ${boot.n_boot} --seed ${boot.seed}
       deps:
         - data/cells
-        - src/skill_index
+        - src/dirt
         - scripts/bootstrap.py
         - requirements.lock
       params:
@@ -125,7 +125,7 @@ stages:
       --seed ${domain_fit.seed}
     deps:
       - data/fits/index.nc
-      - src/skill_index
+      - src/dirt
       - scripts/domain_fit.py
       - requirements.lock
     params:
@@ -140,7 +140,7 @@ stages:
       --draws ${coverage.draws} --tune ${coverage.tune}
     deps:
       - data/fits/index.nc
-      - src/skill_index
+      - src/dirt
       - scripts/coverage_check.py
       - scripts/fit.py
       - requirements.lock
@@ -159,7 +159,7 @@ stages:
       - data/cells
       - data/raw/kit
       - data/raw/runs.csv
-      - src/skill_index
+      - src/dirt
       - scripts/validation.py
       - requirements.lock
     params:
@@ -182,7 +182,7 @@ stages:
       - data/cells
       - data/raw/runs.csv
       - data/raw/kit/index-0.3.json
-      - src/skill_index
+      - src/dirt
       - scripts/build_site.py
       - scripts/holdout_check.py
       - site/index.template.html

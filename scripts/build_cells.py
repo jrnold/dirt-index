@@ -22,9 +22,9 @@ import duckdb
 import numpy as np
 import polars as pl
 
-from skill_index.board import EXCLUDED_BENCHMARKS
-from skill_index.paths import CELL_DIR, REFERENCE, RUNS, SCORES, persistent
-from skill_index.scoring.score import cells, kept_questions, thin_cells
+from dirt.board import EXCLUDED_BENCHMARKS
+from dirt.paths import CELL_DIR, REFERENCE, RUNS, SCORES, persistent
+from dirt.scoring.score import cells, kept_questions, thin_cells
 
 COLS = [
     "model_id",

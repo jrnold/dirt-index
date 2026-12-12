@@ -1,22 +1,22 @@
 schema: '2.0'
 stages:
   lock:
-    cmd: uv export --no-dev --group experimental --frozen --no-header
+    cmd: uv export --no-dev --group experimental --frozen --no-header 
       --no-emit-project -o experimental/requirements.lock
     deps:
     - path: uv.lock
       hash: md5
-      md5: 2d1268de6f836cbf5989238951e451c2
-      size: 393576
+      md5: bc4658be46d3b72d274e5091ca794fd2
+      size: 393575
     outs:
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
   fit-holdout@one:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model one --out
-      data/experimental/domain_factors/fits/one_holdout --holdout 0.1 --seed 0
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model one --out 
+      data/experimental/domain_factors/fits/one_holdout --holdout 0.1 --seed 0 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -30,25 +30,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -68,8 +68,8 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-holdout@testlet:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model testlet --out
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model testlet --out 
       data/experimental/domain_factors/fits/testlet_holdout --holdout 0.1 --seed
       0 --draws 1000 --tune 2000 --adaptation diag
     deps:
@@ -84,25 +84,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -122,9 +122,9 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-holdout@bifactor:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model bifactor --out
-      data/experimental/domain_factors/fits/bifactor_holdout --holdout 0.1
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model bifactor --out 
+      data/experimental/domain_factors/fits/bifactor_holdout --holdout 0.1 
       --seed 0 --draws 3000 --tune 3000 --adaptation diag
     deps:
     - path: data/cells
@@ -138,25 +138,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -176,9 +176,9 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-holdout@bifactor_r:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model bifactor_r --out
-      data/experimental/domain_factors/fits/bifactor_r_holdout --holdout 0.1
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model bifactor_r --out 
+      data/experimental/domain_factors/fits/bifactor_r_holdout --holdout 0.1 
       --seed 0 --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -192,25 +192,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -230,9 +230,9 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-holdout@lkj:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model lkj --out
-      data/experimental/domain_factors/fits/lkj_holdout --holdout 0.1 --seed 0
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model lkj --out 
+      data/experimental/domain_factors/fits/lkj_holdout --holdout 0.1 --seed 0 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -246,25 +246,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -284,9 +284,9 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-holdout@nn2p:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model nn2p --out
-      data/experimental/domain_factors/fits/nn2p_holdout --holdout 0.1 --seed 0
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model nn2p --out 
+      data/experimental/domain_factors/fits/nn2p_holdout --holdout 0.1 --seed 0 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -300,25 +300,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -338,9 +338,9 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-holdout@nn3p:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model nn3p --out
-      data/experimental/domain_factors/fits/nn3p_holdout --holdout 0.1 --seed 0
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model nn3p --out 
+      data/experimental/domain_factors/fits/nn3p_holdout --holdout 0.1 --seed 0 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -354,25 +354,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.holdout:
@@ -392,9 +392,9 @@ stages:
       md5: 169546e9b844bfd1b503e381e3c9c931
       size: 6337
   fit-index@one:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model one --out
-      data/experimental/domain_factors/fits/one_index --holdout 0.0 --seed 1
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model one --out 
+      data/experimental/domain_factors/fits/one_index --holdout 0.0 --seed 1 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -408,25 +408,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -446,8 +446,8 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   fit-index@testlet:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model testlet --out
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model testlet --out 
       data/experimental/domain_factors/fits/testlet_index --holdout 0.0 --seed 1
       --draws 1000 --tune 2000 --adaptation diag
     deps:
@@ -462,25 +462,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -500,9 +500,9 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   fit-index@bifactor:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model bifactor --out
-      data/experimental/domain_factors/fits/bifactor_index --holdout 0.0 --seed
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model bifactor --out 
+      data/experimental/domain_factors/fits/bifactor_index --holdout 0.0 --seed 
       1 --draws 3000 --tune 3000 --adaptation diag
     deps:
     - path: data/cells
@@ -516,25 +516,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -554,9 +554,9 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   fit-index@bifactor_r:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model bifactor_r --out
-      data/experimental/domain_factors/fits/bifactor_r_index --holdout 0.0
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model bifactor_r --out 
+      data/experimental/domain_factors/fits/bifactor_r_index --holdout 0.0 
       --seed 1 --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -570,25 +570,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -608,9 +608,9 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   fit-index@lkj:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model lkj --out
-      data/experimental/domain_factors/fits/lkj_index --holdout 0.0 --seed 1
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model lkj --out 
+      data/experimental/domain_factors/fits/lkj_index --holdout 0.0 --seed 1 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -624,25 +624,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -662,9 +662,9 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   fit-index@nn2p:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model nn2p --out
-      data/experimental/domain_factors/fits/nn2p_index --holdout 0.0 --seed 1
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model nn2p --out 
+      data/experimental/domain_factors/fits/nn2p_index --holdout 0.0 --seed 1 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -678,25 +678,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -716,9 +716,9 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   fit-index@nn3p:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors fit --model nn3p --out
-      data/experimental/domain_factors/fits/nn3p_index --holdout 0.0 --seed 1
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors fit --model nn3p --out 
+      data/experimental/domain_factors/fits/nn3p_index --holdout 0.0 --seed 1 
       --draws 1000 --tune 2000 --adaptation low_rank
     deps:
     - path: data/cells
@@ -732,25 +732,25 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     params:
       experimental/params.yaml:
         domain_factors.index:
@@ -770,8 +770,8 @@ stages:
       md5: d9969d5c2c0aa07ae156eb580d0bedfe
       size: 6337
   compare-lkj:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare-lkj --name lkj
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare-lkj --name lkj
     deps:
     - path: data/experimental/domain_factors/fits/lkj_index.nc
       hash: md5
@@ -783,33 +783,33 @@ stages:
       size: 57095794
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/lkj_models.parquet
       hash: md5
       md5: 7f1b357d6e3bad725e482f5f7071deec
       size: 19142
   compare-nn@nn2p:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare-nn2 --name nn2p --with-lkj
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare-nn2 --name nn2p --with-lkj
     deps:
     - path: data/experimental/domain_factors/fits/lkj_index.nc
       hash: md5
@@ -825,25 +825,25 @@ stages:
       size: 57095794
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/nn2p_loadings.parquet
       hash: md5
@@ -854,8 +854,8 @@ stages:
       md5: aac978ddb4bb7b5ab2f161c8219ec612
       size: 10973
   compare-nn@nn3p:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare-nn2 --name nn3p --with-lkj
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare-nn2 --name nn3p --with-lkj
     deps:
     - path: data/experimental/domain_factors/fits/lkj_index.nc
       hash: md5
@@ -871,25 +871,25 @@ stages:
       size: 57095794
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/nn3p_loadings.parquet
       hash: md5
@@ -900,8 +900,8 @@ stages:
       md5: 6561543d3727004d8111da6228eabee2
       size: 12734
   model-meta:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.model_meta
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.model_meta
     deps:
     - path: data/local_runs
       hash: md5
@@ -919,20 +919,20 @@ stages:
       nfiles: 181
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index_experimental/model_meta.py
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt_experimental/model_meta.py
       hash: md5
-      md5: c0cb74dce61d8968410ca97389b196cb
-      size: 3954
+      md5: 8580709692203140bec075c40133e8dc
+      size: 3940
     outs:
     - path: data/experimental/model_meta/model_meta.parquet
       hash: md5
       md5: f333120cba4b193ce8cad731a16a0783
       size: 16787
   dimensions:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.dimensions
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.dimensions
     deps:
     - path: data/cells
       hash: md5
@@ -953,29 +953,29 @@ stages:
       size: 11243
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/dimensions.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/dimensions.py
       hash: md5
-      md5: 8ad0d83e1c889c48367def05b453c263
-      size: 14651
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: 3a85cc013475fae7d82bdf9ec1bf24d9
+      size: 14639
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/dimensions
       hash: md5
@@ -983,8 +983,8 @@ stages:
       size: 44085
       nfiles: 6
   compare-elpd:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare
     deps:
     - path: data/experimental/domain_factors/fits/bifactor_holdout.nc
       hash: md5
@@ -1016,25 +1016,25 @@ stages:
       size: 233081150
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/elpd.parquet
       hash: md5
@@ -1045,8 +1045,8 @@ stages:
       md5: 0c77a5a4187a7acab727f26660387d93
       size: 2325
   compare-bifactor@testlet:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare-bifactor --name testlet
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare-bifactor --name testlet
     deps:
     - path: data/experimental/domain_factors/fits/one_index.nc
       hash: md5
@@ -1058,25 +1058,25 @@ stages:
       size: 233081150
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/testlet_loadings.parquet
       hash: md5
@@ -1087,8 +1087,8 @@ stages:
       md5: d81362e8f7f7131d8348002fcf2cc5bf
       size: 23960
   compare-bifactor@bifactor:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare-bifactor --name bifactor
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare-bifactor --name bifactor
     deps:
     - path: data/experimental/domain_factors/fits/bifactor_index.nc
       hash: md5
@@ -1100,25 +1100,25 @@ stages:
       size: 57095794
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/bifactor_loadings.parquet
       hash: md5
@@ -1129,8 +1129,8 @@ stages:
       md5: 9284f4d921f7d08467d868e99d1a21e7
       size: 23960
   compare-bifactor@bifactor_r:
-    cmd: uv run --frozen --group experimental python -m
-      skill_index_experimental.domain_factors compare-bifactor --name bifactor_r
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.domain_factors compare-bifactor --name bifactor_r
     deps:
     - path: data/experimental/domain_factors/fits/bifactor_r_index.nc
       hash: md5
@@ -1142,25 +1142,25 @@ stages:
       size: 57095794
     - path: experimental/requirements.lock
       hash: md5
-      md5: ce285d2ff94562ce373e546206cfcf4a
-      size: 27539
-    - path: src/skill_index
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
       hash: md5
-      md5: cd9317a2789b26759c0d342d9d30e8ec.dir
-      size: 43800
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
       nfiles: 9
-    - path: src/skill_index_experimental/__init__.py
+    - path: src/dirt_experimental/__init__.py
       hash: md5
       md5: c36ad56dd54e83fa3f62b31e9fee672f
       size: 365
-    - path: src/skill_index_experimental/cells.py
+    - path: src/dirt_experimental/cells.py
       hash: md5
-      md5: d14a27192082278aa820435737345b60
-      size: 1444
-    - path: src/skill_index_experimental/domain_factors.py
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/domain_factors.py
       hash: md5
-      md5: 2c0d6fcedbe63375b27b132a1c8a3289
-      size: 39413
+      md5: 39914182625daf3ec7b7dd5331ddb281
+      size: 39560
     outs:
     - path: data/experimental/domain_factors/compare/bifactor_r_loadings.parquet
       hash: md5

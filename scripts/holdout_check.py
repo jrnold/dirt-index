@@ -17,9 +17,9 @@ import numpy as np
 import polars as pl
 from scipy.stats import t as student_t
 
-from skill_index import model
-from skill_index.model import W_MAX, post
-from skill_index.paths import CHECKS, persistent
+from dirt import model
+from dirt.model import W_MAX, post
+from dirt.paths import CHECKS, persistent
 
 THIN = 4
 

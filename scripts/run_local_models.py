@@ -31,8 +31,8 @@ from pathlib import Path
 import polars as pl
 from huggingface_hub import hf_hub_download
 
-from skill_index.paths import LOCAL_RUNS, RUNS, persistent
-from skill_index.scoring.suite import FILES, SUITE
+from dirt.paths import LOCAL_RUNS, RUNS, persistent
+from dirt.scoring.suite import FILES, SUITE
 
 N_BASE = 8
 OFFICIAL_RUN = "di__wyat1800m"  # its public run fixes which suite rows an official run asks

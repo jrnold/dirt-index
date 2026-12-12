@@ -1,7 +1,7 @@
 [project]
-name = "skill-index"
-version = "0.2.0"
-description = "DIRT Index (Decision IRT Index): one latent skill per decision model, estimated from Brier scores"
+name = "dirt-index"
+version = "0.3.0"
+description = "DIRT Index (Decision IRT Index): one latent capability per decision model, estimated from Brier scores"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -40,9 +40,9 @@ requires = ["uv_build>=0.9,<1"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# skill_index_experimental is separate so that the main build's stages, which depend on
-# src/skill_index, don't go stale when experimental code changes.
-module-name = ["skill_index", "skill_index_experimental"]
+# dirt_experimental is separate so that the main build's stages, which depend on
+# src/dirt, don't go stale when experimental code changes.
+module-name = ["dirt", "dirt_experimental"]
 
 [tool.ruff]
 line-length = 100
@@ -67,7 +67,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["T201"]
-"src/skill_index_experimental/**" = ["T201"]  # command-line tools that report to stdout
+"src/dirt_experimental/**" = ["T201"]  # command-line tools that report to stdout
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -76,7 +76,7 @@ convention = "google"
 ban-relative-imports = "all"
 
 [tool.ruff.lint.isort]
-known-first-party = ["skill_index", "fit"]
+known-first-party = ["dirt", "fit"]
 
 [tool.ruff.format]
 docstring-code-format = true

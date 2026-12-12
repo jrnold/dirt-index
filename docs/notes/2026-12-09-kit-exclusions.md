@@ -10,7 +10,7 @@ handled them well without being told. It gave SGD/SGD-X and SimpleBench almost n
 dropping SGD moves no model more than one rank. It used ARC-Easy and ARC-Challenge, which are
 saturated at the top, mainly to separate the weaker models, and MMLU evenly across the range.
 Dropping all five changes the ranking modestly (Spearman 0.988, mean move 6.7 ranks), and the
-change comes from MMLU and ARC, which carried a third of the information about skill. Whether to
+change comes from MMLU and ARC, which carried a third of the information about capability. Whether to
 keep those three is a choice about matching the kit, not about data quality: none of them has a
 problem in the earlier diagnostics.
 
@@ -30,15 +30,15 @@ scores.
 
 ## How the model weighted them
 
-A benchmark's influence on skill estimates is its share of the Fisher information about skill:
-the sum over its cells of the squared slope of the expected score with respect to skill, divided
+A benchmark's influence on capability estimates is its share of the Fisher information about capability:
+the sum over its cells of the squared slope of the expected score with respect to capability, divided
 by the cell's variance (sampling error plus benchmark noise τ_b). The shares below come from the
 fitted index (`data/fits/index.nc`) at the posterior means, overall and within the weakest,
-middle, and strongest thirds of models. The last column is the skill at which a benchmark's
-expected score is halfway from the uniform guess to perfect; skill is standardized, so 0 is the
+middle, and strongest thirds of models. The last column is the capability at which a benchmark's
+expected score is halfway from the uniform guess to perfect; capability is standardized, so 0 is the
 average model.
 
-| Benchmark | Overall | Weakest third | Middle third | Strongest third | Slope α_b | Halfway skill |
+| Benchmark | Overall | Weakest third | Middle third | Strongest third | Slope α_b | Halfway capability |
 |---|---|---|---|---|---|---|
 | ARC-Challenge | 11.5% | 15.4% | 8.4% | 4.2% | 1.30 | -0.42 |
 | ARC-Easy | 11.0% | 17.2% | 4.8% | 1.7% | 1.66 | -0.99 |
@@ -50,9 +50,9 @@ average model.
 For comparison, HLE, which the kit keeps, also gets 0.0% (α_b of 0.005).
 
 **SGD/SGD-X and SimpleBench were ignored.** Their slopes are near zero, so their scores carry no
-information about skill, and SGD's benchmark noise is among the largest (0.71 of the
+information about capability, and SGD's benchmark noise is among the largest (0.71 of the
 uniform-guess score). The model in effect dropped them. The SGD build bug, and the six models run
-on corrected SGD questions, therefore had no effect on v0.1 skill estimates.
+on corrected SGD questions, therefore had no effect on v0.1 capability estimates.
 
 **ARC-Easy and ARC-Challenge measured the weak models.** Most models are near their ceiling, but
 their steep slopes and low halfway points make them informative where models still fail: they
@@ -67,7 +67,7 @@ benchmark the same weight everywhere, where it mostly compresses the top.
 Posterior-mode refits on all 184 models, compared with a posterior-mode fit of the full data
 (which matches the posterior means at r = 0.999):
 
-| Refit | Spearman with full | Mean rank move | Largest rank move | Top-20 overlap | Largest skill change (SD) |
+| Refit | Spearman with full | Mean rank move | Largest rank move | Top-20 overlap | Largest capability change (SD) |
 |---|---|---|---|---|---|
 | Drop SGD/SGD-X | 1.000 | 0.04 | 1 | 20 of 20 | 0.003 |
 | Drop all five | 0.988 | 6.7 | 22 | 17 of 20 | 0.54 |
@@ -97,7 +97,7 @@ weight, the whole change comes from MMLU and the two ARC benchmarks.
 ## Reproduce
 
 This needs the v0.1 index (39 benchmarks), which the cells and fit no longer have, so it can't be
-rerun on the current data. The code is `skill_index_experimental.kit_exclusions`: it reads
+rerun on the current data. The code is `dirt_experimental.kit_exclusions`: it reads
 `data/fits/index.nc` and `data/cells/`, runs three posterior-mode refits (a few minutes), and
-writes per-benchmark and per-refit aggregates and the refit skill estimates. The outputs it made
+writes per-benchmark and per-refit aggregates and the refit capability estimates. The outputs it made
 are archived in DVC at `data/experimental/archive/kit_exclusions/`.

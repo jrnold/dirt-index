@@ -14,7 +14,7 @@ questions, answer keys or model run files: keep them out of any public place.
 | `suite/` (stage) | The Jev Decision Index 0.3 public suite, rebuilt by `scripts/rebuild_suite.sh` | at run time | kit commit `25c6ec7b` with the SGD revert, checked against the kit's edition 0.3 hashes | Each source dataset's terms; the kit asks that rebuilt copies stay private | `dvc repro suite` |
 | `runs/` (stage) | 181 public run files on the Hugging Face Hub | at run time | the commits in `raw/runs.csv` | Each submitter's license (`license` column; some none, some CC BY-NC) | `dvc repro runs` |
 | `local_runs/` (frozen stage) | Our runs of Jev 1.14 (TypeSafe API) and Perplexity Decider v1.3 and Decider Flash v1.3 (OpenRouter) | 2026-11-21 | kit commit `25c6ec7b`, http engine | Not published | `scripts/run_local_models.py` with API keys |
-| (not stored) | Board snapshot `multimodalart/decision-index-leaderboard` | at run time | revision `095e7a3d` (0.4.1, 2026-11-12) | The board's terms | `skill_index.board`, pinned by revision |
+| (not stored) | Board snapshot `multimodalart/decision-index-leaderboard` | at run time | revision `095e7a3d` (0.4.1, 2026-11-12) | The board's terms | `dirt.board`, pinned by revision |
 
 ## Tables
 
@@ -36,7 +36,7 @@ questions, answer keys or model run files: keep them out of any public place.
 ## Experimental
 
 `experimental/` holds outputs of `experimental/dvc.yaml`, which the main build never runs: models
-that aren't part of the index or the page (code in `src/skill_index_experimental`). They are
+that aren't part of the index or the page (code in `src/dirt_experimental`). They are
 cached by DVC like the rest; `experimental/logs/` is not tracked.
 
 | Table | One row per | Key | Stage | Notes |

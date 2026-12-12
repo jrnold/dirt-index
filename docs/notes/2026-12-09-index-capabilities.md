@@ -8,14 +8,14 @@ The analyses use 34 benchmarks: the index's 39 without the five that the kit's o
 out (SGD/SGD-X, SimpleBench, MMLU, ARC-Easy, and ARC-Challenge; see
 `2026-12-09-kit-exclusions.md`). They measure two robust capabilities. The first is general
 knowledge and reasoning; it is mostly model scale (correlation 0.95 with log parameter count
-within a developer's size ladder). The second is a classification and retrieval skill that cuts
+within a developer's size ladder). The second is a classification and retrieval capability that cuts
 across the five domains; it is unrelated to size, and 71% of its variance lies between
 developers, which points to post-training. A weaker third factor is calibration on the
 benchmarks whose keys are noisy, and is also set by the developer. Beyond the shared factors,
 each benchmark carries a large reliable component of its own.
 
-Code: `skill_index_experimental.dimensions` and `.model_meta`; the index models with
-domain-specific skill or K factors are in `.domain_factors`. The benchmark list is in `.cells`.
+Code: `dirt_experimental.dimensions` and `.model_meta`; the index models with
+domain-specific capability or K factors are in `.domain_factors`. The benchmark list is in `.cells`.
 
 ## The data and the score
 
@@ -44,7 +44,7 @@ within one standard error (0.013), so the data support three.
 Three checks then asked whether each factor is a capability:
 
 1. Curvature. A difficulty artifact appears when easy and hard benchmarks bend differently
-   against general skill. Removing a cubic in the first principal component instead of a line
+   against general capability. Removing a cubic in the first principal component instead of a line
    lowers the second residual eigenvalue from 4.0 to 3.8, still well above the shuffled 1.9, so
    curvature explains little of factor 2.
 2. A few models. Dropping the seven models with any factor score beyond 3 SD leaves all three
@@ -76,7 +76,7 @@ split, with ANLI, NLI4CT, and HellaSwag on factor 1 and ContractNLI, ACOS, VAST,
 on factor 2. Within each domain, parallel analysis finds one dimension in Arts, Knowledge,
 Language, and Tools, and two in Retrieval.
 
-## Each benchmark carries reliable skill of its own
+## Each benchmark measures a reliable capability of its own
 
 The rank-3 fit predicts held-out cells with a mean squared error of 0.38 in standardized units,
 while the cells' own sampling noise is 0.008. Nearly all of the error is reliable variance
@@ -85,7 +85,7 @@ across models is neither noise nor shared. The largest specific shares at rank 2
 cfcolor (0.74), Humicroedit (0.63), PhishNChips (0.55 and 0.49), and POP909-CL (0.52). The
 smallest are ANLI (0.04), MMLU-Pro (0.09), and GPQA Diamond, New Yorker caption matching,
 WinoGrande, and NLI4CT (0.10). A benchmark with a large specific share either measures a
-distinct skill or measures something other than skill; part 2 separates the two.
+distinct capability or measures something other than capability; part 2 separates the two.
 
 ## What the models' traits say about the capabilities
 
@@ -123,7 +123,7 @@ reading of factor 2 and the developer reading of factor 3 directly.
 
 ## Reproduce
 
-These are experimental stages (`experimental/dvc.yaml`, code in `src/skill_index_experimental`):
+These are experimental stages (`experimental/dvc.yaml`, code in `src/dirt_experimental`):
 
     cd experimental
     dvc repro -s model-meta && dvc repro -s dimensions

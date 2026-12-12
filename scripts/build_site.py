@@ -6,7 +6,7 @@ Reads the posterior (data/fits/index.nc), the family and area resampling refits 
 domain check (data/checks/domain_fit*.parquet), the cells and the pinned board snapshot, and writes
 site/index.html from site/index.template.html with the data embedded.
 
-The index reads skill through one reference curve: a balanced yes/no benchmark (uniform-guess
+The index reads capability through one reference curve: a balanced yes/no benchmark (uniform-guess
 Brier score C = 0.5) whose curve puts the uniform guess at 0 and the anchor model (Jev 1.14) at 50,
 with both anchors placed on every posterior draw and resample:
 
@@ -15,14 +15,14 @@ with both anchors placed on every posterior draw and resample:
 The root of the sigmoid is the root-mean-square probability left on the wrong answer, so I is the
 share of the uniform guess's 50% that a model removes, and a model scoring I does as well as always
 putting 50 + I / 2 percent on the right answer. I is increasing in theta, so it ranks as theta does
-in every draw. It is also a fixed increasing function of skill_index.anchor.anchored, the Brier
-skill scale the checks use (same 0 and 50), so their coverage and rank results hold for it.
+in every draw. It is also a fixed increasing function of dirt.anchor.anchored, the Brier
+capability scale the checks use (same 0 and 50), so their coverage and rank results hold for it.
 
 Per model: the index with 90% posterior and resampling intervals, rank intervals, the board's
 private Full score, size, kind and organization, and per benchmark the observed Brier skill,
 % correct, discrimination and miscalibration. Per benchmark: its board area, saturation band,
-share of the information about skill, uniform-guess Brier score, % correct when always picking the
-most common answer, and posterior 5/50/95% Brier skill curves on a theta grid.
+share of the information about capability, uniform-guess Brier score, % correct when always
+picking the most common answer, and posterior 5/50/95% Brier skill curves on a theta grid.
 """
 
 from __future__ import annotations
@@ -42,10 +42,10 @@ from scipy.special import expit, logit
 from scipy.stats import norm, spearmanr
 from scipy.stats import t as student_t
 
-from skill_index import board, model
-from skill_index.anchor import C_REF, t3_trunc_logp, theta0_mode
-from skill_index.model import POST_VARS, W_MAX, information, post, sigmoid
-from skill_index.paths import (
+from dirt import board, model
+from dirt.anchor import C_REF, t3_trunc_logp, theta0_mode
+from dirt.model import POST_VARS, W_MAX, information, post, sigmoid
+from dirt.paths import (
     BASE_ACCURACY,
     BOOT,
     CHECKS,
@@ -58,7 +58,7 @@ from skill_index.paths import (
 )
 
 # Pseudo-models: fixed forecasters scored on every benchmark but kept out of the fit. Each one's
-# skill is located on every draw's curves from its exact Brier scores, like a new model scored
+# capability is located on every draw's curves from its exact Brier scores, like a new model scored
 # against fixed benchmark parameters. The uniform guess is the index's 0; the base-rate model,
 # which states each benchmark's answer base rates, is shown beside it but anchors nothing.
 UNIFORM_ID = "uniform_guess"
@@ -98,8 +98,8 @@ def summary(x: np.ndarray) -> dict[str, np.ndarray]:
     }
 
 
-def skill_at(c: pl.DataFrame, m: dict[str, np.ndarray], brier: np.ndarray) -> np.ndarray:
-    """Each model's skill given one Brier score per cell, with the benchmark curves fixed at m.
+def capability_at(c: pl.DataFrame, m: dict[str, np.ndarray], brier: np.ndarray) -> np.ndarray:
+    """Each model's capability given one Brier score per cell, with the benchmark curves fixed at m.
 
     The fit's likelihood with a N(0, 1) prior on a grid of theta; returns the mean per model.
     """
@@ -142,8 +142,8 @@ def beat_chance(p: dict[str, np.ndarray], n_models: int) -> np.ndarray:
     """P(row model has the lower Brier score than column model on a benchmark picked at random).
 
     Averages over the benchmarks, weighted equally, and over posterior draws. Each score is the
-    benchmark's curve at the model's skill plus a fresh draw of the benchmark's noise, independent
-    between models, with no sampling error from a finite number of questions.
+    benchmark's curve at the model's capability plus a fresh draw of the benchmark's noise,
+    independent between models, with no sampling error from a finite number of questions.
     """
     n_bench = p["tau"].shape[1]
     ss = predictive(p, np.zeros((n_models, n_bench)), np.random.default_rng(0))
@@ -166,7 +166,7 @@ def script_json(data: object) -> str:
 
 
 def domain_fit(path: Path | None, models: list[str]) -> dict[str, object] | None:
-    """Per-domain fit of the single skill and each model's in- and out-of-domain skill."""
+    """Per-domain fit of the single capability and each model's in- and out-of-domain capability."""
     if path is None or not path.exists():
         return None
     dom = pl.read_parquet(path)
@@ -274,8 +274,8 @@ def write_release(  # noqa: PLR0915
             "base_model": r["base"],
             "params_b": bm.get("params_b"),
             "params_estimated": bool(bm.get("params_estimated")),
-            "skill": float(th[:, j].mean()),
-            "skill_sd": float(th[:, j].std()),
+            "capability": float(th[:, j].mean()),
+            "capability_sd": float(th[:, j].std()),
             "index": float(s_post["v"][j]),
             "index_lo90": float(s_post["lo"][j]),
             "index_hi90": float(s_post["hi"][j]),
@@ -306,14 +306,14 @@ def write_release(  # noqa: PLR0915
     # The pseudo-models as extra rows: not fitted and not ranked, so the models keep their ranks.
     for ps in pseudos:
         pd = cast("dict[str, np.ndarray | None]", ps["draws"])
-        sk = cast("np.ndarray", ps["skill"])
+        sk = cast("np.ndarray", ps["capability"])
         u: dict[str, object] = {
             "model_id": ps["id"],
             "model": ps["name"],
             "kind": "pseudo-model",
             "params_estimated": False,
-            "skill": float(sk.mean()),
-            "skill_sd": float(sk.std()),
+            "capability": float(sk.mean()),
+            "capability_sd": float(sk.std()),
         }
         for key, suffix in (("posterior", ""), ("families", "_families"), ("domains", "_domains")):
             x = pd[key]
@@ -398,17 +398,18 @@ def write_release(  # noqa: PLR0915
     pl.concat(parts).write_parquet(out / "index_draws.parquet", compression="zstd")
 
     # Parameter draws, for curves, bands and refits the tables above don't give: every posterior
-    # draw's skill per model (pseudo-models included) and slope, intercept and noise per benchmark.
+    # draw's capability per model (pseudo-models included) and slope, intercept and noise per
+    # benchmark.
     n_draws = th.shape[0]
-    sk = np.column_stack([th, *(cast("np.ndarray", ps["skill"]) for ps in pseudos)])
+    sk = np.column_stack([th, *(cast("np.ndarray", ps["capability"]) for ps in pseudos)])
     ids = np.array([*models, *(str(ps["id"]) for ps in pseudos)])
     pl.DataFrame(
         {
             "draw": np.repeat(np.arange(n_draws), sk.shape[1]).astype(np.int32),
             "model_id": np.tile(ids, n_draws),
-            "skill": sk.reshape(-1),
+            "capability": sk.reshape(-1),
         }
-    ).write_parquet(out / "skill_draws.parquet", compression="zstd")
+    ).write_parquet(out / "capability_draws.parquet", compression="zstd")
     nb = len(benches)
     pl.DataFrame(
         {
@@ -447,8 +448,8 @@ def main() -> None:  # noqa: PLR0915
     th = p["theta"]
     theta = th.mean(0)
 
-    # The reference curve, anchored on every draw: index 0 at the uniform guess's skill theta_0,
-    # located against that draw's curves, and 50 at the anchor.
+    # The reference curve, anchored on every draw: index 0 at the uniform guess's capability
+    # theta_0, located against that draw's curves, and 50 at the anchor.
     j_ref = models.index(a.anchor)
     t0 = theta0_mode(p["c_bs"], p["alpha_bs"], p["tau"], p["Cref_bs"])
     t_ref = float(theta[j_ref])
@@ -466,16 +467,16 @@ def main() -> None:  # noqa: PLR0915
     brier = c["s_pri"].to_numpy()
     recal = brier - (c["mcbn_pri"] * c["c_pri"]).to_numpy()
     uneven = unevenness(c, at_mean)
-    refit = skill_at(c, at_mean, brier)
+    refit = capability_at(c, at_mean, brier)
     if (off := float(np.abs(refit - theta).max())) > 0.02:
-        raise ValueError(f"skill at fixed curves differs from the fit's by up to {off:.3f}")
-    cost = anchored_at(skill_at(c, at_mean, recal), t0.mean(), t_ref) - anchored_at(
+        raise ValueError(f"capability at fixed curves differs from the fit's by up to {off:.3f}")
+    cost = anchored_at(capability_at(c, at_mean, recal), t0.mean(), t_ref) - anchored_at(
         refit, t0.mean(), t_ref
     )
     print(f"calibration cost: median {np.median(cost):.1f}, max {cost.max():.1f} index points")
 
     # The uniform guess (1/K on every option), which is not fitted: its exact Brier score on each
-    # benchmark, its skill located per draw, and its index.
+    # benchmark, its capability located per draw, and its index.
     ub = dict(pl.read_parquet(UNIFORM).select("benchmark_id", "U").iter_rows())
     U = np.array([ub[b] for b in benches])
     t_u = theta0_mode(p["c_bs"], p["alpha_bs"], p["tau"], p["Cref_bs"], y=U / W_MAX)
@@ -516,7 +517,7 @@ def main() -> None:  # noqa: PLR0915
         return [rnd(np.percentile(x, 5)), rnd(np.percentile(x, 95))]
 
     def pseudo(tp: np.ndarray, ip: np.ndarray, key: str) -> dict[str, object]:
-        """A pseudo-model's skill and index for the page, with both resampling intervals."""
+        """A pseudo-model's capability and index for the page, with both resampling intervals."""
         return {
             "theta": rnd(tp.mean(), 3),
             "idx": [rnd(ip.mean()), *pct90(ip)],
@@ -583,8 +584,8 @@ def main() -> None:  # noqa: PLR0915
 
     acc0 = dict(pl.read_parquet(BASE_ACCURACY).iter_rows())
     info = information(p, c)
-    # Difficulty on the index scale: the index of the skill at which a benchmark's curve reaches
-    # Brier skill 50 (mu = C_b / 4), anchored on every draw, then the median over draws.
+    # Difficulty on the index scale: the index of the capability at which a benchmark's curve
+    # reaches Brier skill 50 (mu = C_b / 4), anchored on every draw, then the median over draws.
     with np.errstate(over="ignore", divide="ignore"):
         d50_ix = np.median(
             anchored_at(
@@ -614,7 +615,7 @@ def main() -> None:  # noqa: PLR0915
                 "info": rnd(100 * info[k], 2),
                 "ss": q(ss),
                 "slope": rnd(p["alpha_bs"][:, k].mean(), 3),
-                # difficulty: the skill where the curve reaches Brier skill 50 (mu = C_b / 4)
+                # difficulty: the capability where the curve reaches Brier skill 50 (mu = C_b / 4)
                 "d50": rnd(
                     np.median(
                         (p["c_bs"][:, k] - logit(p["Cref_bs"][:, k] / (2 * W_MAX)))
@@ -623,7 +624,7 @@ def main() -> None:  # noqa: PLR0915
                     2,
                 ),
                 "d50i": rnd(d50_ix[k]),
-                # delta_b = beta_b / alpha_b: skill where the expected score is half the worst
+                # delta_b = beta_b / alpha_b: capability where the expected score is half the worst
                 "delta": rnd(np.median(p["c_bs"][:, k] / p["alpha_bs"][:, k]), 2),
                 "c": rnd(p["c_bs"][:, k].mean(), 3),
                 "C": rnd(cb["c_pri"].mean(), 4),
@@ -644,7 +645,8 @@ def main() -> None:  # noqa: PLR0915
         for area, v in area_ss.items()
     }
 
-    # Each domain's share of the information about skill, beside the official index's fixed weight.
+    # Each domain's share of the information about capability, beside the official index's fixed
+    # weight.
     fixed = json.loads(KIT_SPEC.read_text())["area_sizing"]["fixed"]
     if any(x["area"] not in board.AREA_LABEL.values() for x in bench):
         raise ValueError("a benchmark has no domain")
@@ -739,7 +741,7 @@ def main() -> None:  # noqa: PLR0915
                 {
                     "id": i,
                     "name": name,
-                    "skill": tp,
+                    "capability": tp,
                     "draws": {
                         "posterior": ip,
                         "families": None if s_boot is None else s_boot[key],

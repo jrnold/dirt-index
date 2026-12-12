@@ -1,18 +1,18 @@
-"""How well the single skill fits each capability domain.
+"""How well the single capability fits each capability domain.
 
     uv run python scripts/domain_fit.py [--draws 100]
 
 For each of the five capability domains and each posterior draw, every model is placed twice on
 that draw's fixed benchmark curves (the model's likelihood: truncated t3, noise shrinking near the
-bounds, a flat prior on a grid of skill): once from its cells in the domain (theta_in) and once
-from its cells in the other domains (theta_out). If one skill drives every domain, the two differ
-only by noise. The same placements on cells simulated from the draw (its curves, noise and
-skills) give that noise exactly, including each model's number of cells, so the observed
+bounds, a flat prior on a grid of capability): once from its cells in the domain (theta_in) and once
+from its cells in the other domains (theta_out). If one capability drives every domain, the two
+differ only by noise. The same placements on cells simulated from the draw (its curves, noise and
+capabilities) give that noise exactly, including each model's number of cells, so the observed
 statistics are compared with their replicates (a posterior predictive check):
 
 - r: Spearman correlation of theta_in and theta_out over the models with cells in both.
-- spread: SD of theta_in - theta_out; a ratio above 1 to its replicate is skill specific to the
-  domain that the single skill doesn't carry.
+- spread: SD of theta_in - theta_out; a ratio above 1 to its replicate is capability specific to the
+  domain that the single capability doesn't carry.
 - per model, z = (observed gap - replicate mean) / replicate SD, averaged over draws.
 
 Writes data/checks/domain_fit.parquet (per domain) and data/checks/domain_fit_models.parquet (per
@@ -28,11 +28,11 @@ import numpy as np
 import polars as pl
 from scipy.special import expit
 
-from skill_index import model
-from skill_index.anchor import t3_trunc_logp
-from skill_index.board import bench_areas
-from skill_index.model import W_MAX, post
-from skill_index.paths import CHECKS, FITS, persistent
+from dirt import model
+from dirt.anchor import t3_trunc_logp
+from dirt.board import bench_areas
+from dirt.model import W_MAX, post
+from dirt.paths import CHECKS, FITS, persistent
 
 GRID = np.linspace(-6.0, 5.0, 551)
 
@@ -59,7 +59,10 @@ def place(
     groups: np.ndarray,
     n: int,
 ) -> np.ndarray:
-    """Skill of each (model, group) from its cells, on fixed curves: the likelihood's mode, (n,)."""
+    """Capability of each (model, group) from its cells, on fixed curves.
+
+    The likelihood's mode, (n,).
+    """
     mu = expit(pd["c"][None, b] - pd["a"][None, b] * GRID[:, None])  # (grid, cells)
     g = mu * (1 - mu) / (pd["m0"] * (1 - pd["m0"]))[None, b]
     s = np.sqrt((se[None] ** 2 + pd["tau"][None, b] ** 2 * g) / 3)
@@ -95,7 +98,7 @@ def main() -> None:  # noqa: PLR0915
 
     p = post(a.fit)
     rng = np.random.default_rng(a.seed)
-    if a.selftest:  # a world where one skill is exactly true: the ratios should be near 1
+    if a.selftest:  # a world where one capability is exactly true: the ratios should be near 1
         d0 = len(p["theta"]) // 2
         C0 = p["Cref_bs"][d0]
         m00 = C0 / (2 * W_MAX)

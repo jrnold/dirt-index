@@ -22,9 +22,9 @@ import polars as pl
 sys.path.insert(0, str(Path(__file__).parent))
 from fetch_runs import run_dir
 
-from skill_index.paths import LOCAL_RUNS, RUNS, SCORES, persistent
-from skill_index.scoring.score import exclusions, items_from_suite, responses, score_benchmark
-from skill_index.scoring.suite import SUITE, suite_rows
+from dirt.paths import LOCAL_RUNS, RUNS, SCORES, persistent
+from dirt.scoring.score import exclusions, items_from_suite, responses, score_benchmark
+from dirt.scoring.suite import SUITE, suite_rows
 
 
 def results_file(row: dict[str, str]) -> Path:

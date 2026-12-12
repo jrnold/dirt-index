@@ -3,6 +3,23 @@
 Changes to the DIRT Index: the benchmarks, the method, and so the scores and ranks. Versions are
 alpha (0.x): any version may change scores and ranks.
 
+## 0.3 (2026-12-11)
+
+Scores and ranks are unchanged from 0.2: the fits are the same, and only names change.
+
+### Dataset (breaking)
+
+- The latent trait is called capability, not skill:
+  - In `models`: `skill` is now `capability`, and `skill_sd` is now `capability_sd`.
+  - The `skill_draws` table is now `capability_draws`, and its `skill` column is `capability`.
+  - Brier skill keeps its name: `brier_skill`, `brier_skill_se`, `median_brier_skill` and
+    `base_rate_skill` are unchanged.
+
+### Code
+
+- The package `skill_index` is now `dirt`, and `skill_index_experimental` is now
+  `dirt_experimental`. The project is `dirt-index`, matching the repository.
+
 ## 0.2 (2026-12-09)
 
 ### Benchmarks
@@ -29,7 +46,7 @@ alpha (0.x): any version may change scores and ranks.
 - Benchmark families: 33 (was 36). Only the two PhishNChips benchmarks share a source now.
 - Cells: 6,243 (was 7,163). Models: 184 (unchanged).
 - The excluded benchmarks are still scored (`data/scores/`); `EXCLUDED_BENCHMARKS` in
-  `src/skill_index/board.py` keeps them out of the cells and so out of the fit.
+  `src/dirt/board.py` keeps them out of the cells and so out of the fit.
 
 ### Effect on scores and ranks
 

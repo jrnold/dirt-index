@@ -5,12 +5,12 @@ The DIRT Index (Decision IRT Index): code, pipeline and page. See `README.md` fo
 - The page's reader-facing text never says "forecast" or "forecaster" (say "stated
   probabilities", "model", "50/50 guess") and calls τ_b benchmark noise, not misfit.
 - Never write fits, draws or other results to `/tmp`, `$TMPDIR` or a session scratchpad; scripts
-  check their outputs with `skill_index.paths.persistent`.
+  check their outputs with `dirt.paths.persistent`.
 - Never commit or publish question text, answer keys or model run files: `data/suite/`,
   `data/runs/`, `data/local_runs/` and `data/scores/` stay local (and in Jeff's private remote).
   Only per-cell aggregates and metadata are in git.
 - `local-runs` is frozen: it calls paid APIs. Never unfreeze or run it without Jeff asking.
-- Experimental models (not part of the index or the page) live in `src/skill_index_experimental`,
+- Experimental models (not part of the index or the page) live in `src/dirt_experimental`,
   with their own pipeline, `experimental/dvc.yaml`, and outputs in `data/experimental/`. The main
   build never runs them. Run them from `experimental/` with `dvc repro --downstream lock`, or
   `dvc repro -s <stage>`; a bare `dvc repro` there would also rebuild the main pipeline. Packages
