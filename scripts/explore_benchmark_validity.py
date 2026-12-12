@@ -4,13 +4,13 @@ Its models, its questions, how many things it measures, and how its score relate
 measured on the other benchmarks.
 
     S="uv run --frozen --group explore python scripts/explore_benchmark_validity.py"
-    $S general                              # one-skill index fit on all 34 benchmarks
+    $S general                              # one-capability index fit on all 34 benchmarks
     $S general --bench "di:HellaSwag"       # the same without HellaSwag (about a minute)
     $S run --bench "di:HellaSwag"           # needs both general fits and the robust IRT fit
     $S planted --bench "di:GPQA Diamond"    # plants known problems and reports what is caught
 
 Inputs: the robust 3PL fit of explore_item_irt.py (--robust, data/explore/irt_robust/), and
-"general capability", the one-skill index model (skill_index.model.build) fitted to the cells of
+"general capability", the one-capability index model (dirt.model.build) fitted to the cells of
 every other benchmark, so a benchmark is never judged against itself. prumo is left out
 throughout (explore_common.DROPPED_MODELS).
 
@@ -75,8 +75,8 @@ from explore_item_irt import OUT_ROBUST, responses, slug
 from explore_item_irt import fit_vi as irt_fit_vi
 from explore_item_irt import start as irt_start
 
-from skill_index import model
-from skill_index.paths import SCORES, persistent
+from dirt import model
+from dirt.paths import SCORES, persistent
 
 OUT = Path("data/explore/validity")
 RNG = np.random.default_rng(0)
@@ -102,7 +102,7 @@ def general_path(bench: str | None) -> Path:
 
 
 def general(a: argparse.Namespace) -> None:
-    """Fit the one-skill index model without a.bench and save each model's theta mean and SD."""
+    """Fit the one-capability index model without a.bench and save each model's theta mean, SD."""
     out = persistent(general_path(a.bench))
     out.parent.mkdir(parents=True, exist_ok=True)
     c = cells_without(a.bench)

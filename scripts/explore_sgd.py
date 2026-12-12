@@ -65,7 +65,9 @@ meta = pl.DataFrame(
 ch = pl.read_parquet(f"{W}/sgd/choices.parquet").with_columns(
     cid=pl.col("group_id").str.split("SGD-service-given-intent:").list.last()
 )
-th = pl.read_parquet(f"{W}/dims/model_scores_k3.parquet").select("model_id", "f1")
+th = pl.read_parquet("data/experimental/dimensions/model_scores_k3.parquet").select(
+    "model_id", "f1"
+)
 con = duckdb.connect()
 [con.register(n, v) for n, v in [("meta", meta), ("ch", ch), ("th", th)]]
 con.sql(

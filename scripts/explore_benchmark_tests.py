@@ -1,11 +1,12 @@
-"""Exploratory: each benchmark as a test, judged against skill measured on the other benchmarks.
+"""Exploratory: each benchmark as a test, judged against capability from the other benchmarks.
 
     uv run --frozen python scripts/explore_benchmark_tests.py
 
-External skill: for each benchmark b, the two robust capabilities of explore_dimensions.py
-(varimax rank-2 of the model x benchmark skill matrix) refitted *without b*, so b is never
+External capability: for each benchmark b, the two robust capabilities of
+dirt_experimental.dimensions
+(varimax rank-2 of the model x benchmark Brier skill matrix) refitted *without b*, so b is never
 judged against itself. f1 is general knowledge and reasoning; f2 is the classification and
-retrieval skill that cuts across domains.
+retrieval capability that cuts across domains.
 
 Per benchmark, from the binary question-level responses (`correct`, kept questions):
 
@@ -40,11 +41,11 @@ import xarray as xr
 
 sys.path.insert(0, str(Path(__file__).parent))
 from explore_common import kit_excluded, load_cells
-from explore_dimensions import loadings, matrix, soft_impute, standardize
 from explore_item_irt import OUT as IRT
 from explore_item_irt import benchmarks, responses, slug
 
-from skill_index.paths import persistent
+from dirt.paths import persistent
+from dirt_experimental.dimensions import loadings, matrix, soft_impute, standardize
 
 OUT = Path("data/explore/tests")
 RNG = np.random.default_rng(0)
@@ -230,7 +231,7 @@ def one_benchmark(
 
 
 def validity(c: pl.DataFrame, ext: dict[str, np.ndarray]) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Per benchmark: correlation of its skill with external f1 and f2, R^2, and outlier cells."""
+    """Per benchmark: correlation of its Brier skill with external f1 and f2, R^2, outlier cells."""
     X, S, models, benches = matrix(c)
     Z, _, rel = standardize(X, S)
     rows, outl = [], []

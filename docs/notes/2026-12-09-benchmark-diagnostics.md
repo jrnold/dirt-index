@@ -6,12 +6,12 @@ pipeline or the page.
 The goal is to find problems in the index's benchmarks: wrong answer keys, trap questions, dead
 questions, saturation, duplicates, mixed tasks, and contamination. A question-level item response
 theory (IRT) model can now be fitted to each benchmark by variational inference (VI). It needed
-two fixes: a guessing floor of 1/k, and model skill standardized within each draw. With them, VI
+two fixes: a guessing floor of 1/k, and model capability standardized within each draw. With them, VI
 matches the No-U-Turn Sampler (NUTS) on the fitted probabilities of correct answers for all four
 calibration benchmarks (correlation 0.992 to 0.9998). The first diagnostic is the share of
 questions that weak models get wrong more often than chance. Among the 34 benchmarks the
 analyses keep, it is highest for HLE (48%) and PhishNChips (36%). For the next step I recommend judging each question against model
-skill estimated from the *other* benchmarks, not fitting more per-benchmark IRT models. That
+capability estimated from the *other* benchmarks, not fitting more per-benchmark IRT models. That
 removes the circularity of judging a benchmark by itself. It also turns each question into a
 two-parameter logistic regression, which is fast and exact.
 
@@ -62,7 +62,7 @@ alpha and beta determined. The current model, in `scripts/explore_item_irt.py`, 
 
     P(correct) = c_i + (1 - c_i) sigmoid(alpha_i theta_j + d_i).
 
-Here theta_j is model j's skill on this benchmark (mean 0 and SD 1 within each draw), d_i is
+Here theta_j is model j's capability on this benchmark (mean 0 and SD 1 within each draw), d_i is
 question i's intercept, alpha_i > 0 is its discrimination, and c_i = 1/k_i for a question with
 k_i options. The intercepts and log discriminations have centered hierarchical priors, because
 each question has about 184 responses.
@@ -150,12 +150,12 @@ therefore shows up only as alpha near 0 plus misfit. The fixed floor does the sa
 questions. Those constraints suit measuring a benchmark; finding its problems needs them relaxed.
 
 Judging a benchmark by its own questions is circular. If many keys are wrong, or the benchmark
-measures something other than decision skill, every question agrees with the others and looks
+measures something other than decision capability, every question agrees with the others and looks
 fine. The earlier factor models already showed benchmark-level problems of this kind. HLE loads on neither of the two factors in `nn2p` (`scripts/explore_domain_factors.py`).
 
 ## Plans, in order
 
-1. Fit question regressions on external skill. For each benchmark b, take each model's skill
+1. Fit question regressions on external capability. For each benchmark b, take each model's capability
    estimated from the other benchmarks: the index theta in `data/fits/index.nc`, and the two
    `nn2p` factors. Fit each question as a logistic regression, logit P(correct) = a_i theta_j +
    d_i, with a floor where k is small. With no latent variable there is no ridge, no mode, and
@@ -173,7 +173,7 @@ fine. The earlier factor models already showed benchmark-level problems of this 
 3. Run residual checks on the VI fits. Yen's Q3 blocks find near-duplicates and shared passages.
    The first eigenvalue of the residual correlations, against its posterior predictive range,
    finds mixed tasks. Person fit finds contamination: a model doing far better on a benchmark, or
-   on its hard questions, than its skill predicts. These checks use fitted probabilities, which
+   on its hard questions, than its capability predicts. These checks use fitted probabilities, which
    the calibration supports.
 4. Refit flagged benchmarks with the constraints relaxed: alpha of either sign and a fitted
    floor. Use NUTS where the benchmark is small enough, for calibrated uncertainty on the flags.
@@ -185,7 +185,7 @@ fine. The earlier factor models already showed benchmark-level problems of this 
 
 Items 1 to 3 produce one row per benchmark, which can be committed. The row holds the counts of
 suspect keys, traps, dead questions, and duplicates, plus saturation, a dimensionality verdict,
-and the share explained by general skill against factor 2. They also produce a local list of
+and the share explained by general capability against factor 2. They also produce a local list of
 flagged questions, which can't be committed.
 
 Out of scope: changes to the index model, its benchmark weights, or the page. Any change these

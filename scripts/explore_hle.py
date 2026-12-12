@@ -26,7 +26,10 @@ con = duckdb.connect()
 con.register("meta", meta)
 con.register("ch", pl.read_parquet("data/explore/choices/HLE-text-MC.parquet"))
 con.register(
-    "th", pl.read_parquet("data/explore/dims/model_scores_k3.parquet").select("model_id", "f1")
+    "th",
+    pl.read_parquet("data/experimental/dimensions/model_scores_k3.parquet").select(
+        "model_id", "f1"
+    ),
 )
 con.sql("""create table d as
  select ch.*, meta.*, th.f1, ntile(4) over (order by th.f1) q4, (choice=gold)::int ok

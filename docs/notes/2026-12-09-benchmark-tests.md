@@ -14,7 +14,7 @@ noisy. The answer audits (`2026-12-09-benchmark-answer-audits.md`) trace each ca
 benchmarks are saturated at the top, and eleven have a second dimension inside them.
 
 Scripts: `scripts/explore_benchmark_tests.py`, using the capability factors from
-`scripts/explore_dimensions.py`; the benchmark list is in `scripts/explore_common.py`.
+`dirt_experimental.dimensions`; the benchmark list is in `dirt_experimental.cells`.
 
 Each benchmark was judged against the two capabilities estimated *without it*, so no benchmark
 is judged against itself. Question-level results use the binary `correct` responses: each
@@ -31,7 +31,7 @@ full table; the question-level flags stay local.
 | Humicroedit | 2,628 | 18% | 18% | 0.33 | 9.0 |
 
 "Stronger models worse" counts questions whose slope on general knowledge is below -2 SE with no
-positive slope on classification skill: the signature of a wrong key, a misleading question, or
+positive slope on classification capability: the signature of a wrong key, a misleading question, or
 a format that strong models misread. "Flat" counts questions with neither slope beyond 2 SE. The
 residual eigenvalue ratio compares the first eigenvalue of the 3PL's residual correlations with
 the same from data simulated from the fit; well above 1 means a second dimension inside the
@@ -106,7 +106,7 @@ benchmarks, ContractNLI (R^2 0.76) and When2Call (0.71) are the cleanest.
 These limits apply to every result above:
 
 - The capabilities come from the same cells the benchmarks contribute to. Refitting without each
-  benchmark removes its own influence, but the other 33 still define what counts as skill.
+  benchmark removes its own influence, but the other 33 still define what counts as capability.
 - Question-level results use binary correctness; the index uses Brier scores, which add
   calibration. HLE's hedging effect appears only in the Brier score.
 - GSM8K's questions are 55% filled (it is exempt from the 95% filter), so its 47% flat questions
@@ -127,10 +127,9 @@ I recommend these next steps, in this order:
 
 Run from the worktree, with `data/` linked from the main checkout:
 
-    uv run --frozen python scripts/explore_model_meta.py
-    uv run --frozen python scripts/explore_dimensions.py
+    (cd experimental && uv run --frozen dvc repro dimensions)   # and model-meta before it
     uv run --frozen python scripts/explore_benchmark_tests.py
 
 The last needs the 3PL VI fits in `data/explore/irt/` (`dvc checkout data/explore/irt.dvc`).
-Outputs go to `data/explore/dims/` and `data/explore/tests/`; the question flags and model
+Outputs go to `data/experimental/dimensions/` and `data/explore/tests/`; the question flags and model
 outliers stay local.

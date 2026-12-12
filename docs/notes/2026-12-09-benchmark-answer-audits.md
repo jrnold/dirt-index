@@ -186,7 +186,7 @@ From the research worktree, with `data/suite` and `data/runs` linked from the ma
     uv run --frozen python scripts/explore_hle.py
     uv run --frozen python scripts/explore_pairwise.py
 
-They need `data/explore/dims/model_scores_k3.parquet` (`explore_dimensions.py`) and, for the
+They need `data/experimental/dimensions/model_scores_k3.parquet` (`dirt_experimental.dimensions`) and, for the
 stronger-models-worse join, `data/explore/tests/question_flags.parquet`
 (`explore_benchmark_tests.py`). Outputs go to `data/explore/sgd/` and `data/explore/choices/`
 and stay local: they identify questions.

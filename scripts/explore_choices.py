@@ -20,7 +20,7 @@ import polars as pl
 sys.path.insert(0, str(Path(__file__).parent))
 from score import results_file
 
-from skill_index.paths import persistent
+from dirt.paths import persistent
 
 
 def main() -> None:

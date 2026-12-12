@@ -81,8 +81,8 @@ from numpyro.infer.util import constrain_fn, potential_energy
 sys.path.insert(0, str(Path(__file__).parent))
 from explore_common import DROPPED_MODELS, kit_excluded
 
-from skill_index.paths import RUNS, SCORES, persistent
-from skill_index.scoring.score import kept_questions
+from dirt.paths import RUNS, SCORES, persistent
+from dirt.scoring.score import kept_questions
 
 OUT = Path("data/explore/irt")
 OUT_ROBUST = Path("data/explore/irt_robust")

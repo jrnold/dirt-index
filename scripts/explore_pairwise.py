@@ -69,7 +69,10 @@ def analyze(fam: str, m: pl.DataFrame, bench: str) -> None:
     con.register("m", m)
     con.register("ch", pl.read_parquet(CH / f"{fam}.parquet"))
     con.register(
-        "th", pl.read_parquet("data/explore/dims/model_scores_k3.parquet").select("model_id", "f1")
+        "th",
+        pl.read_parquet("data/experimental/dimensions/model_scores_k3.parquet").select(
+            "model_id", "f1"
+        ),
     )
     scored = f"select split_part(item_id, '|', 1) from 'data/scores/items.parquet' where benchmark_id='{bench}'"
     con.sql(f"""create table d as select ch.*, m.*, ntile(4) over (order by th.f1) q4, (choice=gold)::int ok

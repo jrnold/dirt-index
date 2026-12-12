@@ -11,7 +11,7 @@ the five benchmarks run so far:
 | Benchmark | Measures the index's capability? | Dimensions | Main problems |
 |---|---|---|---|
 | GPQA Diamond | Yes (r 0.89; 0.92 corrected for noise) | One main, a weak second | Floor: separates nothing below the median model |
-| BBH | Mostly (0.79) | Two: the shuffled-objects and web-of-lies tasks form their own skill | 95 reversed questions, 420 traps |
+| BBH | Mostly (0.79) | Two: the shuffled-objects and web-of-lies tasks form their own capability | 95 reversed questions, 420 traps |
 | HellaSwag | Partly (0.65) | One main, a second | Saturated: no information about the top models |
 | PhishNChips | Little (0.35) | Two: the second is a bias to call emails phishing | Five valen models score 100%; 16 models call >90% of emails legitimate |
 | SATA-Bench | Partly (0.54) | Two: the second is a bias to answer "yes, this option applies" | 742 reversed questions; tiny models far above their general capability |
@@ -28,7 +28,7 @@ third of all questions).
   uniform probabilities on 25 of the 34 benchmarks and hand-written rules on the rest (100% on
   CRUXEval). The published index still includes it.
 - **A robust question-level IRT model** (`explore_item_irt.py --robust`, outputs in
-  `data/explore/irt_robust/`). The old fits standardized model skill θ by its mean and SD, so a
+  `data/explore/irt_robust/`). The old fits standardized model capability θ by its mean and SD, so a
   few models at chance on a benchmark nearly every other model aces set the scale. On HellaSwag
   nirnaya04b (a 0.4B model with nearly flat probabilities and a strong position bias) sat at
   θ = −9.5 and squeezed the other 182 models into an SD of 0.11; the question slopes α grew to
@@ -52,7 +52,7 @@ third of all questions).
 
 ## The check
 
-For benchmark b, everything is judged against **general capability**: the one-skill index model
+For benchmark b, everything is judged against **general capability**: the one-capability index model
 fitted to the cells of the other 33 benchmarks (about 2 minutes with nutpie, no divergences), so
 a benchmark is never judged by itself. Question-level responses are `correct` (the top stated
 probability is on the gold option).
@@ -124,7 +124,7 @@ one-dimension model and from one with a real second dimension on half the questi
 - **Models.** None flagged except nirnaya04b (accuracy varies 0.67 across gold positions).
 - **Index.** Dropping it moves no model more than 6 ranks.
 
-## BBH: valid overall, with a second skill in four tasks
+## BBH: valid overall, with a second capability in four tasks
 
 5,507 questions in 23 tasks, 72% correct, split-half 0.9997.
 
@@ -134,7 +134,7 @@ one-dimension model and from one with a real second dimension on half the questi
   ECV 0.82. The tasks explain 45% of the second dimension. At one end are the three *tracking
   shuffled objects* tasks (about 50% correct) and *web of lies*; at the other *ruin names*,
   *penguins in a table*, *reasoning about colored objects* and *navigate*. Tracking a state
-  through a sequence of steps is a different skill from the rest of BBH.
+  through a sequence of steps is a different capability from the rest of BBH.
 - **Questions.** 95 reversed (1.7%), 127 with the strongest tenth below the weakest, 420 traps
   (7.6%), 8 dead, 19 in duplicate patterns. The trap rate is the highest of the five; which tasks
   they sit in is the next thing to look at (`data/explore/validity/BBH_fixed-option_tasks_questions.parquet`).
@@ -217,9 +217,9 @@ question ("does this option apply?", gold "no" for 62%), so the questions come i
   doesn't have that problem and is the one to trust for dimensionality.
 - With about 183 models, a weak second dimension can't be detected; "no second dimension found"
   is not the same as one dimension.
-- Dropping one benchmark barely moves the one-skill index (no model more than 6 ranks for any of
+- Dropping one benchmark barely moves the one-capability index (no model more than 6 ranks for any of
   the five). That says the index is robust to any single benchmark, not that each one is fine.
-- General capability is the one-skill model. The two-factor model (nn2p) found a second,
+- General capability is the one-capability model. The two-factor model (nn2p) found a second,
   retrieval and classification capability; a benchmark that loads on it would look weakly valid
   here.
 
