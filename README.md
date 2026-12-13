@@ -96,6 +96,7 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `domain-fit` | Does one capability fit each domain? | 4 min |
 | `coverage` | 20 datasets simulated from the fit and refitted; interval coverage | 40 min |
 | `validation` | Held-out benchmarks and domains, and the private Full score | 7 min |
+| `fit-checks` | Sampling, PSIS-LOO, predictive accuracy, calibration, PIT and PPP checks | 20 sec |
 | `site` | Embed everything into the page | seconds |
 
 With a remote configured: after a stage runs, `dvc push`, then `git commit` and a pull request to `main`. The
@@ -120,10 +121,10 @@ pre-push hook checks this, and passes when no remote is configured.
   twice and check that the two fits match before trusting the draws.
 - `score` holds every run in memory (several GB for 184 runs), because each benchmark is scored
   over all models at once. Run nothing else large alongside it on a 16 GB machine.
-- `build_site.py` reads sampling diagnostics and simulation coverage from `data/fits/index.nc`,
-  `data/fits/index_summary.parquet` and `data/checks/coverage.parquet` automatically. Other
-  numbers in the page's prose (like the HLE correlations in the FAQ) are still in
-  `site/index.template.html`.
+- `build_site.py` reads sampling diagnostics, simulation coverage, and fit checks from
+  `data/fits/index.nc`, `data/fits/index_summary.parquet`, `data/checks/coverage.parquet`, and
+  `data/checks/fit_checks.json` automatically. Other numbers in the page's prose (like the HLE
+  correlations in the FAQ) are still in `site/index.template.html`.
 
 ## Dataset release
 

@@ -27,6 +27,8 @@ validation:
   n_rep: 5
   mask: 0.4
   n_mask: 10
+fit_checks:
+  seed: 0
 site:
   anchor: di__jev1140
   built: "2026-12-11"

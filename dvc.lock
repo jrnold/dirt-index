@@ -320,6 +320,10 @@ stages:
       hash: md5
       md5: abf47d6cc24a10a3ad52db431f51e58e
       size: 21738
+    - path: data/checks/fit_checks.json
+      hash: md5
+      md5: 0a1fecb2fff62878f1cac456f8b990ac
+      size: 3417
     - path: data/fits/index.nc
       hash: md5
       md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
@@ -342,16 +346,16 @@ stages:
       size: 25657
     - path: scripts/build_site.py
       hash: md5
-      md5: ae448acd539911275fea55c7b2b1cb30
-      size: 34273
+      md5: 2b5e1a0ea490dad17d996ca76169b86d
+      size: 34756
     - path: scripts/holdout_check.py
       hash: md5
       md5: c1e51f9be5fd68b1845b89e286520072
       size: 3284
     - path: site/index.template.html
       hash: md5
-      md5: 49484bc75930e9adc6414b187b8f5f3e
-      size: 166434
+      md5: 5cfdf462ad55d8a6333f9a5401ec8dac
+      size: 174384
     - path: src/dirt
       hash: md5
       md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
@@ -370,8 +374,8 @@ stages:
       nfiles: 7
     - path: site/index.html
       hash: md5
-      md5: 71a64d7d73f2f68de18bcd48ab22da6b
-      size: 1127363
+      md5: 5becab7263c9604435663792b3c24b61
+      size: 1137839
   suite:
     cmd: uv run --frozen python scripts/import_suite.py --kit 
       ~/data/decision-index/kit --work ~/data/decision-index/work
@@ -507,3 +511,49 @@ stages:
       md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
       size: 281680
       nfiles: 3
+  fit-checks:
+    cmd: uv run --frozen python scripts/fit_checks.py --seed 0
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
+      nfiles: 3
+    - path: data/fits/holdout.nc
+      hash: md5
+      md5: bc13bb52163b5f680ba291c1d074e2b3
+      size: 57194386
+    - path: data/fits/holdout_train.npy
+      hash: md5
+      md5: 5f7c03e1d03b645aa98344a926bf6fb0
+      size: 6371
+    - path: data/fits/index.nc
+      hash: md5
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
+    - path: data/fits/index_summary.parquet
+      hash: md5
+      md5: 5839a7bc8eef39b949a4ecb912f055e3
+      size: 26185
+    - path: requirements.lock
+      hash: md5
+      md5: 2398edcc9058bbafd4723d0e3aedcaa4
+      size: 25657
+    - path: scripts/fit_checks.py
+      hash: md5
+      md5: 1cb84a48caf72e04e0d06578ca586a04
+      size: 13488
+    - path: src/dirt
+      hash: md5
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
+      nfiles: 9
+    params:
+      params.yaml:
+        fit_checks:
+          seed: 0
+    outs:
+    - path: data/checks/fit_checks.json
+      hash: md5
+      md5: 0a1fecb2fff62878f1cac456f8b990ac
+      size: 3417

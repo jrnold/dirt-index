@@ -210,13 +210,16 @@ def fit_diagnostics(
         ess_min = s["ess_bulk"].min()
         if ess_min is not None:
             min_ess_bulk = round(float(cast("float", ess_min)))
+    cov_theta: float | None = None
     cov_index: float | None = None
     cov_rank: float | None = None
     n_cov_seeds: int | None = None
     if coverage_path is not None and coverage_path.exists():
         cov = pl.read_parquet(coverage_path)
+        in_th = (cov["theta_true"] >= cov["theta_lo"]) & (cov["theta_true"] <= cov["theta_hi"])
         in_idx = (cov["index_true"] >= cov["index_lo"]) & (cov["index_true"] <= cov["index_hi"])
         in_rk = (cov["rank_true"] >= cov["rank_lo"]) & (cov["rank_true"] <= cov["rank_hi"])
+        cov_theta = rnd(100 * float(in_th.to_numpy().mean()), 0)
         cov_index = rnd(100 * float(in_idx.to_numpy().mean()), 0)
         cov_rank = rnd(100 * float(in_rk.to_numpy().mean()), 0)
         n_cov_seeds = int(cov["seed"].n_unique())
@@ -225,6 +228,7 @@ def fit_diagnostics(
         "divergences": divergences,
         "max_rhat": max_rhat,
         "min_ess_bulk": min_ess_bulk,
+        "cov_theta": cov_theta,
         "cov_index": cov_index,
         "cov_rank": cov_rank,
         "n_cov_seeds": n_cov_seeds,
@@ -430,6 +434,7 @@ def main() -> None:  # noqa: PLR0915
     ap.add_argument("--fit", type=Path, default=FITS / "index.nc")
     ap.add_argument("--fit-summary", type=Path, default=FITS / "index_summary.parquet")
     ap.add_argument("--coverage", type=Path, default=CHECKS / "coverage.parquet")
+    ap.add_argument("--fit-checks", type=Path, default=CHECKS / "fit_checks.json")
     ap.add_argument("--anchor", default="di__jev1140", help="model_id placed at 50")
     ap.add_argument("--boot", type=Path, default=BOOT / "family.nc")
     ap.add_argument("--boot-area", type=Path, default=BOOT / "area.nc")
@@ -718,6 +723,11 @@ def main() -> None:  # noqa: PLR0915
             for d in domains
         ],
         "diagnostics": fit_diagnostics(a.fit, a.fit_summary, a.coverage, bench),
+        "fit_checks": (
+            json.loads(a.fit_checks.read_text())
+            if a.fit_checks is not None and a.fit_checks.exists()
+            else None
+        ),
     }
     if a.release is not None:
         write_release(
