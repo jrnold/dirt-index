@@ -167,6 +167,22 @@ stages:
     outs:
       - data/checks/validation
 
+  fit-checks:
+    cmd: uv run --frozen python scripts/fit_checks.py --seed ${fit_checks.seed}
+    deps:
+      - data/fits/index.nc
+      - data/fits/index_summary.parquet
+      - data/fits/holdout.nc
+      - data/fits/holdout_train.npy
+      - data/cells
+      - src/dirt
+      - scripts/fit_checks.py
+      - requirements.lock
+    params:
+      - fit_checks
+    outs:
+      - data/checks/fit_checks.json
+
   site:
     cmd: >-
       uv run --frozen python scripts/build_site.py --anchor ${site.anchor} --built ${site.built}
@@ -179,6 +195,7 @@ stages:
       - data/checks/domain_fit.parquet
       - data/checks/domain_fit_models.parquet
       - data/checks/coverage.parquet
+      - data/checks/fit_checks.json
       - data/cells
       - data/raw/runs.csv
       - data/raw/kit/index-0.3.json

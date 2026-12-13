@@ -154,6 +154,8 @@ table.why tbody tr { cursor: default; }
 table.why td:first-child { font-weight: 500; min-width: 150px; }
 table.why.compact td:first-child, table.why.compact th:first-child { min-width: 0; width: 1%; text-align: right; }
 table.why th { cursor: default; }
+table.why td.num, table.why th.num { white-space: nowrap; }
+#method-body h4 { font: 600 16px/1.3 var(--cond); margin: 18px 0 6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin: 4px 0; }
 .legend button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .legend button[aria-pressed="false"] { opacity: .4; text-decoration: line-through; }
@@ -453,7 +455,7 @@ details.more-math[open] { padding-bottom: 8px; }
       <li><b>Noise that shrinks near perfect and worst-possible scores:</b> no one easy benchmark dominates the information about capability.</li>
     </ul>
     <h3>Fit and sampling checks</h3>
-    <p>The model is implemented in PyMC <span class="v-pymc"></span>, using the NUTS sampler in nutpie <span class="v-nutpie"></span>. There were <span id="diag-div">no</span> divergent transitions, the largest R-hat was <span id="diag-rhat">1.006</span>, and the smallest bulk effective sample size was <span id="diag-ess">984</span> (4 chains × 1,000 draws after 3,000 tuning steps).</p>
+    <p>The model is implemented in PyMC <span class="v-pymc"></span>, using the NUTS sampler in nutpie <span class="v-nutpie"></span>. There were <span id="diag-div">no</span> divergent transitions, the largest R-hat was <span id="diag-rhat">1.006</span>, and the smallest bulk effective sample size was <span id="diag-ess">984</span> (4 chains × 1,000 draws after 3,000 tuning steps). Full sampling, predictive accuracy, calibration and simulation checks appear in <a href="#method" id="to-checks">Model checks and validation</a> below.</p>
     </details>
 
     <h3>The index scale</h3>
@@ -506,6 +508,28 @@ details.more-math[open] { padding-bottom: 8px; }
       <li><b>New domains:</b> the same, weighting the five domains, for the luck of which kinds of task were included.</li>
     </ul>
     <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over <span id="cov-seeds">20</span> simulated datasets, the same-benchmarks intervals cover <span id="cov-idx">90</span>% of the true index values and <span id="cov-rk">91</span>% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
+
+    <div id="method-checks-wrap" hidden>
+    <h3 id="method-checks">Model checks and validation</h3>
+    <p id="chk-intro"></p>
+
+    <h4>Sampling</h4>
+    <p class="note">Convergence and sampler energy checks across the 4 NUTS chains. Downstream accuracy and calibration checks rely on these passing first.</p>
+    <div class="scroll"><table class="why" id="chk-sampling"><thead><tr><th>Check</th><th>Target</th><th class="num">Result</th></tr></thead><tbody></tbody></table></div>
+
+    <h4>Predictive accuracy</h4>
+    <p class="note" id="chk-acc-note"></p>
+    <div class="scroll"><table class="why" id="chk-acc"><thead><tr><th>Metric</th><th>What it measures</th><th class="num">In-sample</th><th class="num">PSIS-LOO</th><th class="num">10% holdout</th></tr></thead><tbody></tbody></table></div>
+
+    <h4>Predictive calibration</h4>
+    <p class="note">Share of observed cell scores falling inside the model's equal-tailed predictive intervals at each nominal level, plus 90% coverage at the extremes.</p>
+    <div class="scroll"><table class="why" id="chk-cov"><thead><tr><th>Interval</th><th>Target</th><th class="num">In-sample</th><th class="num">PSIS-LOO</th><th class="num">10% holdout</th></tr></thead><tbody></tbody></table></div>
+
+    <h4>Distributional checks (LOO-PIT and PPP)</h4>
+    <p class="note">Probability integral transform (PIT) checks on leave-one-out predictive quantiles, and posterior predictive p-values (PPP) comparing observed dispersion with datasets simulated from the posterior.</p>
+    <div class="scroll"><table class="why" id="chk-dist"><thead><tr><th>Statistic</th><th>Target</th><th class="num">Result</th><th>What it checks</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="chk-summary-note"></p>
+    </div>
 
     <h3>Common questions</h3>
     <dl>
@@ -1258,6 +1282,73 @@ if (DATA.diagnostics) {
   if (dg.n_cov_seeds != null) document.getElementById("cov-seeds").textContent = String(dg.n_cov_seeds);
   if (dg.cov_index != null) document.getElementById("cov-idx").textContent = fmt(dg.cov_index, 0);
   if (dg.cov_rank != null) document.getElementById("cov-rk").textContent = fmt(dg.cov_rank, 0);
+}
+{
+  const toChk = document.getElementById("to-checks");
+  if (toChk) toChk.onclick = e => { e.preventDefault(); goSection(document.getElementById("method-checks")); };
+  const fc = DATA.fit_checks;
+  if (fc) {
+    document.getElementById("method-checks-wrap").hidden = false;
+    const fillRows = (id, rows, numCols) => {
+      const tb = document.querySelector(`#${id} tbody`);
+      tb.innerHTML = "";
+      rows.forEach(cells => {
+        const tr = document.createElement("tr");
+        cells.forEach((v, idx) => {
+          const td = document.createElement("td");
+          if (numCols.includes(idx)) td.className = "num";
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+    };
+    const s = fc.sampling, loo = fc.psis_loo, acc = fc.accuracy_ss, cov = fc.coverage, cal = fc.calibration;
+    const signed = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : "") + fmt(v, d);
+    document.getElementById("chk-intro").textContent = `Evaluated on all ${fc.n_cells.toLocaleString()} (model, benchmark) cells in the fit, with leave-one-out cross-validation approximated by Pareto-smoothed importance sampling (PSIS-LOO) and checked against a separate fit holding out 10% of cells (${fc.n_holdout} cells).`;
+    fillRows("chk-sampling", [
+      ["R-hat (highest across parameters)", "≤ 1.01", fmt(s.max_rhat, 3)],
+      ["Bulk ESS (lowest across parameters)", "≥ 400", Math.round(s.min_ess_bulk).toLocaleString()],
+      ["Tail ESS (lowest across parameters)", "≥ 400", Math.round(s.min_ess_tail).toLocaleString()],
+      ["Divergent transitions", "0", `${s.divergences} of ${s.n_total_draws.toLocaleString()} draws`],
+      ["E-BFMI (per chain)", "> 0.3", `${fmt(s.bfmi_min, 2)} to ${fmt(s.bfmi_max, 2)}`],
+      ["Moves hitting max tree depth", "0%", `${fmt(s.max_treedepth_pct, 1)}% (max depth ${s.max_depth_seen})`]
+    ], [2]);
+    document.getElementById("chk-acc-note").textContent = `Prediction errors in Brier skill points (mean posterior predictive score minus observed), except ELPD per score, which is the mean leave-one-out log predictive density on the fitted [0, 1] Brier score scale (BS / 2). PSIS-LOO diagnostics: max Pareto k-hat ${fmt(loo.pareto_k_max, 3)} (${loo.pareto_k_gt_05} cells > 0.5, ${loo.pareto_k_gt_07} > 0.7).`;
+    fillRows("chk-acc", [
+      ["Median absolute error", "Typical prediction error", fmt(acc.in_sample.medae), fmt(loo.elpd_per_obs != null ? acc.psis_loo.medae : null), fmt(acc.holdout.medae)],
+      ["MAE", "Mean absolute prediction error", fmt(acc.in_sample.mae), fmt(acc.psis_loo.mae), fmt(acc.holdout.mae)],
+      ["RMSE", "Root mean squared error (large misses count extra)", fmt(acc.in_sample.rmse), fmt(acc.psis_loo.rmse), fmt(acc.holdout.rmse)],
+      ["Mean bias", "Average predicted minus observed (0 is unbiased)", signed(acc.in_sample.bias), signed(acc.psis_loo.bias), signed(acc.holdout.bias)],
+      ["CRPS", "Distance between full predictive distribution and score", fmt(acc.in_sample.crps), fmt(acc.psis_loo.crps), fmt(acc.holdout.crps)],
+      ["ELPD per score", "Mean leave-one-out log density on BS / 2 (higher is better)", "–", `${fmt(loo.elpd_per_obs, 2)} (±${fmt(loo.elpd_per_obs_se, 3)})`, "–"]
+    ], [2, 3, 4]);
+    const covRow = (label, target, key) => [label, target, pct(cov.in_sample[key]), pct(cov.psis_loo[key]), pct(cov.holdout[key])];
+    fillRows("chk-cov", [
+      covRow("50% interval", "50%", "50"),
+      covRow("80% interval", "80%", "80"),
+      covRow("90% interval", "90%", "90"),
+      covRow("95% interval", "95%", "95"),
+      covRow("99% interval", "99%", "99"),
+      [`90%, near perfect (Brier skill ≥ 90, n = ${cov.psis_loo.near_perfect.n})`, "90%", pct(cov.in_sample.near_perfect.cov90), pct(cov.psis_loo.near_perfect.cov90), pct(cov.holdout.near_perfect.cov90)],
+      [`90%, at or below uniform guess (Brier skill ≤ 0, n = ${cov.psis_loo.below_uniform.n})`, "90%", pct(cov.in_sample.below_uniform.cov90), pct(cov.psis_loo.below_uniform.cov90), pct(cov.holdout.below_uniform.cov90)]
+    ], [2, 3, 4]);
+    fillRows("chk-dist", [
+      ["LOO-PIT KS statistic", "Closer to 0", fmt(cal.pit_loo_ks, 3), "Largest gap between leave-one-out predictive quantiles and a uniform distribution"],
+      ["Mean LOO-PIT", "0.5", fmt(cal.pit_loo_mean, 3), "Whether observed scores sit centered inside their predictive distributions"],
+      ["PPP, variance", "Closer to 0.5", fmt(cal.ppp_var, 3), "Share of posterior predictive datasets with larger variance than observed (on BS / 2)"],
+      ["PPP, IQR", "Closer to 0.5", fmt(cal.ppp_iqr, 3), "Share of posterior predictive datasets with larger interquartile range than observed (on BS / 2)"]
+    ], [2]);
+    const dg = DATA.diagnostics || {};
+    const simPart = dg.cov_index != null ? ` Across ${dg.n_cov_seeds} datasets simulated from the fitted model, 90% posterior intervals cover ${fmt(dg.cov_index, 0)}% of true index values and ${fmt(dg.cov_rank, 0)}% of true ranks.` : "";
+    const sumNote = document.getElementById("chk-summary-note");
+    sumNote.textContent = `Out-of-sample LOO-PIT quantiles are centered (${fmt(cal.pit_loo_mean, 3)}) and close to uniform (KS ${fmt(cal.pit_loo_ks, 3)}), and PSIS-LOO matches the 10% holdout fit closely across all levels. The heavy-tailed t3 error model gives slightly wider 90% intervals (${pct(cov.psis_loo["90"])}) and more replicate variance (PPP ${fmt(cal.ppp_var, 3)}), while 90% coverage is lower (${pct(cov.psis_loo.below_uniform.cov90)}) on scores at or below a uniform guess, where adversarial benchmarks such as HLE sit.${simPart} For whether one capability suffices across task domains, see the `;
+    const domLink = document.createElement("a");
+    domLink.href = "#domains";
+    domLink.textContent = "Domains tab";
+    domLink.onclick = e => { e.preventDefault(); go("domains"); };
+    sumNote.append(domLink, ".");
+  }
 }
 {
   // index 50 on one benchmark's own scores: half the uniform guess's root Brier score, a Brier skill of 75
