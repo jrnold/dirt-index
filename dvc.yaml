@@ -29,9 +29,9 @@ stages:
       - data/raw/runs.csv
       - scripts/fetch_runs.py
     outs:
-      # 16 GB, and every file can be downloaded again at its pinned commit
-      - data/runs:
-          push: false
+      # 16 GB. Pushed to the private remote as a backup: a pinned commit can still be deleted or
+      # gated on the Hub. Never distributed.
+      - data/runs
 
   # Our own three runs, made through the kit with API keys. Frozen: paid and not deterministic.
   local-runs:
