@@ -1,12 +1,15 @@
 # DIRT Index
 
-**Alpha version 0.2, a work in progress:** the method, scores and ranks may change. See
+**Alpha version 0.4, a work in progress:** the method, scores and ranks may change. See
 [CHANGELOG.md](CHANGELOG.md).
 
 The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from Brier scores on the
-[Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (34 of its 39
-benchmarks, 184 models: the five the kit's own index leaves out are left out here too, see
-`EXCLUDED_BENCHMARKS` in `src/dirt/board.py`). The index reads each model's capability on one imaginary yes/no
+[Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (38
+benchmarks, 184 models): every benchmark the kit's own index uses, with PhishNChips split into its
+choice and yes/no questions. The benchmarks the kit's index leaves out are left out here too (see
+`EXCLUDED_BENCHMARKS` in `src/dirt/board.py`; RouterBench is never scored). BRIGHT, ToolRet,
+ChessBench and Habermas, which the kit scores with its own scorers, get Brier scores built for
+their labels (`src/dirt/scoring/custom.py`). The index reads each model's capability on one imaginary yes/no
 benchmark, as the share of a 50/50 guess's root-mean-square error the model removes, with 0 at a
 uniform guess and 50 at Jev 1.14, and reports 90% posterior and
 benchmark-resampling intervals for scores and ranks.
@@ -22,7 +25,7 @@ The page is `site/index.html`, a single file built from `site/index.template.htm
 | `scripts/` | One entry point per pipeline stage, plus `rebuild_suite.sh` |
 | `data/raw/` | In git: the pinned run list (`runs.csv`) and the kit's 0.3 recipe |
 | `data/reference/` | In git: the cells as first built in `system1-bench`, which `cells` compares against |
-| `data/suite/`, `data/runs/`, `data/local_runs/`, `data/scores/` | Questions, answer keys and run files: built locally, never distributed |
+| `data/suite/`, `data/runs/`, `data/local_runs/`, `data/scores/`, `data/scores_custom/` | Questions, answer keys and run files: built locally, never distributed |
 | `data/cells/`, `data/fits/`, `data/boot/`, `data/checks/` | Stage outputs, built by `dvc repro` and not distributed |
 | `site/` | The page template and the built page (git) |
 | `dvc.yaml`, `params.yaml` | The pipeline and its settings |
@@ -89,8 +92,9 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `runs` | Download the 181 public run files at their pinned commits (16 GB) | 10 min |
 | `local-runs` | Frozen: our three runs, made by `scripts/run_local_models.py` | hours, paid |
 | `score` | Score every answer: stated, recalibrated and base-rate Brier scores (7.3 GB peak) | 22 min |
+| `score-custom` | Score BRIGHT, ToolRet, ChessBench and Habermas per query, position or group, every loss family | 5 min |
 | `cells` | Common questions, cells, uniform-guess and most-common-answer references | 2 min |
-| `fit` | NUTS fit of the index model, 4 chains × 1,000 draws after 3,000 tuning steps | 2 min |
+| `fit` | NUTS fit of the index model, 4 chains × 1,000 draws after 3,000 tuning steps | 3 min |
 | `holdout` | The same with 10% of cells held out, and their predictive check | 2 min |
 | `boot@family`, `boot@area` | 500 MAP refits each, with Bayesian bootstrap weights on families or capability areas | 20 min each |
 | `domain-fit` | Does one capability fit each domain? | 4 min |

@@ -369,7 +369,7 @@ def write_release(  # noqa: PLR0915
                 "uniform_brier": float(cpri.mean()),
                 "base_rate_brier": float(cbase.mean()),
                 "base_rate_skill": float(100 * (1 - cbase.mean() / cpri.mean())),
-                "majority_accuracy": float(acc0[b]),
+                "majority_accuracy": None if acc0[b] is None else float(acc0[b]),
                 "median_brier_skill": float(100 * np.median(cb["ss_pri"].to_numpy())),
                 "information_share": float(100 * info[k]),
                 "slope": float(p["alpha_bs"][:, k].mean()),
@@ -470,7 +470,8 @@ def main() -> None:  # noqa: PLR0915
     # The resolution index is the index plus this cost, so the two add up exactly.
     at_mean = {k: p[k].mean(0) for k in POST_VARS}
     brier = c["s_pri"].to_numpy()
-    recal = brier - (c["mcbn_pri"] * c["c_pri"]).to_numpy()
+    # A loss without a recalibrated value (the kit family for the four) has no cost there.
+    recal = brier - (c["mcbn_pri"].fill_null(0.0) * c["c_pri"]).to_numpy()
     uneven = unevenness(c, at_mean)
     refit = capability_at(c, at_mean, brier)
     if (off := float(np.abs(refit - theta).max())) > 0.02:
@@ -578,7 +579,10 @@ def main() -> None:  # noqa: PLR0915
             ("mcbb", "mcbn_pri"),
         ):
             row[key] = [
-                None if (m, b) not in cells else rnd(100 * cells[(m, b)][col]) for b in benches
+                None
+                if (m, b) not in cells or cells[(m, b)][col] is None
+                else rnd(100 * cells[(m, b)][col])
+                for b in benches
             ]
         rows.append(row)
 
@@ -635,7 +639,7 @@ def main() -> None:  # noqa: PLR0915
                 "C": rnd(cb["c_pri"].mean(), 4),
                 "tau": rnd(100 * W_MAX * p["tau"][:, k].mean() / p["Cref_bs"][:, k].mean(), 1),
                 "n": len(obs),
-                "acc0": rnd(100 * acc0[b]),
+                "acc0": None if acc0[b] is None else rnd(100 * acc0[b]),
                 # the base-rate forecast's Brier score and its Brier skill against the uniform guess
                 "Cb": rnd(cb["c_base_pri"].mean(), 4),
                 "base": rnd(

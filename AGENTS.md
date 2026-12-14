@@ -7,7 +7,8 @@ The DIRT Index (Decision IRT Index): code, pipeline and page. See `README.md` fo
 - Never write fits, draws or other results to `/tmp`, `$TMPDIR` or a session scratchpad; scripts
   check their outputs with `dirt.paths.persistent`.
 - Never commit or publish question text, answer keys or model run files: `data/suite/`,
-  `data/runs/`, `data/local_runs/` and `data/scores/` stay local (and in Jeff's private remote).
+  `data/runs/`, `data/local_runs/`, `data/scores/` and `data/scores_custom/` stay local (and in
+  Jeff's private remote).
   Only per-cell aggregates and metadata are in git.
 - `local-runs` is frozen: it calls paid APIs. Never unfreeze or run it without Jeff asking.
 - Experimental models (not part of the index or the page) live in `src/dirt_experimental`,

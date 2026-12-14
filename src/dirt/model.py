@@ -17,6 +17,15 @@ c_b ~ N(logit(C_b / (2 W)), 3); log(W tau_b / C_b) ~ N(m_tau, s_tau) pooled, m_t
 s_tau ~ HalfNormal(1).
 
 Brier skill is measured against the uniform guess (1/K on every option): ss = 1 - BS / C_b.
+
+BRIGHT, ToolRet, ChessBench and Habermas are scored with their own units and labels
+(dirt.scoring.custom, chosen by the `custom.loss` parameter), and enter as the same y on [0, 1]
+with their uniform guess's y as C_b / W. With the default, brier, y is still a Brier score / 2:
+for retrieval, of the probabilities that each candidate is relevant given how many are, as the
+stated P(relevant) imply; for ChessBench, against the tied best moves; for Habermas, against the
+share of resampled panels choosing each statement. The other families put the log loss (as 1 -
+the geometric mean probability on the outcome) or the kit's metric (as 1 - metric) on the same
+[0, 1] scale, so the curve and likelihood are unchanged.
 """
 
 from __future__ import annotations
@@ -65,9 +74,9 @@ def to_uniform(c: pl.DataFrame, uniform: Path = UNIFORM) -> pl.DataFrame:
     )
 
 
-def load(cells: Path = CELLS) -> pl.DataFrame:
+def load(cells: Path = CELLS, uniform: Path = UNIFORM) -> pl.DataFrame:
     """The cells against the uniform guess, with integer model (j) and benchmark (b) indexes."""
-    c = to_uniform(pl.read_parquet(cells))
+    c = to_uniform(pl.read_parquet(cells), uniform)
     models = sorted(c["model_id"].unique())
     benches = sorted(c["benchmark_id"].unique())
     return c.with_columns(

@@ -19,3 +19,9 @@ domain_factors:
     lkj: {adaptation: low_rank, draws: 1000, tune: 2000}
     nn2p: {adaptation: low_rank, draws: 1000, tune: 2000}
     nn3p: {adaptation: low_rank, draws: 1000, tune: 2000}
+# Ways to add BRIGHT, ToolRet, ChessBench and Habermas (src/dirt_experimental/custom_benchmarks.py,
+# JRN-700): the loss families of src/dirt/scoring/custom.py, and none (the other 34 alone).
+custom_benchmarks:
+  variants: [none, brier, log, kit, kit_c, brier_oh, log_oh]
+  index: {seed: 1, draws: 1000, tune: 3000}  # as the main fit
+  holdout: {share: 0.1, seed: 0, draws: 1000, tune: 2000}  # as the main holdout

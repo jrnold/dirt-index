@@ -4,8 +4,10 @@ Questions scored: choice questions whose label is one of their options, and yes/
 questions, canonical [false, true]. Skipped: questions with no label, fields the row's scoring lists
 as unscored, questions in the kit's exclusion list, and benchmarks with a custom scorer (CUSTOM:
 retrieval ranking with unjudged documents, routing outcomes, chess positions with tied best moves,
-human group ranks), which a proper score against one label would misread. A benchmark is
-`di:<dataset>`, with `:noul` appended for its yes/no questions when it also has choice questions.
+human group ranks), which a proper score against one label would misread. custom.py scores
+BRIGHT, ToolRet, ChessBench and Habermas with their own units; RouterBench stays out. A benchmark
+is `di:<dataset>`, with `:noul` appended for its yes/no questions when it also has choice
+questions.
 Requests a model didn't answer are left out.
 
 Per question and model: the Brier score of the stated probabilities (s), of the probabilities after
