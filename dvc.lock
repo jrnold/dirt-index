@@ -557,3 +557,52 @@ stages:
       hash: md5
       md5: 0a1fecb2fff62878f1cac456f8b990ac
       size: 3417
+  residuals:
+    cmd: uv run --frozen python scripts/residual_fit.py --draws 100 --dims 2 
+      --seed 0
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 4796925bf5e38dd1649a1ddb83413b7b.dir
+      size: 281680
+      nfiles: 3
+    - path: data/fits/index.nc
+      hash: md5
+      md5: 55d1fe6c7a2f96d56fe6dfb4934372c5
+      size: 76263922
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: requirements.lock
+      hash: md5
+      md5: 2398edcc9058bbafd4723d0e3aedcaa4
+      size: 25657
+    - path: scripts/residual_fit.py
+      hash: md5
+      md5: f375e4d1b99e5f2e510c4a78c1fb23c8
+      size: 11961
+    - path: src/dirt
+      hash: md5
+      md5: b6ca0bf00efa53944bdbf075d17e34bc.dir
+      size: 43829
+      nfiles: 9
+    params:
+      params.yaml:
+        residuals:
+          draws: 100
+          dims: 2
+          seed: 0
+    outs:
+    - path: data/checks/residuals.parquet
+      hash: md5
+      md5: 60b2c12f18743ea0809dca987cec0f77
+      size: 2558
+    - path: data/checks/residuals_benchmarks.parquet
+      hash: md5
+      md5: 16390ed582ddbeed782537149f29163f
+      size: 4250
+    - path: data/checks/residuals_models.parquet
+      hash: md5
+      md5: 70467cb694bf2eaa9396133ef8fbe2e2
+      size: 6033

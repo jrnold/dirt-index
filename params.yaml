@@ -19,6 +19,10 @@ boot:
 domain_fit:
   draws: 100
   seed: 0
+residuals:
+  draws: 100
+  dims: 2
+  seed: 0
 coverage:
   n_seeds: 20
   draws: 1000
