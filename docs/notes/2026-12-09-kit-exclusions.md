@@ -53,6 +53,8 @@ For comparison, HLE, which the kit keeps, also gets 0.0% (α_b of 0.005).
 information about capability, and SGD's benchmark noise is among the largest (0.71 of the
 uniform-guess score). The model in effect dropped them. The SGD build bug, and the six models run
 on corrected SGD questions, therefore had no effect on v0.1 capability estimates.
+The two were flat for different reasons: SGD's questions were broken by the build bug, while
+SimpleBench's scores were out of range for most models.
 
 **ARC-Easy and ARC-Challenge measured the weak models.** Most models are near their ceiling, but
 their steep slopes and low halfway points make them informative where models still fail: they
