@@ -94,6 +94,7 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `holdout` | The same with 10% of cells held out, and their predictive check | 2 min |
 | `boot@family`, `boot@area` | 500 MAP refits each, with Bayesian bootstrap weights on families or capability areas | 20 min each |
 | `domain-fit` | Does one capability fit each domain? | 4 min |
+| `residuals` | What capability tracks (model size), and the patterns in its residuals | 1 min |
 | `coverage` | 20 datasets simulated from the fit and refitted; interval coverage | 40 min |
 | `validation` | Held-out benchmarks and domains, and the private Full score | 7 min |
 | `fit-checks` | Sampling, PSIS-LOO, predictive accuracy, calibration, PIT and PPP checks | 20 sec |

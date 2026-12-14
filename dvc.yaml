@@ -134,6 +134,24 @@ stages:
       - data/checks/domain_fit.parquet
       - data/checks/domain_fit_models.parquet
 
+  residuals:
+    cmd: >-
+      uv run --frozen python scripts/residual_fit.py --draws ${residuals.draws}
+      --dims ${residuals.dims} --seed ${residuals.seed}
+    deps:
+      - data/fits/index.nc
+      - data/cells
+      - data/raw/runs.csv
+      - src/dirt
+      - scripts/residual_fit.py
+      - requirements.lock
+    params:
+      - residuals
+    outs:
+      - data/checks/residuals.parquet
+      - data/checks/residuals_benchmarks.parquet
+      - data/checks/residuals_models.parquet
+
   coverage:
     cmd: >-
       uv run --frozen python scripts/coverage_check.py --n-seeds ${coverage.n_seeds}
