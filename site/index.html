@@ -378,16 +378,41 @@ details.more-math[open] { padding-bottom: 8px; }
       <li><b>It rewards calibration as well as knowledge.</b> Accuracy looks only at the top pick. The Brier score also asks whether answers given 80% are right 80% of the time.</li>
       <li><b>It is bounded.</b> One confident mistake costs at most 2, where a log score can be infinite.</li>
     </ul>
-    <p>Four benchmarks don't have one right answer per question, so the Decision Index scores them its own way, and the index adapts the Brier score to each. Each is still scored from the probabilities the model stated, with a uniform guess as the reference:</p>
-    <ul>
-      <li><b>BRIGHT and ToolRet (retrieval).</b> Each query comes with up to 32 candidate documents or tools, and the model states the probability that each is relevant. The labels mark only the documents known to be relevant; the rest were never judged. A question is a query. Taking the stated probabilities as independent and given how many candidates are relevant, each candidate has an implied probability of being one of them, and the Brier score compares these with the known relevant ones. Because only relevant documents are labelled, this scores how well the probabilities pick out the relevant candidates, not their overall level.</li>
-      <li><b>ChessBench.</b> The model states probabilities over the legal moves. The right answer is the best move, or an even share of the tied best moves in the 6% of positions with more than one.</li>
-      <li><b>Habermas Machine.</b> The model states which statement a group of five people would rank highest on average. Five people are a small panel, so the right answer is the share of resampled panels of the same five rankings in which each statement comes out on top, not the one winner. Even a model that knew those shares exactly would have Brier skill of only about 52.</li>
-    </ul>
-    <p>The Decision Index's own scores on these four are accuracy and nDCG@10, which look only at which options are ranked first. The index's versions keep the Brier score's properties: the same scale as the other benchmarks, and no gain from overstating confidence. Their recalibrated scores use maps that fit them: for ChessBench and Habermas Machine the same temperature as other multiple-choice benchmarks, and for retrieval only how sharp the probabilities are. A retrieval model whose probabilities are all too high or all too low by the same factor loses nothing, because the labels can't show it.</p>
     <p>Benchmarks differ in their number of options, so the page's charts show <b>Brier skill</b>, the score relative to a uniform guess, in points:</p>
     <div class="math">\[ S_{jb} = 100\left(1 - \frac{\mathrm{BS}_{jb}}{C_b}\right) \]</div>
     <p>\(C_b\) is the Brier score of putting equal probability on every option: \(1 - 1/K\) for \(K\) options, averaged over the benchmark's questions. 100 is perfect, 0 matches a uniform guess, and below 0 is worse than one.</p>
+
+    <h3>Scoring the responses, and the metric for each benchmark</h3>
+    <p>The index scores what the model said about the question it was asked: the probabilities it stated. It doesn't score what someone might do with those probabilities. With a proper score, the model does best on average by stating what it believes, whatever the user then does with it. A user who acts on the probabilities in the way that is best for their own costs gets the most from a model that states them honestly.</p>
+    <p>The Decision Index's own metrics are accuracy, case exact accuracy, F1 and nDCG@10. Each scores one fixed way of using the probabilities: take the top option, or keep the top 10. They have three problems as a measure of a model's probabilities:</p>
+    <ul>
+      <li><b>A model can gain by stating probabilities it doesn't hold.</b> Under accuracy, putting everything on the top pick costs nothing, however unsure the model is.</li>
+      <li><b>They can't see calibration.</b> Two models with the same top picks score the same, whether their probabilities match the rates they achieve or not. Recalibrating doesn't change a top pick, so these metrics can't be split into resolution and miscalibration.</li>
+      <li><b>They differ from benchmark to benchmark.</b> Accuracy, F1 and nDCG have different scales and references. Every Brier score here has the same reference, a uniform guess, and the same split into resolution and miscalibration.</li>
+    </ul>
+    <p>So every benchmark is scored with a Brier score of the probabilities the model stated. The Decision Index's metric is reported alongside, not used in the index.</p>
+    <div class="scroll"><table class="why">
+      <thead><tr><th>Benchmarks</th><th>The model states</th><th>Right answer</th><th>Index score</th><th>Decision Index's metric</th></tr></thead>
+      <tbody>
+        <tr><td>32 multiple-choice benchmarks</td><td>A probability for each option</td><td>One option</td><td>Brier score</td><td>Accuracy, case exact accuracy, macro-F1 or class F1</td></tr>
+        <tr><td>PhishNChips (yes/no), RAGTruth</td><td>The probability of yes</td><td>Yes or no</td><td>Brier score</td><td>Accuracy; F1 on the hallucinated class</td></tr>
+        <tr><td>BRIGHT, ToolRet</td><td>The probability that each candidate is relevant</td><td>The candidates known to be relevant; the rest were never judged</td><td>Brier score of the implied probabilities, given how many candidates are relevant</td><td>nDCG@10</td></tr>
+        <tr><td>ChessBench</td><td>A probability for each legal move</td><td>The best move, or an even share of the tied best moves</td><td>Brier score</td><td>Accuracy</td></tr>
+        <tr><td>Habermas Machine</td><td>A probability for each statement</td><td>The share of resampled panels in which each statement comes out on top</td><td>Brier score</td><td>Accuracy</td></tr>
+      </tbody>
+    </table></div>
+    <p>Where a benchmark's metric counts a case right only if every part is right (case exact accuracy) or scores a whole review (ACOS), the index scores each question in the case and treats the case's questions together when working out the standard error.</p>
+    <p>The last four benchmarks don't have one right answer per question, so the Decision Index scores them its own way, and the index adapts the Brier score to each:</p>
+    <ul>
+      <li><b>BRIGHT and ToolRet (retrieval).</b> Each query comes with up to 32 candidate documents or tools, and the model states the probability that each is relevant. The labels mark only the documents known to be relevant; the rest were never judged, and they count as not relevant, as they do in nDCG. A question is a query. Taking the stated probabilities as independent and given how many candidates are relevant, each candidate has an implied probability of being one of them, and the Brier score compares these with the known relevant ones. This is the one case where the index scores probabilities implied by the model's answers rather than the answers themselves: the labels can't score each candidate on its own. It scores how well the probabilities pick out the relevant candidates, not their overall level, which the labels can't show.</li>
+      <li><b>ChessBench.</b> The model states probabilities over the legal moves. The right answer is the best move, or an even share of the tied best moves in the 6% of positions with more than one.</li>
+      <li><b>Habermas Machine.</b> The model states which statement a group of five people would rank highest on average. Five people are a small panel, so the right answer is the share of resampled panels of the same five rankings in which each statement comes out on top, not the one winner. Even a model that knew those shares exactly would have Brier skill of only about 52.</li>
+    </ul>
+    <p>Six ways of scoring these four were compared, including the Decision Index's metrics and the log score. All place the models almost exactly the same (correlation of capability at least 0.999), so the choice matters for what the score means more than for the ranking. The Decision Index's metrics differ from the Brier score in two ways:</p>
+    <ul>
+      <li><b>ChessBench accuracy tracks capability better than its Brier score</b> (rank correlation 0.69 against 0.45), because models that do well elsewhere often name the best move but spread their probability thinly over the others. Accuracy doesn't count that spread; the Brier score does, and the index keeps it.</li>
+      <li><b>The Decision Index's nDCG@10 counts relevant documents that its own retrieval step never offered as candidates.</b> No model can rank those, and they lower BRIGHT scores by about 0.2.</li>
+    </ul>
 
     <h3>From scores to capability</h3>
     <p>Each model has one latent capability \(\theta_j\). Each benchmark has a curve that turns capability into an expected Brier score, with a <b>location</b> \(\delta_b\) (higher is harder) and a <b>slope</b> \(\alpha_b\):</p>
@@ -501,6 +526,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <p><b>How probabilities are recalibrated.</b> The map depends on the kind of question. For a yes/no question, where \(p\) is the probability of yes, it shifts and stretches the log odds. For a question with a list of options, it sharpens or flattens all the probabilities together:</p>
     <div class="math">\[ \text{Yes/no:}\quad \operatorname{logit}\tilde p = \kappa + \gamma \operatorname{logit} p \]
 \[ \text{List of options:}\quad \tilde p_k = \frac{p_k^{\,\gamma}}{\sum_{l} p_l^{\,\gamma}} \]</div>
+    <p>ChessBench and Habermas Machine use the list-of-options map. For BRIGHT and ToolRet, the map stretches the log odds of each candidate's probability of being relevant, without the shift \(\kappa\): multiplying every candidate's odds by the same factor leaves the implied probabilities unchanged, so the labels can't fit a shift. A retrieval model whose probabilities are all too high or all too low by the same factor loses nothing.</p>
     <p>\(\gamma\) below 1 means the model was overconfident, and \(\kappa = 0\), \(\gamma = 1\) leaves its probabilities unchanged. The constants are fitted for each model on each benchmark, always on other questions than the ones being recalibrated, so miscalibration can come out slightly below 0.</p>
     <p><b>From benchmarks to the index.</b> The index isn't an average of Brier skills, so the model's capability is worked out twice with the benchmark curves held at their posterior means: \(\hat\theta_j\) from its scores \(\mathrm{BS}_{jb}\), and \(\tilde\theta_j\) from its recalibrated scores \(R_{jb}\). Then</p>
     <div class="math">\[ \text{calibration cost}_j = \text{index}(\tilde\theta_j) - \text{index}(\hat\theta_j) \]
