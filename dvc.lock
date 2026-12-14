@@ -354,8 +354,8 @@ stages:
       size: 3540
     - path: site/index.template.html
       hash: md5
-      md5: 963eb7d8b32abcc41010be6ce831b920
-      size: 176734
+      md5: e475f0b05bcd626147cf304582619e73
+      size: 178947
     - path: src/dirt
       hash: md5
       md5: b62b20012967c9d327b92b4d0e15008f.dir
@@ -374,8 +374,8 @@ stages:
       nfiles: 7
     - path: site/index.html
       hash: md5
-      md5: e735627c449b7ab7f3464b3e922ccaaf
-      size: 1158122
+      md5: e9e6eecd8f71f04ab227091f13b75a33
+      size: 1160335
   suite:
     cmd: uv run --frozen python scripts/import_suite.py --kit 
       ~/data/decision-index/kit --work ~/data/decision-index/work
