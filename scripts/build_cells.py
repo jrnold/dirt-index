@@ -5,15 +5,16 @@
 From data/scores/: drop the benchmarks in EXCLUDED_BENCHMARKS (those the kit's index leaves
 out), keep the questions at
 least 95% of the index models answered (GSM8K whole), drop cells covering under half their
-benchmark's kept questions, and summarize each (model, benchmark) cell. Also, on the kept questions:
-each benchmark's mean Brier score of the uniform guess (1/K on every option) and its share correct
+benchmark's kept questions, and summarize each (model, benchmark) cell under the benchmark's
+scoring method (scoring.toml, src/dirt/scoring/methods.py). Also, on the kept questions: each
+benchmark's uniform guess (1/K on every option) under its method, as U = 2 y, and its share correct
 when always picking the most common answer.
 
-Then adds BRIGHT, ToolRet, ChessBench and Habermas from data/scores_custom/ under the loss family
-`--custom-loss` (src/dirt/scoring/custom.py, same coverage rules), in the same columns: their y
-on [0, 1] is s_pri / 2, the uniform guess's is U / 2, their dscn_pri and mcbn_pri come from
-custom.py's out-of-fold recalibration (scaled by the uniform guess, as their skill is), and they
-have no majority-answer accuracy.
+Then adds BRIGHT, ToolRet, ChessBench and Habermas from data/scores_custom/, each under its own
+method (src/dirt/scoring/custom.py, same coverage rules), in the same columns: their y on [0, 1]
+is s_pri / 2, the uniform guess's is U / 2, their dscn_pri and mcbn_pri come from custom.py's
+out-of-fold recalibration (scaled by the uniform guess, as their skill is), and they have no
+majority-answer accuracy.
 
 Writes data/cells/ (cells, uniform_brier and base_accuracy parquet) and compares each table with
 the snapshot first built in system1-bench (data/reference/), printing the largest differences
@@ -23,6 +24,7 @@ the snapshot first built in system1-bench (data/reference/), printing the larges
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from pathlib import Path
 
 import duckdb
@@ -31,7 +33,7 @@ import polars as pl
 
 from dirt.board import EXCLUDED_BENCHMARKS
 from dirt.paths import CELL_DIR, REFERENCE, RUNS, SCORES, SCORES_CUSTOM, persistent
-from dirt.scoring import custom
+from dirt.scoring import custom, methods
 from dirt.scoring.score import cells, kept_questions, thin_cells
 
 COLS = [
@@ -78,7 +80,7 @@ def main() -> None:
     """Build and compare."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=CELL_DIR)
-    ap.add_argument("--custom-loss", default="brier", choices=custom.LOSSES)
+    ap.add_argument("--scoring", type=Path, default=methods.SCORING, help="scoring choices")
     a = ap.parse_args()
     out = persistent(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -99,6 +101,12 @@ def main() -> None:
     items = pl.read_parquet(SCORES / "items.parquet").join(
         kept.select("item_id"), on="item_id", how="semi"
     )
+    scores = pl.read_parquet(SCORES_CUSTOM / "item_scores.parquet")
+    by = methods.load(a.scoring).check(
+        [*items["benchmark_id"].unique().to_list(), *scores["benchmark_id"].unique().to_list()]
+    )
+    n_by = Counter(by.values())
+    print("scoring methods: " + ", ".join(f"{m} {k} benchmarks" for m, k in sorted(n_by.items())))
     con.register("items", items.select("benchmark_id", "item_id", "case_id").to_arrow())
     con.register("kept", kept.select("item_id").to_arrow())
     con.sql(
@@ -111,15 +119,18 @@ def main() -> None:
     parts = []
     for bid in sorted(items["benchmark_id"].unique().to_list()):
         lit = bid.replace("'", "''")
-        parts.append(cells(con, f"benchmark_id = '{lit}'"))
+        parts.append(cells(con, f"benchmark_id = '{lit}'", by[bid]))
     cell = (
         pl.concat(parts)
         .join(thin.select("model_id", "benchmark_id"), on=["model_id", "benchmark_id"], how="anti")
         .select(COLS)
     )
-    scores = pl.read_parquet(SCORES_CUSTOM / "item_scores.parquet")
-    c_new, u_new = custom.build_cells(scores, a.custom_loss, n_models)
-    print(f"added {u_new.height} benchmarks scored with their own units ({a.custom_loss})")
+    custom_by = {b: by[b] for b in scores["benchmark_id"].unique().to_list()}
+    c_new, u_new = custom.build_cells(scores, custom_by, n_models)
+    print(
+        f"added {u_new.height} benchmarks scored with their own units: "
+        + ", ".join(f"{b} {m}" for b, m in sorted(custom_by.items()))
+    )
     cell = pl.concat([cell, c_new.select(COLS)], how="vertical_relaxed").sort(
         "benchmark_id", "model_id"
     )
@@ -130,13 +141,22 @@ def main() -> None:
     )
 
     con.register("kitems", items.select("benchmark_id", "item_id", "option_ids", "gold_probs"))
+    # brier: the uniform guess's Brier score less the label's spread (1 - 1/K for one answer);
+    # log: 2 y of the mean log K
     uniform = cast_pl(
         con.sql(
             "select benchmark_id, count(*) n_items, "
-            "avg(list_sum(list_transform(gold_probs, lambda g: g * g)) - 1.0 / len(option_ids)) U "
+            "avg(list_sum(list_transform(gold_probs, lambda g: g * g)) - 1.0 / len(option_ids)) U, "
+            "2 * (1 - exp(-avg(ln(len(option_ids))))) U_log "
             "from kitems group by 1 order by 1"
         )
     )
+    use_log = [b for b in uniform["benchmark_id"].to_list() if by[b] != "brier"]
+    if any(by[b] != "log" for b in use_log):
+        raise ValueError("score.py's benchmarks take brier or log")
+    uniform = uniform.with_columns(
+        U=pl.when(pl.col("benchmark_id").is_in(use_log)).then("U_log").otherwise("U")
+    ).drop("U_log")
     uniform = pl.concat([uniform, u_new.select(uniform.columns)], how="vertical_relaxed")
     uniform.write_parquet(out / "uniform_brier.parquet", compression="zstd")
     base = cast_pl(

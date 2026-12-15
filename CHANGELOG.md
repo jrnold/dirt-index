@@ -56,8 +56,15 @@ alpha (0.x): any version may change scores and ranks.
 
 ### Code
 
-- New stage `score-custom` writes `data/scores_custom/` (answer keys: never distributed). `cells`
-  takes the parameter `custom.loss` (default `brier`).
+- New stage `score-custom` writes `data/scores_custom/` (answer keys: never distributed).
+- Each benchmark chooses its scoring method in `scoring.toml`: a default (`brier`) and overrides by
+  benchmark id. `src/dirt/scoring/methods.py` lists the methods (brier and log for every
+  benchmark; brier_oh, log_oh, kit and kit_c for the four above) and the kinds of benchmark each
+  can score, and `cells` refuses a method a benchmark can't take. It replaces the parameter
+  `custom.loss`. `data/scores/item_scores.parquet` now holds every method's scores per question
+  (`s_brier`, `s_log`, ...). With the default the cells, and so the index, are unchanged.
+- Cells scored with the kit method no longer fail on a duplicate column (it hit the experimental
+  kit variants only).
 - `scripts/fit.py` and `scripts/holdout_check.py` take `--cells` for a cells directory, and
   `dirt.model.load` takes the uniform-guess table's path.
 - Tests: `uv run pytest` (`tests/test_custom.py`).

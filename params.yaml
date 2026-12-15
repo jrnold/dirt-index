@@ -4,10 +4,6 @@
 local:
   kit: ~/data/decision-index/kit
   kit_work: ~/data/decision-index/work
-# How the four benchmarks scored with their own units enter the cells (src/dirt/scoring/custom.py):
-# brier, log or kit (and the variants kit_c, brier_oh and log_oh).
-custom:
-  loss: brier
 fit:
   seed: 1
   draws: 1000

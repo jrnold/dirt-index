@@ -74,7 +74,7 @@ stages:
       - data/scores_custom
 
   cells:
-    cmd: uv run --frozen python scripts/build_cells.py --custom-loss ${custom.loss}
+    cmd: uv run --frozen python scripts/build_cells.py
     deps:
       - data/scores
       - data/scores_custom
@@ -83,8 +83,9 @@ stages:
       - src/dirt/board.py
       - scripts/build_cells.py
       - requirements.lock
+    # each benchmark's scoring method
     params:
-      - custom
+      - scoring.toml:
     outs:
       - data/cells
 

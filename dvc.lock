@@ -32,9 +32,9 @@ stages:
       size: 3609
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         fit:
@@ -78,9 +78,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         holdout:
@@ -124,9 +124,9 @@ stages:
       size: 4720
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         boot:
@@ -156,9 +156,9 @@ stages:
       size: 4720
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         boot:
@@ -186,9 +186,9 @@ stages:
       size: 7816
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         domain_fit:
@@ -225,9 +225,9 @@ stages:
       size: 3609
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         coverage:
@@ -276,9 +276,9 @@ stages:
       size: 20652
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         validation:
@@ -358,9 +358,9 @@ stages:
       size: 182951
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         site:
@@ -427,8 +427,8 @@ stages:
       nfiles: 4
     - path: scripts/run_local_models.py
       hash: md5
-      md5: 72b6c0b33b1551a4727ed47b73642ae5
-      size: 6657
+      md5: b780cebb9ee26faaea4d1c644bd922cc
+      size: 6745
     outs:
     - path: data/local_runs
       hash: md5
@@ -467,17 +467,17 @@ stages:
       size: 2641
     - path: src/dirt/scoring
       hash: md5
-      md5: 549b28e8f86676bc7c49a26cbb1acd89.dir
-      size: 53758
-      nfiles: 5
+      md5: 2a5aa17a6a80b80f41d6f6698a6959da.dir
+      size: 63722
+      nfiles: 6
     outs:
     - path: data/scores
       hash: md5
-      md5: 70d128a66d218c939a839bef32f6cb8a.dir
-      size: 610589995
+      md5: e27d89e043e8331beacdc2a487d0f80e.dir
+      size: 1190692583
       nfiles: 2
   cells:
-    cmd: uv run --frozen python scripts/build_cells.py --custom-loss brier
+    cmd: uv run --frozen python scripts/build_cells.py
     deps:
     - path: data/raw/runs.csv
       hash: md5
@@ -485,8 +485,8 @@ stages:
       size: 35241
     - path: data/scores
       hash: md5
-      md5: 70d128a66d218c939a839bef32f6cb8a.dir
-      size: 610589995
+      md5: e27d89e043e8331beacdc2a487d0f80e.dir
+      size: 1190692583
       nfiles: 2
     - path: data/scores_custom
       hash: md5
@@ -499,21 +499,21 @@ stages:
       size: 25657
     - path: scripts/build_cells.py
       hash: md5
-      md5: 52f5279e3d0223cb37ab41480cebd773
-      size: 7355
+      md5: 844504dc1b80943b1f5c1ad9fd3d6fe4
+      size: 8439
     - path: src/dirt/board.py
       hash: md5
       md5: 26042bb9129e67e64fdc94141b5d709b
       size: 4032
     - path: src/dirt/scoring
       hash: md5
-      md5: 549b28e8f86676bc7c49a26cbb1acd89.dir
-      size: 53758
-      nfiles: 5
+      md5: 2a5aa17a6a80b80f41d6f6698a6959da.dir
+      size: 63722
+      nfiles: 6
     params:
-      params.yaml:
-        custom:
-          loss: brier
+      scoring.toml:
+        benchmarks: {}
+        default: brier
     outs:
     - path: data/cells
       hash: md5
@@ -554,9 +554,9 @@ stages:
       size: 13488
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         fit_checks:
@@ -593,9 +593,9 @@ stages:
       size: 11961
     - path: src/dirt
       hash: md5
-      md5: 82cb0040c52a5b27f773100d6eff2f54.dir
-      size: 72970
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       params.yaml:
         residuals:
@@ -655,9 +655,9 @@ stages:
       size: 3758
     - path: src/dirt/scoring
       hash: md5
-      md5: 549b28e8f86676bc7c49a26cbb1acd89.dir
-      size: 53758
-      nfiles: 5
+      md5: 2a5aa17a6a80b80f41d6f6698a6959da.dir
+      size: 63722
+      nfiles: 6
     outs:
     - path: data/scores_custom
       hash: md5

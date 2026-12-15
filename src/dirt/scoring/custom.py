@@ -2,7 +2,9 @@
 
 BRIGHT, ToolRet, ChessBench and Habermas.
 
-score.py skips these, because a proper score against one label would misread them. Here each gets a
+score.py skips these, because a proper score against one label would misread them. The loss
+families below are the scoring methods these benchmarks can take (dirt.scoring.methods), chosen per
+benchmark in scoring.toml. Here each gets a
 scoring unit and labels that fit what it asks, and is scored from the models' stated probabilities
 with three families of losses. Every loss is reported per item together with the same loss for a
 uniform guess.
@@ -59,6 +61,7 @@ import polars as pl
 from scipy.optimize import minimize_scalar
 from scipy.special import expit, logit
 
+from dirt.scoring.methods import METHODS, to_unit
 from dirt.scoring.proper import IDENTITY, PRIOR_SD, apply_map, fit_map
 from dirt.scoring.score import N_FOLDS, _hash, kept_questions, thin_cells
 from dirt.scoring.suite import run_id
@@ -68,9 +71,10 @@ N_BOOT = 4000  # panel resamples for the Habermas label
 NDCG_K = 10
 CATALOG = {"36": "BRIGHT", "2": "ToolRet", "31": "ChessBench", "50": "Habermas Machine"}
 TYPES = {"retrieval_ranking", "chess_reference_value", "human_group_rank"}
-LOSSES = ("brier", "log", "kit", "kit_c", "brier_oh", "log_oh")
-LOG_LOSSES = ("log", "log_oh")
-RECAL = ("brier", "log", "brier_oh", "log_oh")  # proper losses, with a recalibrated value
+# the scoring methods (dirt.scoring.methods) for these benchmarks; RECAL: the proper ones, which
+# get a value after recalibration
+LOSSES = tuple(m.name for m in METHODS.values() if "retrieval" in m.kinds)
+RECAL = tuple(x for x in LOSSES if METHODS[x].proper)
 RETRIEVAL = ("di:BRIGHT", "di:ToolRet")
 
 
@@ -525,19 +529,6 @@ def with_recalibrated(scores: pl.DataFrame, scores_r: pl.DataFrame) -> pl.DataFr
 # ---------------------------------------------------------------- cells
 
 
-def to_unit(loss: str, mean: pl.Expr) -> pl.Expr:
-    """A cell's mean loss as y on [0, 1], lower better.
-
-    The Brier score / 2, 1 - the geometric mean probability on the outcome (log losses), or
-    1 - the kit metric (the loss is already 1 - metric).
-    """
-    if loss in LOG_LOSSES:
-        return 1 - (-mean).exp()
-    if loss.startswith("brier"):
-        return mean / 2
-    return mean
-
-
 def cells(scores: pl.DataFrame, loss: str, u: pl.DataFrame | None = None) -> pl.DataFrame:
     """Per (model, benchmark) cells for one loss family, in the index's cell columns.
 
@@ -571,9 +562,10 @@ def cells(scores: pl.DataFrame, loss: str, u: pl.DataFrame | None = None) -> pl.
     )
     y, yu = to_unit(loss, pl.col("m")), pl.col("U") / 2
     yr = to_unit(loss, pl.col("mr").cast(pl.Float64))
-    if loss in LOG_LOSSES:
+    unit = METHODS[loss].unit
+    if unit == "log":
         se_y = (-pl.col("m")).exp() * pl.col("se_m")
-    elif loss.startswith("brier"):
+    elif unit == "brier":
         se_y = pl.col("se_m") / 2
     else:
         se_y = pl.col("se_m")
@@ -598,7 +590,8 @@ def cell_stats(scores: pl.DataFrame, loss: str, key: list[str]) -> pl.DataFrame:
     parallel group sums don't keep them.
     """
     lr = f"{loss}_r"
-    cols = [loss, "kit", *([lr] if lr in scores.columns else [])]
+    # dict.fromkeys: the kit method's loss is also the accuracy's column
+    cols = list(dict.fromkeys([loss, "kit", *([lr] if lr in scores.columns else [])]))
     s = scores.select(*key, "case_id", "item_id", *cols).sort(*key, "case_id", "item_id")
     rows = []
     for k, g in s.group_by(key, maintain_order=True):
@@ -653,20 +646,33 @@ def uniform(scores: pl.DataFrame, loss: str) -> pl.DataFrame:
 
 
 def build_cells(
-    scores: pl.DataFrame, loss: str, n_models: int
+    scores: pl.DataFrame, loss: str | Mapping[str, str], n_models: int
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Cells and uniform-guess references for one loss family, with the index's coverage rules.
+    """Cells and uniform-guess references, with the index's coverage rules.
 
-    Units kept: those at least MIN_SHARE of the models answered; cells under MIN_COVERAGE of their
-    benchmark's kept units are dropped (score.py's rules for the other benchmarks).
+    loss is one method for every benchmark in scores, or a method per benchmark id (each benchmark
+    in scores needs one). Units kept: those at least MIN_SHARE of the models answered; cells under
+    MIN_COVERAGE of their benchmark's kept units are dropped (score.py's rules for the other
+    benchmarks).
     """
+    bids = sorted(scores["benchmark_id"].unique().to_list())
+    by = dict.fromkeys(bids, loss) if isinstance(loss, str) else dict(loss)
+    missing = [b for b in bids if b not in by]
+    if missing:
+        raise ValueError(f"no scoring method for {missing}")
     counts = scores.group_by("benchmark_id", "item_id").agg(m=pl.len())
     kept = kept_questions(counts, n_models)
     s = scores.join(kept.select("item_id"), on="item_id", how="semi")
     n = s.group_by("model_id", "benchmark_id").agg(n=pl.len())
     thin = thin_cells(n, kept)
-    u = uniform(s, loss)
-    c = cells(s, loss, u).join(
+    cs: list[pl.DataFrame] = []
+    us: list[pl.DataFrame] = []
+    for name in sorted({by[b] for b in bids}):
+        sb = s.filter(pl.col("benchmark_id").is_in([b for b in bids if by[b] == name]))
+        u = uniform(sb, name)
+        cs.append(cells(sb, name, u))
+        us.append(u)
+    c = pl.concat(cs).join(
         thin.select("model_id", "benchmark_id"), on=["model_id", "benchmark_id"], how="anti"
     )
-    return c.sort("benchmark_id", "model_id"), u.sort("benchmark_id")
+    return c.sort("benchmark_id", "model_id"), pl.concat(us).sort("benchmark_id")

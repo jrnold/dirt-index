@@ -1,0 +1,12 @@
+# How each benchmark is scored: its scoring method (src/dirt/scoring/methods.py lists them, the
+# kinds of benchmark each can score, and how each becomes the index's y on [0, 1]).
+#
+# `default` applies to every benchmark; `[benchmarks]` overrides it for one, by benchmark id
+# (as in data/cells/cells.parquet, e.g. "di:ChessBench"). score.py's benchmarks take brier or log;
+# BRIGHT, ToolRet, ChessBench and Habermas Machine also take brier_oh, log_oh, kit and kit_c.
+# The `cells` stage refuses an override for a benchmark it doesn't build, or a method that can't
+# score the benchmark.
+
+default = "brier"
+
+[benchmarks]

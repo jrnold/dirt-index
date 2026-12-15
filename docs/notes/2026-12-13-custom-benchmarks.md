@@ -8,8 +8,9 @@ keeps one scoring rule across the index. Index 0.4 has 38 benchmarks.
 Why proper scores and not the benchmarks' own metrics, in general and for these four:
 `2026-12-14-proper-scores-vs-task-losses.md`.
 
-Code: `src/dirt/scoring/custom.py` (units, labels, losses), stage `score-custom`, parameter
-`custom.loss`. Comparison: `src/dirt_experimental/custom_benchmarks.py`, stages `custom-*` in
+Code: `src/dirt/scoring/custom.py` (units, labels, losses), stage `score-custom`, and each
+benchmark's scoring method in `scoring.toml` (`src/dirt/scoring/methods.py`; this note predates it
+and calls the method the loss family, which was one `custom.loss` for all four). Comparison: `src/dirt_experimental/custom_benchmarks.py`, stages `custom-*` in
 `experimental/dvc.yaml`, outputs in `data/experimental/custom_benchmarks/`.
 
 ## What each benchmark asks and what the models return

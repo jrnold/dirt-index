@@ -19,8 +19,10 @@ s_tau ~ HalfNormal(1).
 Brier skill is measured against the uniform guess (1/K on every option): ss = 1 - BS / C_b.
 
 BRIGHT, ToolRet, ChessBench and Habermas are scored with their own units and labels
-(dirt.scoring.custom, chosen by the `custom.loss` parameter), and enter as the same y on [0, 1]
-with their uniform guess's y as C_b / W. With the default, brier, y is still a Brier score / 2:
+(dirt.scoring.custom), and enter as the same y on [0, 1] with their uniform guess's y as C_b / W.
+Each benchmark's scoring method is set in scoring.toml (dirt.scoring.methods); every method gives y
+on [0, 1], so the curve and likelihood don't depend on it. With brier, the default, y is a Brier
+score / 2:
 for retrieval, of the probabilities that each candidate is relevant given how many are, as the
 stated P(relevant) imply; for ChessBench, against the tied best moves; for Habermas, against the
 share of resampled panels choosing each statement. The other families put the log loss (as 1 -
