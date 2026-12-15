@@ -1,0 +1,322 @@
+{
+  "name": "custom_benchmarks",
+  "title": "Adding BRIGHT, ToolRet, ChessBench and Habermas",
+  "issue": "JRN-700",
+  "passed": true,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "none index: max R-hat": {
+      "value": 1.0051223667256932,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "none index: min bulk ESS": {
+      "value": 909.6081509663675,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "none index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "none holdout: max R-hat": {
+      "value": 1.0049918109360165,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "none holdout: min bulk ESS": {
+      "value": 816.3032664174077,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "none holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "none: held-out 90% coverage (651 cells)": {
+      "value": 0.9124423963133641,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    },
+    "brier index: max R-hat": {
+      "value": 1.0072746303250515,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "brier index: min bulk ESS": {
+      "value": 1029.537026674996,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "brier index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "brier holdout: max R-hat": {
+      "value": 1.0062982724317133,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "brier holdout: min bulk ESS": {
+      "value": 1040.12994904644,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "brier holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "brier: held-out 90% coverage (739 cells)": {
+      "value": 0.9106901217861976,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    },
+    "log index: max R-hat": {
+      "value": 1.0057294735639903,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "log index: min bulk ESS": {
+      "value": 823.9041414819783,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "log index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "log holdout: max R-hat": {
+      "value": 1.009224312585178,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "log holdout: min bulk ESS": {
+      "value": 754.9767232460683,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "log holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "log: held-out 90% coverage (739 cells)": {
+      "value": 0.9106901217861976,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    },
+    "brier_oh index: max R-hat": {
+      "value": 1.0059513911558018,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "brier_oh index: min bulk ESS": {
+      "value": 760.888314295458,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "brier_oh index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "brier_oh holdout: max R-hat": {
+      "value": 1.0088316258026226,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "brier_oh holdout: min bulk ESS": {
+      "value": 1086.963928192177,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "brier_oh holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "brier_oh: held-out 90% coverage (739 cells)": {
+      "value": 0.912043301759134,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    },
+    "log_oh index: max R-hat": {
+      "value": 1.0068644656283963,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "log_oh index: min bulk ESS": {
+      "value": 968.2294297923256,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "log_oh index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "log_oh holdout: max R-hat": {
+      "value": 1.0079689044406364,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "log_oh holdout: min bulk ESS": {
+      "value": 995.4292865927956,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "log_oh holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "log_oh: held-out 90% coverage (739 cells)": {
+      "value": 0.912043301759134,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    },
+    "kit index: max R-hat": {
+      "value": 1.0065069447631612,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "kit index: min bulk ESS": {
+      "value": 838.097840872769,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "kit index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "kit holdout: max R-hat": {
+      "value": 1.0057550511300772,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "kit holdout: min bulk ESS": {
+      "value": 959.6535308900122,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "kit holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "kit: held-out 90% coverage (739 cells)": {
+      "value": 0.9161028416779432,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    },
+    "kit_c index: max R-hat": {
+      "value": 1.0074697185576946,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "kit_c index: min bulk ESS": {
+      "value": 884.4718982392743,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "kit_c index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "kit_c holdout: max R-hat": {
+      "value": 1.0072728177044585,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "kit_c holdout: min bulk ESS": {
+      "value": 885.4413792845293,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "kit_c holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "kit_c: held-out 90% coverage (739 cells)": {
+      "value": 0.9133964817320703,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    }
+  },
+  "metrics": {
+    "capability_r": {
+      "brier": 0.9996065154985813,
+      "log": 0.9995794591622446,
+      "brier_oh": 0.9995931492466533,
+      "log_oh": 0.9995692179771538,
+      "kit": 0.9991722714293466,
+      "kit_c": 0.9992523533128571
+    },
+    "max_rank_move": {
+      "brier": 7,
+      "log": 7,
+      "brier_oh": 7,
+      "log_oh": 7,
+      "kit": 9,
+      "kit_c": 9
+    },
+    "top10_kept": {
+      "brier": 10,
+      "log": 10,
+      "brier_oh": 10,
+      "log_oh": 10,
+      "kit": 10,
+      "kit_c": 10
+    },
+    "board_min_r": 0.9604767672416019
+  },
+  "inputs": {
+    "data/experimental/custom_benchmarks/compare/models.parquet": "21216c8df5e56c536f5da25bfe74e256",
+    "data/experimental/custom_benchmarks/compare/benchmarks.parquet": "a37f8d45fbb4fe758174e99a79109599",
+    "data/experimental/custom_benchmarks/compare/areas.parquet": "cfed9e5499283d6993c324e19779e06b",
+    "data/experimental/custom_benchmarks/compare/holdout.parquet": "bf22ba1aad20b5476f39d47a88e3f3ac",
+    "data/experimental/custom_benchmarks/compare/cell_corr.parquet": "8fa1ee44d8b87ef3bb62d9bdacacdd16",
+    "data/experimental/custom_benchmarks/compare/reliability.parquet": "4f1398498d3549497fe9bafa764f0199",
+    "data/experimental/custom_benchmarks/compare/board.parquet": "4dbc6bfc343e8cddcf15414cc1a7bf13",
+    "data/experimental/custom_benchmarks/none/index.nc": "88440f0873d7eca0687ea8dea032ed8d",
+    "data/experimental/custom_benchmarks/none/index_summary.parquet": "94cdb52d3f8184649ec5b2b1feceb205",
+    "data/experimental/custom_benchmarks/none/holdout.nc": "248ae1fd45ae823a3865085bf3441745",
+    "data/experimental/custom_benchmarks/none/holdout_summary.parquet": "090b8f12191f3904409ae92090033396",
+    "data/experimental/custom_benchmarks/brier/index.nc": "249611a7d0db2cc0857a3ac0164f0164",
+    "data/experimental/custom_benchmarks/brier/index_summary.parquet": "bd4fe2a2ccda7c6688483f9ab7490216",
+    "data/experimental/custom_benchmarks/brier/holdout.nc": "0803f382fed1a08327f4c87cbe66bdf7",
+    "data/experimental/custom_benchmarks/brier/holdout_summary.parquet": "39f28c53e4fddc2dff0a196915cd64bd",
+    "data/experimental/custom_benchmarks/log/index.nc": "0406693a39a523a9c3e162d262242d51",
+    "data/experimental/custom_benchmarks/log/index_summary.parquet": "e74bad90944dc1219bd887ece0f4ffc5",
+    "data/experimental/custom_benchmarks/log/holdout.nc": "591751f904b0bc5be45e3b8496154eb9",
+    "data/experimental/custom_benchmarks/log/holdout_summary.parquet": "85819bb4ee4499505d94045e5cc3cfc9",
+    "data/experimental/custom_benchmarks/brier_oh/index.nc": "d36bbbe4871cd926566a1a1e6549e2ea",
+    "data/experimental/custom_benchmarks/brier_oh/index_summary.parquet": "351797931c8913b88214d3c3e8499202",
+    "data/experimental/custom_benchmarks/brier_oh/holdout.nc": "ff21f9e6983e092c879c3d437d84e867",
+    "data/experimental/custom_benchmarks/brier_oh/holdout_summary.parquet": "51e368fd9f8fd6654c30202540b71e7f",
+    "data/experimental/custom_benchmarks/log_oh/index.nc": "e800d70ba75d591abbcf930d42e1df44",
+    "data/experimental/custom_benchmarks/log_oh/index_summary.parquet": "ad4847639787bca3ca92cfb6ddb51dd2",
+    "data/experimental/custom_benchmarks/log_oh/holdout.nc": "bed1c07422f9d7463e34351fbbd125a3",
+    "data/experimental/custom_benchmarks/log_oh/holdout_summary.parquet": "237411bde87bcab9b490fbec32765fc1",
+    "data/experimental/custom_benchmarks/kit/index.nc": "08ff73430c61e25cb619a3ac0b7c815c",
+    "data/experimental/custom_benchmarks/kit/index_summary.parquet": "062131767c14a279d6e27e56480fb51e",
+    "data/experimental/custom_benchmarks/kit/holdout.nc": "d0900c05347c51d7afbb6d2fcf986671",
+    "data/experimental/custom_benchmarks/kit/holdout_summary.parquet": "a098e277e36dfb6d54b3e79ac74c7d45",
+    "data/experimental/custom_benchmarks/kit_c/index.nc": "db7e7ef251904a26295f337ea7f6cc27",
+    "data/experimental/custom_benchmarks/kit_c/index_summary.parquet": "dca327586af039c009103aca794f3f61",
+    "data/experimental/custom_benchmarks/kit_c/holdout.nc": "c6e1fb63d8c77c1fda6388aa232f2d6d",
+    "data/experimental/custom_benchmarks/kit_c/holdout_summary.parquet": "424313b555c564a4621eba8cf686cc9e"
+  }
+}

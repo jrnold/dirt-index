@@ -30,16 +30,21 @@ Parallel analysis compares the eigenvalues of the benchmark correlations with th
 data with each column shuffled. Cross-validation holds out 20% of the cells at a time and asks
 which rank of matrix predicts them best.
 
+<!-- generated:dimensions/ranks -->
 | Rank | Eigenvalue | Shuffled 95th pct. | Share of variance | Held-out MSE (z units) |
 |---|---|---|---|---|
-| 1 | 18.9 | 2.0 | 56% | 0.47 |
-| 2 | 3.3 | 1.9 | 10% | 0.41 |
-| 3 | 2.2 | 1.8 | 7% | 0.38 |
-| 4 | 1.3 | 1.7 | 4% | 0.37 |
-| 5 | 0.9 | 1.6 | 3% | 0.43 |
+| 1 | 18.9 | 2.1 | 55% | 0.48 |
+| 2 | 3.3 | 1.9 | 10% | 0.42 |
+| 3 | 2.2 | 1.8 | 6% | 0.38 |
+| 4 | 1.3 | 1.7 | 4% | 0.39 |
+| 5 | 1.0 | 1.6 | 3% | 0.54 |
+<!-- /generated -->
 
-Parallel analysis keeps three factors. Cross-validation is lowest at rank 4, but rank 3 is
-within one standard error (0.013), so the data support three.
+Parallel analysis keeps three factors, and cross-validation is lowest at rank 3 (rank 4 is within
+one standard error, 0.014), so the data support three. The table is generated from
+`experimental/summaries/dimensions/summary.md`; the stage outputs it reads were rebuilt after this
+note was first written (the earlier run had cross-validation lowest at rank 4) and are from the
+34-benchmark cells of index 0.3.
 
 Three checks then asked whether each factor is a capability:
 

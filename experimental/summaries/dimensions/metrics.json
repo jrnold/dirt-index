@@ -1,0 +1,9 @@
+{
+  "checks_passed": 0,
+  "checks_failed": 1,
+  "parallel_analysis_factors": 3,
+  "cv_best_rank": 3,
+  "cv_best_mse_se": 0.014170052843332266,
+  "cv_smallest_rank_within_1se": 3,
+  "first_factor_share": 0.5549168557888455
+}

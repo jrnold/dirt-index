@@ -283,3 +283,343 @@ stages:
       - data/experimental/custom_benchmarks/compare/chess_models.parquet
       - data/experimental/custom_benchmarks/compare/retrieval_levels.parquet
       - data/experimental/custom_benchmarks/compare/board.parquet
+
+  # The index with every benchmark scored by the Decision Index's own metric (accuracy, F1,
+  # nDCG@10 and so on, computed by the kit's code), not the Brier score (JRN-719).
+  board-score:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.board_metrics score
+      && uv run --frozen --group experimental python -m dirt_experimental.board_metrics board
+    deps:
+      - data/suite
+      - data/runs
+      - data/local_runs
+      - data/raw/runs.csv
+      - data/raw/kit/index-0.3.json
+      - scripts/score.py
+      - src/dirt_experimental/board_metrics.py
+      - experimental/requirements.lock
+    params:
+      - params.yaml:
+          - local.kit
+    outs:
+      - data/experimental/board_metrics/scores.parquet
+      - data/experimental/board_metrics/board_check.parquet
+
+  board-cells:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.board_metrics cells
+    deps:
+      - data/experimental/board_metrics/scores.parquet
+      - data/raw/kit/index-0.3.json
+      - src/dirt_experimental/board_metrics.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/board_metrics/cells/cells.parquet
+      - data/experimental/board_metrics/cells/uniform_brier.parquet
+
+  board-fit:
+    wdir: ..
+    cmd: >-
+      uv run --frozen python scripts/fit.py --cells data/experimental/board_metrics/cells
+      --out data/experimental/board_metrics/index --seed ${board_metrics.index.seed}
+      --draws ${board_metrics.index.draws} --tune ${board_metrics.index.tune}
+      && uv run --frozen python scripts/fit.py --cells data/experimental/board_metrics/cells
+      --out data/experimental/board_metrics/holdout
+      --holdout ${board_metrics.holdout.share} --seed ${board_metrics.holdout.seed}
+      --draws ${board_metrics.holdout.draws} --tune ${board_metrics.holdout.tune}
+      && uv run --frozen python scripts/holdout_check.py
+      --cells data/experimental/board_metrics/cells
+      --fit data/experimental/board_metrics/holdout.nc
+      --out data/experimental/board_metrics/holdout_cells.parquet
+    deps:
+      - data/experimental/board_metrics/cells/cells.parquet
+      - data/experimental/board_metrics/cells/uniform_brier.parquet
+      - src/dirt
+      - scripts/fit.py
+      - scripts/holdout_check.py
+      - experimental/requirements.lock
+    params:
+      - experimental/params.yaml:
+          - board_metrics.index
+          - board_metrics.holdout
+    outs:
+      - data/experimental/board_metrics/index.nc
+      - data/experimental/board_metrics/index_summary.parquet
+      - data/experimental/board_metrics/index_train.npy
+      - data/experimental/board_metrics/holdout.nc
+      - data/experimental/board_metrics/holdout_summary.parquet
+      - data/experimental/board_metrics/holdout_train.npy
+      - data/experimental/board_metrics/holdout_cells.parquet
+
+  board-compare:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.board_metrics compare
+    deps:
+      - data/experimental/board_metrics/index.nc
+      - data/experimental/board_metrics/holdout_cells.parquet
+      - data/fits/index.nc
+      - data/cells
+      - src/dirt
+      - src/dirt_experimental/board_metrics.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/board_metrics/compare/models.parquet
+      - data/experimental/board_metrics/compare/benchmarks.parquet
+      - data/experimental/board_metrics/compare/areas.parquet
+      - data/experimental/board_metrics/compare/holdout.parquet
+
+  # The index with every benchmark scored by the log score, under several floors and a mixture
+  # with the uniform guess, instead of the Brier score (JRN-720).
+  log-score:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.log_scores score
+    deps:
+      - data/scores
+      - data/runs
+      - data/local_runs
+      - data/raw/runs.csv
+      - scripts/score.py
+      - src/dirt/scoring
+      - src/dirt_experimental/log_scores.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/log_scores/case_sums.parquet
+
+  log-cells:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.log_scores cells
+    deps:
+      - data/experimental/log_scores/case_sums.parquet
+      - data/scores
+      - data/scores_custom
+      - data/raw/runs.csv
+      - src/dirt/scoring
+      - src/dirt_experimental/log_scores.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/log_scores/log
+      - data/experimental/log_scores/log_f4
+      - data/experimental/log_scores/log_f2
+      - data/experimental/log_scores/log_mix
+      - data/experimental/log_scores/log_oh
+
+  log-fit:
+    foreach: ${log_scores.variants}
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen python scripts/fit.py --cells data/experimental/log_scores/${item}
+        --out data/experimental/log_scores/fits/${item}/index --seed ${log_scores.index.seed}
+        --draws ${log_scores.index.draws} --tune ${log_scores.index.tune}
+        && uv run --frozen python scripts/fit.py --cells data/experimental/log_scores/${item}
+        --out data/experimental/log_scores/fits/${item}/holdout
+        --holdout ${log_scores.holdout.share} --seed ${log_scores.holdout.seed}
+        --draws ${log_scores.holdout.draws} --tune ${log_scores.holdout.tune}
+        && uv run --frozen python scripts/holdout_check.py
+        --cells data/experimental/log_scores/${item}
+        --fit data/experimental/log_scores/fits/${item}/holdout.nc
+        --out data/experimental/log_scores/fits/${item}/holdout_cells.parquet
+      deps:
+        - data/experimental/log_scores/${item}
+        - src/dirt
+        - scripts/fit.py
+        - scripts/holdout_check.py
+        - experimental/requirements.lock
+      params:
+        - experimental/params.yaml:
+            - log_scores.index
+            - log_scores.holdout
+      outs:
+        - data/experimental/log_scores/fits/${item}
+
+  log-compare:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.log_scores compare
+    deps:
+      - data/experimental/log_scores/fits
+      - data/fits/index.nc
+      - data/cells
+      - src/dirt
+      - src/dirt_experimental/log_scores.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/log_scores/compare
+
+  # Each investigation's saved summary (src/dirt_experimental/summary.py): its checks, headline
+  # numbers and tables, from the outputs above, written to experimental/summaries/<name>/ and kept
+  # in git (cache: false). They read saved outputs only; domain_factors computes its fits' R-hat
+  # (about two minutes). Then `python -m dirt_experimental.summary notes` copies the tables into
+  # the notes' generated blocks (tests/test_summaries.py checks they agree).
+  summarize-log_scores:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary run log_scores
+    deps:
+      - data/experimental/log_scores/log
+      - data/experimental/log_scores/log_f4
+      - data/experimental/log_scores/log_f2
+      - data/experimental/log_scores/log_mix
+      - data/experimental/log_scores/log_oh
+      - data/experimental/log_scores/fits
+      - data/experimental/log_scores/compare
+      - data/experimental/board_metrics/compare/models.parquet
+      - data/experimental/board_metrics/index.nc
+      - data/experimental/board_metrics/index_summary.parquet
+      - data/experimental/board_metrics/holdout_cells.parquet
+      - data/fits/index.nc
+      - data/fits/index_summary.parquet
+      - data/checks/holdout.parquet
+      - data/cells
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/log_scores.py
+      - src/dirt_experimental/log_scores.py
+      - src/dirt_experimental/board_metrics.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/log_scores/summary.md:
+          cache: false
+      - experimental/summaries/log_scores/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/log_scores/metrics.json:
+          cache: false
+
+  summarize-board_metrics:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary run board_metrics
+    deps:
+      - data/experimental/board_metrics/scores.parquet
+      - data/experimental/board_metrics/cells/cells.parquet
+      - data/experimental/board_metrics/index.nc
+      - data/experimental/board_metrics/index_summary.parquet
+      - data/experimental/board_metrics/holdout.nc
+      - data/experimental/board_metrics/holdout_summary.parquet
+      - data/experimental/board_metrics/holdout_cells.parquet
+      - data/experimental/board_metrics/compare/models.parquet
+      - data/experimental/board_metrics/compare/benchmarks.parquet
+      - data/experimental/board_metrics/compare/areas.parquet
+      - data/experimental/board_metrics/compare/holdout.parquet
+      - data/fits/index.nc
+      - data/fits/index_summary.parquet
+      - data/checks/holdout.parquet
+      - data/raw/runs.csv
+      - data/raw/kit
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/board_metrics.py
+      - src/dirt_experimental/board_metrics.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/board_metrics/summary.md:
+          cache: false
+      - experimental/summaries/board_metrics/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/board_metrics/metrics.json:
+          cache: false
+
+  summarize-custom_benchmarks:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m dirt_experimental.summary run
+      custom_benchmarks
+    deps:
+      - data/experimental/custom_benchmarks/none
+      - data/experimental/custom_benchmarks/brier
+      - data/experimental/custom_benchmarks/log
+      - data/experimental/custom_benchmarks/kit
+      - data/experimental/custom_benchmarks/kit_c
+      - data/experimental/custom_benchmarks/brier_oh
+      - data/experimental/custom_benchmarks/log_oh
+      - data/experimental/custom_benchmarks/compare
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/custom_benchmarks.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/custom_benchmarks/summary.md:
+          cache: false
+      - experimental/summaries/custom_benchmarks/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/custom_benchmarks/metrics.json:
+          cache: false
+
+  summarize-domain_factors:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m dirt_experimental.summary run
+      domain_factors
+    deps:
+      - data/experimental/domain_factors/fits
+      - data/experimental/domain_factors/compare/elpd.parquet
+      - data/experimental/domain_factors/compare/elpd_diffs.parquet
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/domain_factors.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/domain_factors/summary.md:
+          cache: false
+      - experimental/summaries/domain_factors/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/domain_factors/metrics.json:
+          cache: false
+
+  summarize-dimensions:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary run dimensions
+    deps:
+      - data/experimental/dimensions
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/dimensions.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/dimensions/summary.md:
+          cache: false
+      - experimental/summaries/dimensions/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/dimensions/metrics.json:
+          cache: false
+
+  summarize-kit_exclusions:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m dirt_experimental.summary run
+      kit_exclusions
+    deps:
+      - data/experimental/archive/kit_exclusions
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/kit_exclusions.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/kit_exclusions/summary.md:
+          cache: false
+      - experimental/summaries/kit_exclusions/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/kit_exclusions/metrics.json:
+          cache: false
+
+  # The register: experimental/README.md, from experiments.yaml and the summaries.
+  summaries-readme:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary register
+    deps:
+      - experimental/experiments.yaml
+      - experimental/summaries/log_scores/summary.json
+      - experimental/summaries/board_metrics/summary.json
+      - experimental/summaries/custom_benchmarks/summary.json
+      - experimental/summaries/domain_factors/summary.json
+      - experimental/summaries/dimensions/summary.json
+      - experimental/summaries/kit_exclusions/summary.json
+      - src/dirt_experimental/summary.py
+      - experimental/requirements.lock
+    outs:
+      - experimental/README.md:
+          cache: false

@@ -1,0 +1,29 @@
+{
+  "checks_passed": 50,
+  "checks_failed": 0,
+  "capability_r": {
+    "brier": 0.9996065154985813,
+    "log": 0.9995794591622446,
+    "brier_oh": 0.9995931492466533,
+    "log_oh": 0.9995692179771538,
+    "kit": 0.9991722714293466,
+    "kit_c": 0.9992523533128571
+  },
+  "max_rank_move": {
+    "brier": 7,
+    "log": 7,
+    "brier_oh": 7,
+    "log_oh": 7,
+    "kit": 9,
+    "kit_c": 9
+  },
+  "top10_kept": {
+    "brier": 10,
+    "log": 10,
+    "brier_oh": 10,
+    "log_oh": 10,
+    "kit": 10,
+    "kit_c": 10
+  },
+  "board_min_r": 0.9604767672416019
+}

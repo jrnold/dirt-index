@@ -1,0 +1,25 @@
+{
+  "name": "dimensions",
+  "title": "How many capabilities the index measures",
+  "issue": null,
+  "passed": false,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 2.0,
+      "rule": "== 0",
+      "passed": false
+    }
+  },
+  "metrics": {
+    "parallel_analysis_factors": 3,
+    "cv_best_rank": 3,
+    "cv_best_mse_se": 0.014170052843332266,
+    "cv_smallest_rank_within_1se": 3,
+    "first_factor_share": 0.5549168557888455
+  },
+  "inputs": {
+    "data/experimental/dimensions/eigen.parquet": "257f402e6aa1c2baf73d2942968b8dce.dir (data/experimental/dimensions)",
+    "data/experimental/dimensions/cv_rank.parquet": "257f402e6aa1c2baf73d2942968b8dce.dir (data/experimental/dimensions)",
+    "data/experimental/dimensions/loadings_k3.parquet": "257f402e6aa1c2baf73d2942968b8dce.dir (data/experimental/dimensions)"
+  }
+}

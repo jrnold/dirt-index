@@ -176,18 +176,26 @@ By number of options (median per benchmark):
 
 So switching ChessBench alone would need a per-benchmark rule; one rule for the index is easier to
 defend. The choice is Brier everywhere (bounded, robust, not local with many options) or log
-everywhere (local, unbounded). Decide after fitting the full index under the log score:
-JRN-720. If it matches the Brier index as closely as the four's variants did, keep Brier
-everywhere, ChessBench included; if not, where it differs is the evidence.
+everywhere (local, unbounded). JRN-720 fitted the full index under the log score (next section):
+it differs from the Brier index mainly in how it treats near-certain misses, and only by an amount
+the floor sets. Locality raised ChessBench's discrimination (α 0.05 → 0.24) but left its influence
+under 1%. So Brier stays everywhere, ChessBench included.
 
-## Open experiments
+## Experiments: the board's metrics and log scores
+
+Results are in [2026-12-14-board-metrics-and-log-scores.md](2026-12-14-board-metrics-and-log-scores.md).
 
 - **JRN-719:** the whole index scored with the Decision Index's own metrics (accuracy, case exact
-  accuracy, F1, nDCG@10), improper as they are, to see how much the choice of metric moves the
-  index, influence and domain shares.
-- **JRN-720:** the whole index under the log score, with probability floors of 10⁻⁶, 10⁻⁴ and 10⁻²,
-  and a mixture-smoothed log score, log((1 − δ) p + δ / K), which is bounded (worst case log(K/δ))
-  and stays proper for beliefs above δ / K, unlike clipping.
+  accuracy, F1, nDCG@10).
+- **JRN-720:** the whole index under the log score, with probability floors of 10⁻⁶, 10⁻⁴ and
+  10⁻², and the mixture log((1 − δ) p + δ / K).
+
+The ranking holds under every rule: the top 10 is kept, and capability correlates at 0.96–0.99
+with the Brier index. The models that move are the ones that often state near-certainty and are
+wrong. They rank higher under the board's metrics, which ignore confidence, and lower under the log
+score, by an amount the floor decides (one falls from 115th to 184th at a floor of 10⁻⁶, and to
+144th at 10⁻²). The recommendation is to stay on Brier, the only one of the three that is both
+proper and bounded.
 
 ## Choices for the four
 
@@ -211,7 +219,7 @@ How close each score is to a proper score of the responses themselves:
 
 The log loss on the same forecasts gives the same index (capability r 0.9996 with the baseline in
 every proper variant), so the Brier score was chosen to keep one scoring rule across the index.
-For ChessBench this is under review (see "ChessBench: what is asked" and JRN-720).
+JRN-720 confirmed this for ChessBench too (see "Experiments" above).
 
 Choices forced by the labels:
 
@@ -228,10 +236,12 @@ Choices forced by the labels:
 ## When adding a benchmark
 
 1. Write down what the model states (probabilities over what) and what the labels can identify.
-2. Pick a proper score of those responses against that label: Brier as the default, log if only
-   the probability on the right answer should count (the only local proper score with three or
-   more options). Never a function of that probability other than the log. If the labels force scoring a
-   derived forecast, say which, under what assumption, and what is left unscored.
+2. Pick a proper score of those responses against that label: the Brier score, as for the rest of
+   the index (JRN-720 found no case for switching). If only the probability on the right answer
+   should count, the log score is the only proper choice; use it for the whole index or not at all,
+   with a floor of 10⁻² or the mixture. Never score a function of that probability other than the
+   log. If the labels force scoring a derived forecast, say which, under what assumption, and what
+   is left unscored.
 3. If the benchmark stands for a decision, weight the proper score by the loss of acting optimally
    on p, never by a fixed rule for using p.
 4. Report the benchmark's own metric as a diagnostic and check it against the published board.

@@ -16,6 +16,13 @@ The DIRT Index (Decision IRT Index): code, pipeline and page. See `README.md` fo
   build never runs them. Run them from `experimental/` with `dvc repro --downstream lock`, or
   `dvc repro -s <stage>`; a bare `dvc repro` there would also rebuild the main pipeline. Packages
   used only there go in the `experimental` dependency group.
+- Every experimental investigation ends in a `summarize-<name>` stage
+  (`src/dirt_experimental/summaries/<name>.py`) that writes `experimental/summaries/<name>/`
+  (summary.json, a DVC metrics file, and summary.md; `cache: false`, committed to git), and an
+  entry in `experimental/experiments.yaml` (issue, question, status, verdict, note). The issue's
+  "done when" criteria are checks in the summary. Tables in a note are generated blocks
+  (`python -m dirt_experimental.summary notes`), not typed by hand; `tests/test_summaries.py`
+  fails when they drift.
 
 ## Data (DVC)
 
