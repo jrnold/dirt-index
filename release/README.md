@@ -31,12 +31,13 @@ configs:
 
 # DIRT Index
 
-**Alpha version 0.2, a work in progress:** the method, scores and ranks may change. Changes
-from version 0.1 are in `CHANGELOG.md` at `jrnold/dirt-index`.
+**Alpha version 0.4, a work in progress:** the method, scores and ranks may change. Changes
+from earlier versions are in `CHANGELOG.md` at `jrnold/dirt-index`.
 
-The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from the Brier scores of 184 models on 34 of the 39
+The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from the Brier scores of 184 models on 38
 benchmarks of the [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public
-suite (the five benchmarks the kit's own index leaves out are left out here too). This dataset holds the index, its intervals, the per-benchmark scores it was fitted to,
+suite: every benchmark the kit's own index uses, with PhishNChips split into its choice and
+yes/no questions. This dataset holds the index, its intervals, the per-benchmark scores it was fitted to,
 the fitted benchmark curves, and the posterior draws behind them. The page that presents it, and the code that rebuilds every
 number here from public sources, are at `jrnold/dirt-index`.
 
@@ -70,10 +71,10 @@ and it holds on the reference benchmark only.
 
 Three kinds of 90% interval are given:
 
-- **Posterior:** uncertainty from sampling noise and benchmark noise, given these 34
+- **Posterior:** uncertainty from sampling noise and benchmark noise, given these 38
   benchmarks. Use it to compare models on this suite.
-- **Families:** the 33 benchmark families (the two PhishNChips benchmarks count as one
-  family) get Bayesian bootstrap weights (33 times a flat Dirichlet draw) and the model is
+- **Families:** the 37 benchmark families (the two PhishNChips benchmarks count as one
+  family) get Bayesian bootstrap weights (37 times a flat Dirichlet draw) and the model is
   refitted by MAP, 500 times: the weighted likelihood bootstrap. This counts the luck of which
   benchmarks were included, and approximates the posterior of capability across the population of
   benchmarks the suite is drawn from.
@@ -82,6 +83,18 @@ Three kinds of 90% interval are given:
 Brier scores here are the multi-option Brier score, on a 0 to 2 scale. Brier skill is
 100 × (1 − Brier / uniform-guess Brier): 0 is the uniform guess and 100 is perfect, and it can
 be negative.
+
+The kit scores BRIGHT, ToolRet, ChessBench and Habermas Machine with its own scorers (nDCG@10
+and accuracy), so their Brier scores are built for their labels:
+
+- **BRIGHT and ToolRet** (retrieval): a query's candidates are labeled relevant or not. The
+  Brier score compares each candidate's implied probability of being one of the relevant ones,
+  given how many are relevant, with the relevant candidates.
+- **ChessBench:** Brier score against an even share of the tied best moves.
+- **Habermas Machine:** Brier score against the share of resampled five-person panels in which
+  each statement wins.
+
+The details are in `CHANGELOG.md` and `src/dirt/scoring/custom.py` at `jrnold/dirt-index`.
 
 ## Tables
 
@@ -118,20 +131,20 @@ them, and no rows in `cells`, since their Brier scores are columns there.
   It is shown for comparison only and anchors nothing. It sits a little above the uniform
   guess, because the base rates beat a uniform guess on imbalanced benchmarks.
 
-### `cells` (6,243 rows, one per model and benchmark)
+### `cells` (6,975 rows, one per model and benchmark)
 
 | Column | Meaning |
 |---|---|
 | `model_id`, `benchmark_id`, `benchmark` | Keys; `benchmark` is the name without the `di:` prefix |
 | `n_questions`, `n_cases` | Questions scored, and distinct cases they come from (standard errors cluster on cases) |
-| `accuracy` | Share correct (0 to 1), taking the option given the highest probability, on the questions with one correct answer |
+| `accuracy` | Share correct (0 to 1), taking the option given the highest probability, on the questions with one correct answer; empty for BRIGHT and ToolRet, which have no single correct answer |
 | `brier` | Mean Brier score of the stated probabilities |
 | `uniform_brier` | Mean Brier score of the uniform guess on the same questions |
 | `base_rate_brier` | Mean Brier score of stating the benchmark's answer base rates, estimated on the other folds of its questions |
 | `brier_skill`, `brier_skill_se` | Brier skill against the uniform guess, in points, and its case-clustered standard error. This is what the model is fitted to |
 | `discrimination`, `miscalibration` | In points: the Brier skill of the model's probabilities after recalibration (fitted on the other folds of the questions), and the skill lost to miscalibration, so `brier_skill = discrimination − miscalibration` |
 
-### `benchmarks` (34 rows)
+### `benchmarks` (38 rows)
 
 | Column | Meaning |
 |---|---|
@@ -159,7 +172,7 @@ comes from each kind of task, and so which benchmarks drive the ranking, not whi
 | `information_share` | Its share of the information about capability, in percent |
 | `official_weight` | The fixed weight the official Decision Index 0.3 gives the domain, in percent, for comparison |
 
-### `index_draws` (818,400 rows)
+### `index_draws` (930,000 rows)
 
 The index of every model in every posterior draw (4,000) and resample (500 families, 500
 domains), for comparisons the intervals above can't answer, such as the gap between two models.
@@ -168,7 +181,7 @@ pseudo-models are included; the uniform guess is 0 in every draw.
 Within one `interval` and `draw`, all models' values come from the same fit, so differences
 between models cancel what they share.
 
-### `capability_draws` (744,000 rows) and `benchmark_draws` (156,000 rows)
+### `capability_draws` (744,000 rows) and `benchmark_draws` (152,000 rows)
 
 The posterior draws of the model's parameters, 4,000 per parameter, for curves, bands and other
 quantities the tables above don't give. `draw` is the same draw in both tables and in
@@ -212,8 +225,8 @@ lo, mid, hi = np.percentile(curve, [5, 50, 95], axis=0)
 
 The repository gives the full chain, its checks and the exact package versions. Those checks are
 a 10% held-out cell fit, coverage on 20 simulated datasets, a per-domain check of the single
-capability, and the index's agreement with the leaderboard's private Full score (Spearman 96.8% over
-the 183 models that have one).
+capability, and the index's agreement with the leaderboard's private Full score (Spearman 94.4% over
+the 184 models, all of which have one).
 
 ## Terms
 
