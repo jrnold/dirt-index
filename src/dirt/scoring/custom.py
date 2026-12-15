@@ -559,28 +559,8 @@ def cells(scores: pl.DataFrame, loss: str, u: pl.DataFrame | None = None) -> pl.
     if u is None:
         u = uniform(scores, loss)
     key = ["model_id", "benchmark_id"]
-    # case-clustered SE of the mean, as score.py: sqrt(sum_c d_c^2 C / (C - 1)) / n, with d_c the
-    # sum over case c of the loss less the cell mean
-    d = (
-        scores.with_columns(d=pl.col(loss) - pl.col(loss).mean().over(key))
-        .group_by(*key, "case_id")
-        .agg(dc=pl.col("d").sum())
-        .group_by(key)
-        .agg(
-            se_m=((pl.col("dc") ** 2).sum() * pl.len() / pl.max_horizontal(pl.len() - 1, 1)).sqrt()
-        )
-    )
     g = (
-        scores.group_by(key)
-        .agg(
-            n=pl.len(),
-            n_cases=pl.col("case_id").n_unique(),
-            m=pl.col(loss).mean(),
-            mr=pl.col(f"{loss}_r").mean() if f"{loss}_r" in scores.columns else pl.lit(None),
-            accuracy=1 - pl.col("kit").mean(),
-        )
-        .join(d, on=key, how="left", validate="1:1")
-        .with_columns(se_m=pl.col("se_m") / pl.col("n"))
+        cell_stats(scores, loss, key)
         .join(u.select("benchmark_id", "U"), on="benchmark_id", how="left", validate="m:1")
         .with_columns(
             # share of top picks accepted; for retrieval kit is nDCG, not an accuracy
@@ -608,13 +588,68 @@ def cells(scores: pl.DataFrame, loss: str, u: pl.DataFrame | None = None) -> pl.
     ).drop("m", "U", "se_m", "mr")
 
 
+def cell_stats(scores: pl.DataFrame, loss: str, key: list[str]) -> pl.DataFrame:
+    """Each cell's n, n_cases, mean loss m, mean recalibrated loss mr, accuracy and SE of m.
+
+    se_m is case-clustered, as score.py computes it: sqrt(sum_c d_c^2 C / (C - 1)) / n, with d_c
+    the sum over case c of the loss less the cell mean; accuracy is 1 - the mean kit loss. Every
+    sum runs over the units sorted by case and item, so the cells are the same to the last bit
+    whatever the order of the rows and on every run: the fit follows those bits, and polars'
+    parallel group sums don't keep them.
+    """
+    lr = f"{loss}_r"
+    cols = [loss, "kit", *([lr] if lr in scores.columns else [])]
+    s = scores.select(*key, "case_id", "item_id", *cols).sort(*key, "case_id", "item_id")
+    rows = []
+    for k, g in s.group_by(key, maintain_order=True):
+        x = g[loss].to_numpy()
+        case = g["case_id"].to_numpy()
+        starts = np.flatnonzero(np.r_[True, case[1:] != case[:-1]])
+        m = x.sum() / len(x)
+        dc = np.add.reduceat(x - m, starts)
+        c = len(dc)
+        mr = g[lr].to_numpy().sum() / len(x) if lr in g.columns else None
+        rows.append(
+            (
+                *k,
+                len(x),
+                c,
+                float(m),
+                None if mr is None else float(mr),
+                float(1 - g["kit"].to_numpy().sum() / len(x)),
+                float(np.sqrt((dc**2).sum() * c / max(c - 1, 1)) / len(x)),
+            )
+        )
+    schema = [
+        *((c, scores.schema[c]) for c in key),
+        ("n", pl.UInt32),
+        ("n_cases", pl.UInt32),
+        ("m", pl.Float64),
+        ("mr", pl.Float64),
+        ("accuracy", pl.Float64),
+        ("se_m", pl.Float64),
+    ]
+    return pl.DataFrame(rows, schema=schema, orient="row")
+
+
 def uniform(scores: pl.DataFrame, loss: str) -> pl.DataFrame:
     """Each benchmark's uniform-guess y over its kept items, on the s_pri scale (2 y), as U."""
     lu = f"{loss}_u"
-    items = scores.group_by("benchmark_id", "item_id").agg(pl.col(lu).first())
-    return items.group_by("benchmark_id").agg(
-        n_items=pl.len(), U=2 * to_unit(loss, pl.col(lu).mean())
+    items = (
+        scores.group_by("benchmark_id", "item_id")
+        .agg(pl.col(lu).first())
+        .sort("benchmark_id", "item_id")
     )
+    rows = [
+        (b, g.height, float(g[lu].to_numpy().sum() / g.height))
+        for (b,), g in items.group_by("benchmark_id", maintain_order=True)
+    ]
+    mu = pl.DataFrame(
+        rows,
+        schema=[("benchmark_id", pl.String), ("n_items", pl.UInt32), ("mu", pl.Float64)],
+        orient="row",
+    )
+    return mu.with_columns(U=2 * to_unit(loss, pl.col("mu"))).drop("mu")
 
 
 def build_cells(

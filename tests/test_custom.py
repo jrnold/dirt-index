@@ -219,3 +219,31 @@ def test_cells_are_referenced_to_the_benchmark_uniform_guess(tmp_path: Path) -> 
     for col in ("c_pri", "ss_pri", "se_ss_pri", "dscn_pri", "mcbn_pri"):
         assert t[col].to_numpy() == pytest.approx(c[col].to_numpy()), col
     assert t["c_base_pri"].to_numpy() == pytest.approx(t["c_pri"].to_numpy())
+
+
+def test_cells_are_bit_identical_on_every_build() -> None:
+    """The fit follows the cells' last bits, so a build must not depend on summation order.
+
+    Polars' parallel group sums gave a different last bit from run to run; and here the rows are
+    also shuffled.
+    """
+    rng = np.random.default_rng(7)
+    n, n_models = 3000, 40
+    ids = [str(i) for i in range(n)]
+    cases = [str(i // 3) for i in range(n)]
+    s = pl.DataFrame(
+        {
+            "model_id": np.repeat([f"m{m}" for m in range(n_models)], n),
+            "benchmark_id": "di:BRIGHT",
+            "item_id": ids * n_models,
+            "case_id": cases * n_models,
+            "brier": rng.uniform(0, 2, n * n_models) / 3,
+            "brier_u": np.tile(rng.uniform(0.8, 1.6, n), n_models),
+            "brier_r": rng.uniform(0, 2, n * n_models) / 7,
+            "kit": rng.uniform(0, 1, n * n_models),
+        }
+    )
+    ref = custom.cells(s, "brier").sort("model_id")
+    for seed in range(4):
+        c = custom.cells(s.sample(fraction=1.0, shuffle=True, seed=seed), "brier")
+        assert c.sort("model_id").equals(ref)
