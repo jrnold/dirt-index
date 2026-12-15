@@ -23,7 +23,7 @@ The page is `site/index.html`, a single file built from `site/index.template.htm
 | `src/dirt/` | The model (`model.py`), the index scale (`anchor.py`), the pinned board snapshot (`board.py`), paths |
 | `src/dirt/scoring/` | Scoring runs against the suite: proper scores, recalibration, cells |
 | `scoring.toml` | Each benchmark's scoring method (`src/dirt/scoring/methods.py` lists them) |
-| `scripts/` | One entry point per pipeline stage, plus `rebuild_suite.sh` |
+| `scripts/` | One entry point per pipeline stage, plus `rebuild_suite.sh`, `upload_release.py` and `version.py` (see "Versions and releases") |
 | `data/raw/` | In git: the pinned run list (`runs.csv`) and the kit's 0.3 recipe |
 | `data/reference/` | In git: the cells as first built in `system1-bench`, which `cells` compares against |
 | `data/suite/`, `data/runs/`, `data/local_runs/`, `data/scores/`, `data/scores_custom/` | Questions, answer keys and run files: built locally, never distributed |
@@ -131,6 +131,27 @@ pre-push hook checks this, and passes when no remote is configured.
   `data/fits/index.nc`, `data/fits/index_summary.parquet`, `data/checks/coverage.parquet`, and
   `data/checks/fit_checks.json` automatically. Other numbers in the page's prose (like the HLE
   correlations in the FAQ) are still in `site/index.template.html`.
+
+## Versions and releases
+
+`pyproject.toml` holds the version (`0.4.0`); readers see it as `0.4` in this README, the dataset
+card, the page and the newest `CHANGELOG.md` heading. `scripts/version.py` keeps them in step, and
+`tests/test_version.py` fails if they drift.
+
+1. **Start a version** on its first branch: `uv run python scripts/version.py bump 0.5`. It sets
+   every copy, updates `uv.lock`, and opens `## 0.5 (unreleased)` in `CHANGELOG.md`. A version that
+   changes scores, ranks or the method bumps the minor number; a fix that changes none bumps the
+   patch (`0.5.1`).
+2. **Log each change** in that section as it lands: Benchmarks, Dataset, Method checks, Code.
+3. **Release** on a branch once the work is merged and the pipeline is up to date
+   (`dvc status`): `uv run python scripts/version.py release` dates the heading (today, or
+   `--date`). Bring the dataset card's hand-written numbers in step with the build (see
+   "Dataset release"), then open a pull request and merge it.
+4. **Tag** the merge on `main`: `git tag -a v0.5.0 -m "0.5" && git push origin v0.5.0`.
+5. **Upload the dataset** from that clean `main` (see below), so the Hub commit names the tagged
+   commit.
+
+`uv run python scripts/version.py check` reports any copy out of step.
 
 ## Dataset release
 
