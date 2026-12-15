@@ -3,7 +3,7 @@
 Changes to the DIRT Index: the benchmarks, the method, and so the scores and ranks. Versions are
 alpha (0.x): any version may change scores and ranks.
 
-## 0.4 (unreleased)
+## 0.4 (2026-12-15)
 
 ### Benchmarks
 
@@ -40,6 +40,12 @@ alpha (0.x): any version may change scores and ranks.
   model 1 to 2% of the uniform guess's score on the four, about as on the other benchmarks; on
   ChessBench the problem is discrimination (median 0.03), not calibration. The median calibration
   cost rises from 2.0 to 2.3 index points. The fit is unchanged (identical draws).
+
+### Dataset
+
+- `cells` has 6,975 rows (was 6,243), `benchmarks` 38 and `benchmark_draws` 152,000, with the
+  four new benchmarks; `index_draws` has 930,000 (was 818,400). The columns are unchanged.
+- `accuracy` in `cells` is empty for BRIGHT and ToolRet, which have no single correct answer.
 
 ### Method checks
 
