@@ -22,6 +22,7 @@ The page is `site/index.html`, a single file built from `site/index.template.htm
 |---|---|
 | `src/dirt/` | The model (`model.py`), the index scale (`anchor.py`), the pinned board snapshot (`board.py`), paths |
 | `src/dirt/scoring/` | Scoring runs against the suite: proper scores, recalibration, cells |
+| `scoring.toml` | Each benchmark's scoring method (`src/dirt/scoring/methods.py` lists them) |
 | `scripts/` | One entry point per pipeline stage, plus `rebuild_suite.sh` |
 | `data/raw/` | In git: the pinned run list (`runs.csv`) and the kit's 0.3 recipe |
 | `data/reference/` | In git: the cells as first built in `system1-bench`, which `cells` compares against |

@@ -10,12 +10,16 @@ is `di:<dataset>`, with `:noul` appended for its yes/no questions when it also h
 questions.
 Requests a model didn't answer are left out.
 
-Per question and model: the Brier score of the stated probabilities (s), of the probabilities after
-a calibration map fitted on the other folds of cases (r), and of the out-of-fold base rates (c).
-Per cell, over the common questions: the means, Brier skill ss = (c - s) / (c - f),
-discrimination dscn = (c - r) / (c - f) and miscalibration mcbn = (s - r) / (c - f), where f is
-the label's own spread (0 for a single answer), and the case-clustered standard error of ss.
-See proper.py for the scores and the decomposition.
+Per question and model, for each scoring method these questions can take (methods.STANDARD: brier
+and log): the score of the stated probabilities (s_<method>), of the probabilities after a
+calibration map fitted on the other folds of cases (r_<method>), of the out-of-fold base rates
+(c_<method>), and the label's own spread (f_<method>; 0 for a single answer).
+
+Per cell, under the benchmark's method (scoring.toml): the means as y on [0, 1] (methods.to_unit),
+in s_pri, r_pri, c_pri and f_pri as 2 y; skill ss = (c - s) / (c - f), discrimination
+dscn = (c - r) / (c - f) and miscalibration mcbn = (s - r) / (c - f); and the case-clustered
+standard error of ss. For brier, 2 y is the mean Brier score itself. See proper.py for the scores
+and the decomposition.
 """
 
 from __future__ import annotations
@@ -32,6 +36,7 @@ import numpy as np
 import polars as pl
 
 from dirt.scoring import proper as sc
+from dirt.scoring.methods import STANDARD, to_unit, unit_slope
 from dirt.scoring.suite import run_id
 
 CUSTOM = {"retrieval_ranking", "routing_outcome", "chess_reference_value", "human_group_rank"}
@@ -165,12 +170,14 @@ def _canon(lists: pl.Series, perm: np.ndarray, k: int) -> np.ndarray:
 
 
 def score_benchmark(items: pl.DataFrame, resp: pl.DataFrame) -> pl.DataFrame:
-    """Per-question Brier scores (stated, recalibrated, base rate) for every model on a benchmark.
+    """Per-question scores (stated, recalibrated, base rate, floor) for every model on a benchmark.
 
-    Each model is scored on its own; the base rates come from the labels alone.
+    One set of columns for each method in methods.STANDARD. Each model is scored on its own; the
+    base rates come from the labels alone. The calibration map doesn't depend on the method.
     """
     shape = items["question_type"][0]
-    name = sc.primary(shape)
+    if shape not in ("noul", "choice"):
+        raise ValueError(f"no scoring method for {shape} questions")
     resp = resp.join(items.select("item_id", "n_options").with_row_index("i"), on="item_id").sort(
         "model_id", "i"
     )
@@ -219,11 +226,17 @@ def score_benchmark(items: pl.DataFrame, resp: pl.DataFrame) -> pl.DataFrame:
                             (b.P.argmax(axis=1) == b.Q.argmax(axis=1)).astype(float),
                             np.nan,
                         ),
-                        "s_pri": sc.score(name, b.P, b.Q),
-                        "r_pri": sc.score(name, R, b.Q),
-                        "c_pri": sc.score(name, b.clim, b.Q),
-                        # the label's own spread: 0 for one answer, above 0 for a soft yes/no
-                        "f_pri": sc.floor(name, b.Q, np.full(len(s), np.nan)),
+                        **{
+                            f"{part}_{m.name}": v
+                            for m in STANDARD
+                            for part, v in (
+                                ("s", sc.score(m.name, b.P, b.Q)),
+                                ("r", sc.score(m.name, R, b.Q)),
+                                ("c", sc.score(m.name, b.clim, b.Q)),
+                                # the label's own spread: 0 for one answer, above 0 for soft labels
+                                ("f", sc.floor(m.name, b.Q, np.full(len(s), np.nan))),
+                            )
+                        },
                     }
                 ).with_columns(pl.col("correct").fill_nan(None))
             )
@@ -253,26 +266,67 @@ def thin_cells(n: pl.DataFrame, kept: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def cells(con: duckdb.DuckDBPyConnection, where: str = "true") -> pl.DataFrame:
+def cells(
+    con: duckdb.DuckDBPyConnection, where: str = "true", method: str = "brier"
+) -> pl.DataFrame:
     """Per (model, benchmark) means, decomposition and case-clustered standard errors.
 
-    Reads the views item_scores and items from con.
+    Reads the views item_scores and items from con, and scores with `method` (one of
+    methods.STANDARD). For brier the cell columns are the mean Brier scores; for another method
+    they are 2 y (methods.to_unit) of its means, and the standard error of c - s is carried to
+    that scale by the delta method.
     """
-    q = f"""
-    with x as (select x.*, i.case_id from item_scores x join items i using (benchmark_id, item_id)
-               where {where}),
-    m as (select model_id, benchmark_id, count(*) n, count(distinct case_id) n_cases,
-                 avg(correct) accuracy, avg(s_pri) s_pri, avg(r_pri) r_pri, avg(c_pri) c_pri,
-                 avg(f_pri) f_pri, avg(c_pri - s_pri) d_pri
-          from x group by all),
-    c as (select model_id, benchmark_id, any_value(m.n) n, sum((x.c_pri - x.s_pri) - m.d_pri) dc
-          from x join m using (model_id, benchmark_id) group by model_id, benchmark_id, case_id),
-    s as (select model_id, benchmark_id,
-                 sqrt(sum(dc^2) * count(*) / greatest(count(*) - 1, 1)) / any_value(n) se_d
-          from c group by all)
-    select * from m join s using (model_id, benchmark_id)
-    """  # noqa: S608
-    df = cast("pl.DataFrame", con.sql(q).pl())
+    if method not in {m.name for m in STANDARD}:
+        raise ValueError(f"{method} can't score score.py's benchmarks")
+    s_, r_, c_, f_ = (f"{p}_{method}" for p in "srcf")
+    if method == "brier":
+        # kept exactly as before: the y scale is the mean itself (2 y = m)
+        q = f"""
+        with x as (select x.*, i.case_id from item_scores x
+                   join items i using (benchmark_id, item_id) where {where}),
+        m as (select model_id, benchmark_id, count(*) n, count(distinct case_id) n_cases,
+                     avg(correct) accuracy, avg({s_}) s_pri, avg({r_}) r_pri, avg({c_}) c_pri,
+                     avg({f_}) f_pri, avg({c_} - {s_}) d_pri
+              from x group by all),
+        c as (select model_id, benchmark_id, any_value(m.n) n,
+                     sum((x.{c_} - x.{s_}) - m.d_pri) dc
+              from x join m using (model_id, benchmark_id)
+              group by model_id, benchmark_id, case_id),
+        s as (select model_id, benchmark_id,
+                     sqrt(sum(dc^2) * count(*) / greatest(count(*) - 1, 1)) / any_value(n) se_d
+              from c group by all)
+        select * from m join s using (model_id, benchmark_id)
+        """  # noqa: S608
+        df = cast("pl.DataFrame", con.sql(q).pl())
+    else:
+        q = f"""
+        with x as (select x.*, i.case_id from item_scores x
+                   join items i using (benchmark_id, item_id) where {where}),
+        m as (select model_id, benchmark_id, count(*) n, count(distinct case_id) n_cases,
+                     avg(correct) accuracy, avg({s_}) ms, avg({r_}) mr, avg({c_}) mc,
+                     avg({f_}) mf
+              from x group by all),
+        e as (select model_id, benchmark_id, case_id, any_value(m.n) n, any_value(ms) ms,
+                     any_value(mc) mc, sum(x.{c_} - m.mc) ec, sum(x.{s_} - m.ms) es
+              from x join m using (model_id, benchmark_id)
+              group by model_id, benchmark_id, case_id)
+        select * from m join (select model_id, benchmark_id, list(ec) ec, list(es) es,
+                                     any_value(n) n_e
+                              from e group by all) using (model_id, benchmark_id)
+        """  # noqa: S608
+        raw = cast("pl.DataFrame", con.sql(q).pl())
+        rows = []
+        for r in raw.iter_rows(named=True):
+            # residual of 2 y_c - 2 y_s per case, to first order (delta method)
+            gc, gs = 2 * unit_slope(method, r["mc"]), 2 * unit_slope(method, r["ms"])
+            dc = gc * np.asarray(r["ec"]) - gs * np.asarray(r["es"])
+            k = len(dc)
+            rows.append(float(np.sqrt((dc**2).sum() * k / max(k - 1, 1)) / r["n_e"]))
+        y = {p: 2 * to_unit(method, pl.col(f"m{p}")) for p in "srcf"}
+        df = raw.with_columns(
+            s_pri=y["s"], r_pri=y["r"], c_pri=y["c"], f_pri=y["f"], se_d=pl.Series(rows)
+        ).drop("ms", "mr", "mc", "mf", "ec", "es", "n_e")
+        df = df.with_columns(d_pri=pl.col("c_pri") - pl.col("s_pri"))
     c, res = pl.col("c_pri"), pl.col("c_pri") - pl.col("f_pri")
     return df.with_columns(
         ss_pri=(c - pl.col("s_pri")) / res,

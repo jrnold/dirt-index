@@ -12,6 +12,7 @@ import pytest
 
 from dirt.model import to_uniform
 from dirt.scoring import custom
+from dirt.scoring.methods import to_unit
 
 
 def test_log_esp_matches_brute_force() -> None:
@@ -88,7 +89,7 @@ def test_unit_scale() -> None:
 
     df = pl.DataFrame({"m": [0.0, 1.0, 5.0]})
     for loss in ("brier", "log", "kit"):
-        y = df.select(custom.to_unit(loss, pl.col("m").clip(0, 1 if loss == "kit" else 2)))
+        y = df.select(to_unit(loss, pl.col("m").clip(0, 1 if loss == "kit" else 2)))
         assert y.to_series().is_between(0, 1).all()
 
 
@@ -144,7 +145,7 @@ def test_recalibrated_cells_decompose() -> None:
         )
         c = custom.cells(s, loss).row(0, named=True)
         assert c["ss_pri"] == pytest.approx(c["dscn_pri"] - c["mcbn_pri"])
-        yr = custom.to_unit(loss, pl.lit(s[f"{loss}_r"].mean()))
+        yr = to_unit(loss, pl.lit(s[f"{loss}_r"].mean()))
         assert c["s_pri"] - c["mcbn_pri"] * c["c_pri"] == pytest.approx(2 * pl.select(yr).item())
 
 
