@@ -6,8 +6,8 @@ stages:
     deps:
     - path: uv.lock
       hash: md5
-      md5: bc4658be46d3b72d274e5091ca794fd2
-      size: 393575
+      md5: b1f5ad7105344c2e12410df18fff15b5
+      size: 395911
     outs:
     - path: experimental/requirements.lock
       hash: md5
@@ -1170,3 +1170,971 @@ stages:
       hash: md5
       md5: 3b8ebcc3708e5834071a0ff34de6bad0
       size: 23960
+  custom-cells@none:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss none
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/none/cells.parquet
+      hash: md5
+      md5: afb818639659b7bda49c466c4a7422f5
+      size: 277990
+    - path: data/experimental/custom_benchmarks/none/uniform_brier.parquet
+      hash: md5
+      md5: 03f0d0d5aaa1d062f77642620d593349
+      size: 2053
+  custom-cells@brier:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss brier
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/brier/cells.parquet
+      hash: md5
+      md5: ccaa09453536343ec84c7a2b153e49f6
+      size: 308615
+    - path: data/experimental/custom_benchmarks/brier/uniform_brier.parquet
+      hash: md5
+      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      size: 2119
+  custom-cells@log:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss log
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/log/cells.parquet
+      hash: md5
+      md5: bedea52730192f9adb102661219710ec
+      size: 308620
+    - path: data/experimental/custom_benchmarks/log/uniform_brier.parquet
+      hash: md5
+      md5: fd543552c63e29fddf8f0c226e957488
+      size: 2119
+  custom-cells@kit:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss kit
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/kit/cells.parquet
+      hash: md5
+      md5: 85f35f34a6cbe8b4aa4395660b687cb2
+      size: 297399
+    - path: data/experimental/custom_benchmarks/kit/uniform_brier.parquet
+      hash: md5
+      md5: 15bef92f39a787ef03313eb743a98359
+      size: 2119
+  custom-cells@kit_c:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss kit_c
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/kit_c/cells.parquet
+      hash: md5
+      md5: 6b13d6cfebe5fbc02a76551d6ed873b8
+      size: 297395
+    - path: data/experimental/custom_benchmarks/kit_c/uniform_brier.parquet
+      hash: md5
+      md5: d260b5feb1d1db17e1a17dfb822feba6
+      size: 2119
+  custom-cells@brier_oh:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss brier_oh
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/brier_oh/cells.parquet
+      hash: md5
+      md5: 3742b31e6e83e31c30914e8a8235d2ea
+      size: 308641
+    - path: data/experimental/custom_benchmarks/brier_oh/uniform_brier.parquet
+      hash: md5
+      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      size: 2119
+  custom-cells@log_oh:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks cells --loss log_oh
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: a4758151088f48e058304fe2d36ed2b7.dir
+      size: 312124
+      nfiles: 3
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/log_oh/cells.parquet
+      hash: md5
+      md5: f1c76caa5afa1de6117f13a50b6f345b
+      size: 308659
+    - path: data/experimental/custom_benchmarks/log_oh/uniform_brier.parquet
+      hash: md5
+      md5: ffa87fbc0b8d8ec6edbf61ba32d2df43
+      size: 2119
+  custom-fit@none:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/none --out 
+      data/experimental/custom_benchmarks/none/index --seed 1 --draws 1000 
+      --tune 3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/none --out 
+      data/experimental/custom_benchmarks/none/holdout --holdout 0.1 --seed 0 
+      --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells data/experimental/custom_benchmarks/none 
+      --fit data/experimental/custom_benchmarks/none/holdout.nc --out 
+      data/experimental/custom_benchmarks/none/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/none/cells.parquet
+      hash: md5
+      md5: afb818639659b7bda49c466c4a7422f5
+      size: 277990
+    - path: data/experimental/custom_benchmarks/none/uniform_brier.parquet
+      hash: md5
+      md5: 03f0d0d5aaa1d062f77642620d593349
+      size: 2053
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/none/holdout.nc
+      hash: md5
+      md5: 248ae1fd45ae823a3865085bf3441745
+      size: 57194386
+    - path: data/experimental/custom_benchmarks/none/holdout_cells.parquet
+      hash: md5
+      md5: 18f257c2b553afbe77e51f71e609fc2b
+      size: 24990
+    - path: data/experimental/custom_benchmarks/none/holdout_summary.parquet
+      hash: md5
+      md5: 090b8f12191f3904409ae92090033396
+      size: 26221
+    - path: data/experimental/custom_benchmarks/none/holdout_train.npy
+      hash: md5
+      md5: 5f7c03e1d03b645aa98344a926bf6fb0
+      size: 6371
+    - path: data/experimental/custom_benchmarks/none/index.nc
+      hash: md5
+      md5: 88440f0873d7eca0687ea8dea032ed8d
+      size: 76263922
+    - path: data/experimental/custom_benchmarks/none/index_summary.parquet
+      hash: md5
+      md5: 94cdb52d3f8184649ec5b2b1feceb205
+      size: 26217
+    - path: data/experimental/custom_benchmarks/none/index_train.npy
+      hash: md5
+      md5: e9a406ef2d970f1347c6b27bab5c7384
+      size: 6371
+  custom-fit@brier:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/brier --out 
+      data/experimental/custom_benchmarks/brier/index --seed 1 --draws 1000 
+      --tune 3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/brier --out 
+      data/experimental/custom_benchmarks/brier/holdout --holdout 0.1 --seed 0 
+      --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells data/experimental/custom_benchmarks/brier
+      --fit data/experimental/custom_benchmarks/brier/holdout.nc --out 
+      data/experimental/custom_benchmarks/brier/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/brier/cells.parquet
+      hash: md5
+      md5: ccaa09453536343ec84c7a2b153e49f6
+      size: 308615
+    - path: data/experimental/custom_benchmarks/brier/uniform_brier.parquet
+      hash: md5
+      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      size: 2119
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/brier/holdout.nc
+      hash: md5
+      md5: 0803f382fed1a08327f4c87cbe66bdf7
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/brier/holdout_cells.parquet
+      hash: md5
+      md5: 0d0c1eabdd5a47d1cc51b28b53f9cb30
+      size: 27806
+    - path: data/experimental/custom_benchmarks/brier/holdout_summary.parquet
+      hash: md5
+      md5: 39f28c53e4fddc2dff0a196915cd64bd
+      size: 27289
+    - path: data/experimental/custom_benchmarks/brier/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/custom_benchmarks/brier/index.nc
+      hash: md5
+      md5: 249611a7d0db2cc0857a3ac0164f0164
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/brier/index_summary.parquet
+      hash: md5
+      md5: bd4fe2a2ccda7c6688483f9ab7490216
+      size: 27281
+    - path: data/experimental/custom_benchmarks/brier/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  custom-fit@log:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/log --out 
+      data/experimental/custom_benchmarks/log/index --seed 1 --draws 1000 --tune
+      3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/log --out 
+      data/experimental/custom_benchmarks/log/holdout --holdout 0.1 --seed 0 
+      --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells data/experimental/custom_benchmarks/log 
+      --fit data/experimental/custom_benchmarks/log/holdout.nc --out 
+      data/experimental/custom_benchmarks/log/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/log/cells.parquet
+      hash: md5
+      md5: bedea52730192f9adb102661219710ec
+      size: 308620
+    - path: data/experimental/custom_benchmarks/log/uniform_brier.parquet
+      hash: md5
+      md5: fd543552c63e29fddf8f0c226e957488
+      size: 2119
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/log/holdout.nc
+      hash: md5
+      md5: 591751f904b0bc5be45e3b8496154eb9
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/log/holdout_cells.parquet
+      hash: md5
+      md5: e3ceaaa2a0e05653fde7f702552b7c32
+      size: 27826
+    - path: data/experimental/custom_benchmarks/log/holdout_summary.parquet
+      hash: md5
+      md5: 85819bb4ee4499505d94045e5cc3cfc9
+      size: 27299
+    - path: data/experimental/custom_benchmarks/log/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/custom_benchmarks/log/index.nc
+      hash: md5
+      md5: 0406693a39a523a9c3e162d262242d51
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/log/index_summary.parquet
+      hash: md5
+      md5: e74bad90944dc1219bd887ece0f4ffc5
+      size: 27258
+    - path: data/experimental/custom_benchmarks/log/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  custom-fit@kit:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/kit --out 
+      data/experimental/custom_benchmarks/kit/index --seed 1 --draws 1000 --tune
+      3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/kit --out 
+      data/experimental/custom_benchmarks/kit/holdout --holdout 0.1 --seed 0 
+      --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells data/experimental/custom_benchmarks/kit 
+      --fit data/experimental/custom_benchmarks/kit/holdout.nc --out 
+      data/experimental/custom_benchmarks/kit/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/kit/cells.parquet
+      hash: md5
+      md5: 85f35f34a6cbe8b4aa4395660b687cb2
+      size: 297399
+    - path: data/experimental/custom_benchmarks/kit/uniform_brier.parquet
+      hash: md5
+      md5: 15bef92f39a787ef03313eb743a98359
+      size: 2119
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/kit/holdout.nc
+      hash: md5
+      md5: d0900c05347c51d7afbb6d2fcf986671
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/kit/holdout_cells.parquet
+      hash: md5
+      md5: e01306de5499b3187c2cd313dd028a7a
+      size: 27754
+    - path: data/experimental/custom_benchmarks/kit/holdout_summary.parquet
+      hash: md5
+      md5: a098e277e36dfb6d54b3e79ac74c7d45
+      size: 27292
+    - path: data/experimental/custom_benchmarks/kit/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/custom_benchmarks/kit/index.nc
+      hash: md5
+      md5: 08ff73430c61e25cb619a3ac0b7c815c
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/kit/index_summary.parquet
+      hash: md5
+      md5: 062131767c14a279d6e27e56480fb51e
+      size: 27298
+    - path: data/experimental/custom_benchmarks/kit/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  custom-fit@kit_c:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/kit_c --out 
+      data/experimental/custom_benchmarks/kit_c/index --seed 1 --draws 1000 
+      --tune 3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/kit_c --out 
+      data/experimental/custom_benchmarks/kit_c/holdout --holdout 0.1 --seed 0 
+      --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells data/experimental/custom_benchmarks/kit_c
+      --fit data/experimental/custom_benchmarks/kit_c/holdout.nc --out 
+      data/experimental/custom_benchmarks/kit_c/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/kit_c/cells.parquet
+      hash: md5
+      md5: 6b13d6cfebe5fbc02a76551d6ed873b8
+      size: 297395
+    - path: data/experimental/custom_benchmarks/kit_c/uniform_brier.parquet
+      hash: md5
+      md5: d260b5feb1d1db17e1a17dfb822feba6
+      size: 2119
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/kit_c/holdout.nc
+      hash: md5
+      md5: c6e1fb63d8c77c1fda6388aa232f2d6d
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/kit_c/holdout_cells.parquet
+      hash: md5
+      md5: 250cacb8d8a5152c1e9adb40c870bb93
+      size: 27795
+    - path: data/experimental/custom_benchmarks/kit_c/holdout_summary.parquet
+      hash: md5
+      md5: 424313b555c564a4621eba8cf686cc9e
+      size: 27290
+    - path: data/experimental/custom_benchmarks/kit_c/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/custom_benchmarks/kit_c/index.nc
+      hash: md5
+      md5: db7e7ef251904a26295f337ea7f6cc27
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/kit_c/index_summary.parquet
+      hash: md5
+      md5: dca327586af039c009103aca794f3f61
+      size: 27316
+    - path: data/experimental/custom_benchmarks/kit_c/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  custom-fit@brier_oh:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/brier_oh --out 
+      data/experimental/custom_benchmarks/brier_oh/index --seed 1 --draws 1000 
+      --tune 3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/brier_oh --out 
+      data/experimental/custom_benchmarks/brier_oh/holdout --holdout 0.1 --seed 
+      0 --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells 
+      data/experimental/custom_benchmarks/brier_oh --fit 
+      data/experimental/custom_benchmarks/brier_oh/holdout.nc --out 
+      data/experimental/custom_benchmarks/brier_oh/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/brier_oh/cells.parquet
+      hash: md5
+      md5: 3742b31e6e83e31c30914e8a8235d2ea
+      size: 308641
+    - path: data/experimental/custom_benchmarks/brier_oh/uniform_brier.parquet
+      hash: md5
+      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      size: 2119
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/brier_oh/holdout.nc
+      hash: md5
+      md5: ff21f9e6983e092c879c3d437d84e867
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/brier_oh/holdout_cells.parquet
+      hash: md5
+      md5: fdb4233570d6eb0151a15f19e8a1f09e
+      size: 27811
+    - path: data/experimental/custom_benchmarks/brier_oh/holdout_summary.parquet
+      hash: md5
+      md5: 51e368fd9f8fd6654c30202540b71e7f
+      size: 27276
+    - path: data/experimental/custom_benchmarks/brier_oh/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/custom_benchmarks/brier_oh/index.nc
+      hash: md5
+      md5: d36bbbe4871cd926566a1a1e6549e2ea
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/brier_oh/index_summary.parquet
+      hash: md5
+      md5: 351797931c8913b88214d3c3e8499202
+      size: 27270
+    - path: data/experimental/custom_benchmarks/brier_oh/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  custom-fit@log_oh:
+    cmd: uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/log_oh --out 
+      data/experimental/custom_benchmarks/log_oh/index --seed 1 --draws 1000 
+      --tune 3000 && uv run --frozen python scripts/fit.py --cells 
+      data/experimental/custom_benchmarks/log_oh --out 
+      data/experimental/custom_benchmarks/log_oh/holdout --holdout 0.1 --seed 0 
+      --draws 1000 --tune 2000 && uv run --frozen python 
+      scripts/holdout_check.py --cells 
+      data/experimental/custom_benchmarks/log_oh --fit 
+      data/experimental/custom_benchmarks/log_oh/holdout.nc --out 
+      data/experimental/custom_benchmarks/log_oh/holdout_cells.parquet
+    deps:
+    - path: data/experimental/custom_benchmarks/log_oh/cells.parquet
+      hash: md5
+      md5: f1c76caa5afa1de6117f13a50b6f345b
+      size: 308659
+    - path: data/experimental/custom_benchmarks/log_oh/uniform_brier.parquet
+      hash: md5
+      md5: ffa87fbc0b8d8ec6edbf61ba32d2df43
+      size: 2119
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit.py
+      hash: md5
+      md5: 52607e4a7e2e2ff14e775a26253a7155
+      size: 3609
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    params:
+      experimental/params.yaml:
+        custom_benchmarks.holdout:
+          share: 0.1
+          seed: 0
+          draws: 1000
+          tune: 2000
+        custom_benchmarks.index:
+          seed: 1
+          draws: 1000
+          tune: 3000
+    outs:
+    - path: data/experimental/custom_benchmarks/log_oh/holdout.nc
+      hash: md5
+      md5: bed1c07422f9d7463e34351fbbd125a3
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/log_oh/holdout_cells.parquet
+      hash: md5
+      md5: 0439daf147bb6b18e4af58e5d804852b
+      size: 27813
+    - path: data/experimental/custom_benchmarks/log_oh/holdout_summary.parquet
+      hash: md5
+      md5: 237411bde87bcab9b490fbec32765fc1
+      size: 27289
+    - path: data/experimental/custom_benchmarks/log_oh/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/custom_benchmarks/log_oh/index.nc
+      hash: md5
+      md5: e800d70ba75d591abbcf930d42e1df44
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/log_oh/index_summary.parquet
+      hash: md5
+      md5: ad4847639787bca3ca92cfb6ddb51dd2
+      size: 27288
+    - path: data/experimental/custom_benchmarks/log_oh/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  custom-compare:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks compare --losses brier log kit kit_c 
+      brier_oh log_oh
+    deps:
+    - path: data/experimental/custom_benchmarks/brier/holdout.nc
+      hash: md5
+      md5: 0803f382fed1a08327f4c87cbe66bdf7
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/brier/index.nc
+      hash: md5
+      md5: 249611a7d0db2cc0857a3ac0164f0164
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/brier_oh/holdout.nc
+      hash: md5
+      md5: ff21f9e6983e092c879c3d437d84e867
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/brier_oh/index.nc
+      hash: md5
+      md5: d36bbbe4871cd926566a1a1e6549e2ea
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/kit/holdout.nc
+      hash: md5
+      md5: d0900c05347c51d7afbb6d2fcf986671
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/kit/index.nc
+      hash: md5
+      md5: 08ff73430c61e25cb619a3ac0b7c815c
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/kit_c/holdout.nc
+      hash: md5
+      md5: c6e1fb63d8c77c1fda6388aa232f2d6d
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/kit_c/index.nc
+      hash: md5
+      md5: db7e7ef251904a26295f337ea7f6cc27
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/log/holdout.nc
+      hash: md5
+      md5: 591751f904b0bc5be45e3b8496154eb9
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/log/index.nc
+      hash: md5
+      md5: 0406693a39a523a9c3e162d262242d51
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/log_oh/holdout.nc
+      hash: md5
+      md5: bed1c07422f9d7463e34351fbbd125a3
+      size: 59498770
+    - path: data/experimental/custom_benchmarks/log_oh/index.nc
+      hash: md5
+      md5: e800d70ba75d591abbcf930d42e1df44
+      size: 79336306
+    - path: data/experimental/custom_benchmarks/none/holdout.nc
+      hash: md5
+      md5: 248ae1fd45ae823a3865085bf3441745
+      size: 57194386
+    - path: data/experimental/custom_benchmarks/none/index.nc
+      hash: md5
+      md5: 88440f0873d7eca0687ea8dea032ed8d
+      size: 76263922
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/holdout_check.py
+      hash: md5
+      md5: 34059391998ce2b35a1c1b035a27c775
+      size: 3540
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/compare/areas.parquet
+      hash: md5
+      md5: cfed9e5499283d6993c324e19779e06b
+      size: 2098
+    - path: data/experimental/custom_benchmarks/compare/benchmarks.parquet
+      hash: md5
+      md5: a37f8d45fbb4fe758174e99a79109599
+      size: 9534
+    - path: data/experimental/custom_benchmarks/compare/cell_corr.parquet
+      hash: md5
+      md5: 8fa1ee44d8b87ef3bb62d9bdacacdd16
+      size: 2231
+    - path: data/experimental/custom_benchmarks/compare/holdout.parquet
+      hash: md5
+      md5: bf22ba1aad20b5476f39d47a88e3f3ac
+      size: 40945
+    - path: data/experimental/custom_benchmarks/compare/models.parquet
+      hash: md5
+      md5: 21216c8df5e56c536f5da25bfe74e256
+      size: 24506
+  custom-diagnose:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.custom_benchmarks diagnose && uv run --frozen --group 
+      experimental python -m dirt_experimental.custom_benchmarks board
+    deps:
+    - path: data/experimental/custom_benchmarks/none/index.nc
+      hash: md5
+      md5: 88440f0873d7eca0687ea8dea032ed8d
+      size: 76263922
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores_custom
+      hash: md5
+      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
+      size: 328776832
+      nfiles: 4
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: b62b20012967c9d327b92b4d0e15008f.dir
+      size: 70139
+      nfiles: 10
+    - path: src/dirt_experimental/custom_benchmarks.py
+      hash: md5
+      md5: 7e60958056c2c00d4b86abe6175d0506
+      size: 17034
+    outs:
+    - path: data/experimental/custom_benchmarks/compare/board.parquet
+      hash: md5
+      md5: 4dbc6bfc343e8cddcf15414cc1a7bf13
+      size: 3226
+    - path: data/experimental/custom_benchmarks/compare/chess_models.parquet
+      hash: md5
+      md5: b08b5c9b30dceb0bf333b6c31cb9a851
+      size: 10825
+    - path: data/experimental/custom_benchmarks/compare/reliability.parquet
+      hash: md5
+      md5: 4f1398498d3549497fe9bafa764f0199
+      size: 1470
+    - path: data/experimental/custom_benchmarks/compare/retrieval_levels.parquet
+      hash: md5
+      md5: 75bf735fed1581d26d2d8fdea5ad68bc
+      size: 11322

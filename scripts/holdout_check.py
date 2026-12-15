@@ -47,10 +47,17 @@ def main() -> None:
     ap.add_argument("--fit", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=CHECKS / "holdout.parquet")
+    ap.add_argument(
+        "--cells", type=Path, default=None, help="a directory with cells and uniform_brier parquet"
+    )
     a = ap.parse_args()
     out = persistent(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    c = model.load()
+    c = (
+        model.load()
+        if a.cells is None
+        else model.load(a.cells / "cells.parquet", a.cells / "uniform_brier.parquet")
+    )
     J, B = c["j"].n_unique(), c["b"].n_unique()
     test = ~np.load(str(a.fit).removesuffix(".nc") + "_train.npy")
     p = post(a.fit)

@@ -56,15 +56,35 @@ stages:
     outs:
       - data/scores
 
+  # BRIGHT, ToolRet, ChessBench and Habermas, which the kit scores with its own scorers: scored
+  # per query, position or group from the stated probabilities (src/dirt/scoring/custom.py).
+  score-custom:
+    cmd: uv run --frozen python scripts/score_custom.py
+    deps:
+      - data/suite
+      - data/runs
+      - data/local_runs
+      - data/raw/runs.csv
+      - src/dirt/scoring
+      - scripts/score_custom.py
+      - scripts/score.py
+      - scripts/fetch_runs.py
+      - requirements.lock
+    outs:
+      - data/scores_custom
+
   cells:
-    cmd: uv run --frozen python scripts/build_cells.py
+    cmd: uv run --frozen python scripts/build_cells.py --custom-loss ${custom.loss}
     deps:
       - data/scores
+      - data/scores_custom
       - data/raw/runs.csv
       - src/dirt/scoring
       - src/dirt/board.py
       - scripts/build_cells.py
       - requirements.lock
+    params:
+      - custom
     outs:
       - data/cells
 

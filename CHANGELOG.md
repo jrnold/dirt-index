@@ -3,6 +3,65 @@
 Changes to the DIRT Index: the benchmarks, the method, and so the scores and ranks. Versions are
 alpha (0.x): any version may change scores and ranks.
 
+## 0.4 (unreleased)
+
+### Benchmarks
+
+- The index now uses 38 benchmarks (was 34): BRIGHT, ToolRet, ChessBench and Habermas Machine are
+  added, so it covers every benchmark in the Decision Index's own 0.3 index. The kit scores these
+  four with its own scorers (nDCG@10 and accuracy), which a Brier score against one label would
+  misread, so they were left out before. Each now gets a Brier score built for its labels, from
+  the probabilities the model stated (`src/dirt/scoring/custom.py`):
+  - **BRIGHT and ToolRet.** A question is a query (the kit's chunks combined; the queries the kit
+    drops as too long for most context windows are dropped too: 220 and 685 queries remain, the
+    board's request counts). Labels mark known-relevant candidates only. Taking the stated
+    P(relevant) as independent, and given how many candidates are relevant, each candidate has an
+    implied probability of being one of them; the Brier score compares these with the relevant
+    ones, divided by their number. This scores how the probabilities separate relevant
+    candidates from the rest, not their overall level, which positive-only labels can't check.
+  - **ChessBench.** Brier score against an even share of the tied best moves (one move in 94% of
+    positions).
+  - **Habermas Machine.** Brier score against the share of resampled five-person panels in which
+    each statement has the lowest summed rank, rather than the one panel's winner.
+- Retrieval & classification carries 5.9% of the information about capability (was 3.1%), all
+  of the gain from BRIGHT, against the board's 20% weight. Tools & automation, with
+  ToolRet, carries 9.9% (was 8.1%). ChessBench (0.3%) and Habermas Machine (0.2%) add little:
+  models spread their probabilities thinly over 30-odd chess moves, and five-person panels are a
+  noisy label.
+- Scores barely move: the index correlates 0.9997 with 0.3, no model's index moves more than 2.0
+  points, the median model moves one rank and the largest move is seven, and the top 10 are
+  unchanged.
+- The four benchmarks have recalibrated scores, so they count toward the calibration cost and
+  resolution index: a temperature map for ChessBench and Habermas Machine, as for the other choice
+  benchmarks, and for BRIGHT and ToolRet a slope on logit P(relevant), fitted by the same
+  conditional likelihood the score uses (a shift is not identified from positive-only labels).
+  Median fitted maps: temperature 0.64 (ChessBench) and 0.63 (Habermas), so most models are
+  overconfident there; slope 0.99 (BRIGHT) and 1.07 (ToolRet). Miscalibration costs the median
+  model 1 to 2% of the uniform guess's score on the four, about as on the other benchmarks; on
+  ChessBench the problem is discrimination (median 0.03), not calibration. The median calibration
+  cost rises from 2.0 to 2.3 index points. The fit is unchanged (identical draws).
+
+### Method checks
+
+- Six ways of scoring the four benchmarks were fitted and compared
+  (`src/dirt_experimental/custom_benchmarks.py`, stages `custom-*` in `experimental/dvc.yaml`):
+  Brier, log loss, and the kit's metrics, with variants. All give the same capability within
+  0.9996. The kit's metrics give ChessBench about six times the information because accuracy
+  ignores how thinly models spread their probability over 30-odd legal moves; they are improper,
+  so they aren't used. The log loss gives the same results as the Brier score, which keeps one
+  scoring rule across the index.
+- The kit-style scores reproduce the board's to a median difference under 0.0003 on all four. The
+  kit's nDCG@10 counts every gold document in its ideal ranking, including those its own
+  retriever left out of the candidates, which no model can rank; this lowers BRIGHT by about 0.2.
+
+### Code
+
+- New stage `score-custom` writes `data/scores_custom/` (answer keys: never distributed). `cells`
+  takes the parameter `custom.loss` (default `brier`).
+- `scripts/fit.py` and `scripts/holdout_check.py` take `--cells` for a cells directory, and
+  `dirt.model.load` takes the uniform-guess table's path.
+- Tests: `uv run pytest` (`tests/test_custom.py`).
+
 ## 0.3 (2026-12-11)
 
 Scores and ranks are unchanged from 0.2: the fits are the same, and only names change.

@@ -176,3 +176,110 @@ stages:
       - experimental/requirements.lock
     outs:
       - data/experimental/dimensions
+
+  # BRIGHT, ToolRet, ChessBench and Habermas added under each loss family, against the other 34
+  # alone (JRN-700). Each variant's cells, its fit and a 10% holdout with its predictive check.
+  custom-cells:
+    foreach: ${custom_benchmarks.variants}
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen --group experimental python -m dirt_experimental.custom_benchmarks
+        cells --loss ${item}
+      deps:
+        - data/cells
+        - data/scores_custom
+        - data/raw/runs.csv
+        - src/dirt
+        - src/dirt_experimental/custom_benchmarks.py
+        - experimental/requirements.lock
+      outs:
+        - data/experimental/custom_benchmarks/${item}/cells.parquet
+        - data/experimental/custom_benchmarks/${item}/uniform_brier.parquet
+
+  custom-fit:
+    foreach: ${custom_benchmarks.variants}
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen python scripts/fit.py --cells data/experimental/custom_benchmarks/${item}
+        --out data/experimental/custom_benchmarks/${item}/index --seed ${custom_benchmarks.index.seed}
+        --draws ${custom_benchmarks.index.draws} --tune ${custom_benchmarks.index.tune}
+        && uv run --frozen python scripts/fit.py --cells data/experimental/custom_benchmarks/${item}
+        --out data/experimental/custom_benchmarks/${item}/holdout
+        --holdout ${custom_benchmarks.holdout.share} --seed ${custom_benchmarks.holdout.seed}
+        --draws ${custom_benchmarks.holdout.draws} --tune ${custom_benchmarks.holdout.tune}
+        && uv run --frozen python scripts/holdout_check.py
+        --cells data/experimental/custom_benchmarks/${item}
+        --fit data/experimental/custom_benchmarks/${item}/holdout.nc
+        --out data/experimental/custom_benchmarks/${item}/holdout_cells.parquet
+      deps:
+        - data/experimental/custom_benchmarks/${item}/cells.parquet
+        - data/experimental/custom_benchmarks/${item}/uniform_brier.parquet
+        - src/dirt
+        - scripts/fit.py
+        - scripts/holdout_check.py
+        - experimental/requirements.lock
+      params:
+        - experimental/params.yaml:
+            - custom_benchmarks.index
+            - custom_benchmarks.holdout
+      outs:
+        - data/experimental/custom_benchmarks/${item}/index.nc
+        - data/experimental/custom_benchmarks/${item}/index_summary.parquet
+        - data/experimental/custom_benchmarks/${item}/index_train.npy
+        - data/experimental/custom_benchmarks/${item}/holdout.nc
+        - data/experimental/custom_benchmarks/${item}/holdout_summary.parquet
+        - data/experimental/custom_benchmarks/${item}/holdout_train.npy
+        - data/experimental/custom_benchmarks/${item}/holdout_cells.parquet
+
+  custom-compare:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m dirt_experimental.custom_benchmarks
+      compare --losses brier log kit kit_c brier_oh log_oh
+    deps:
+      - data/experimental/custom_benchmarks/none/index.nc
+      - data/experimental/custom_benchmarks/brier/index.nc
+      - data/experimental/custom_benchmarks/log/index.nc
+      - data/experimental/custom_benchmarks/kit/index.nc
+      - data/experimental/custom_benchmarks/kit_c/index.nc
+      - data/experimental/custom_benchmarks/brier_oh/index.nc
+      - data/experimental/custom_benchmarks/log_oh/index.nc
+      - data/experimental/custom_benchmarks/none/holdout.nc
+      - data/experimental/custom_benchmarks/brier/holdout.nc
+      - data/experimental/custom_benchmarks/log/holdout.nc
+      - data/experimental/custom_benchmarks/kit/holdout.nc
+      - data/experimental/custom_benchmarks/kit_c/holdout.nc
+      - data/experimental/custom_benchmarks/brier_oh/holdout.nc
+      - data/experimental/custom_benchmarks/log_oh/holdout.nc
+      - src/dirt
+      - src/dirt_experimental/custom_benchmarks.py
+      - scripts/holdout_check.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/custom_benchmarks/compare/models.parquet
+      - data/experimental/custom_benchmarks/compare/benchmarks.parquet
+      - data/experimental/custom_benchmarks/compare/areas.parquet
+      - data/experimental/custom_benchmarks/compare/holdout.parquet
+      - data/experimental/custom_benchmarks/compare/cell_corr.parquet
+
+  # Reliability, label ceilings, sharpness and probability levels; and the kit-style scores
+  # against the board's (a check of the scoring). Neither needs the variant fits beyond `none`.
+  custom-diagnose:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m dirt_experimental.custom_benchmarks diagnose
+      && uv run --frozen --group experimental python -m dirt_experimental.custom_benchmarks board
+    deps:
+      - data/scores_custom
+      - data/raw/runs.csv
+      - data/experimental/custom_benchmarks/none/index.nc
+      - src/dirt
+      - src/dirt_experimental/custom_benchmarks.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/custom_benchmarks/compare/reliability.parquet
+      - data/experimental/custom_benchmarks/compare/chess_models.parquet
+      - data/experimental/custom_benchmarks/compare/retrieval_levels.parquet
+      - data/experimental/custom_benchmarks/compare/board.parquet

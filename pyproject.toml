@@ -1,6 +1,6 @@
 [project]
 name = "dirt-index"
-version = "0.3.0"
+version = "0.4.0"
 description = "DIRT Index (Decision IRT Index): one latent capability per decision model, estimated from Brier scores"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
@@ -21,7 +21,12 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["dvc[gs]", "ruff", "ty"]
+dev = [
+    "dvc[gs]",
+    "pytest>=9.2.0",
+    "ruff",
+    "ty",
+]
 # Packages used only by experimental and exploratory code, never by the main build.
 experimental = [
     "jax==0.12.1",
@@ -68,6 +73,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["T201"]
 "src/dirt_experimental/**" = ["T201"]  # command-line tools that report to stdout
+"tests/**" = ["S101", "D103", "PLR2004", "PLC0415"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

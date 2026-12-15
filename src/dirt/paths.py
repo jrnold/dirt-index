@@ -12,6 +12,8 @@ REFERENCE = Path("data/reference")  # the cells as first built in system1-bench,
 RUNS_DIR = Path("data/runs")  # public run files (never distributed)
 LOCAL_RUNS = Path("data/local_runs")  # our own runs (never distributed)
 SCORES = Path("data/scores")  # per-question scores (never distributed)
+# per-unit scores of BRIGHT, ToolRet, ChessBench and Habermas (never distributed)
+SCORES_CUSTOM = Path("data/scores_custom")
 CELL_DIR = Path("data/cells")
 CELLS = CELL_DIR / "cells.parquet"  # one row per (model, benchmark): scores and their SEs
 UNIFORM = CELL_DIR / "uniform_brier.parquet"  # each benchmark's uniform-guess Brier score

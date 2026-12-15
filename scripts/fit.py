@@ -75,10 +75,17 @@ def main() -> None:
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--tune", type=int, default=1000)
     ap.add_argument("--adaptation", default="low_rank", choices=("diag", "low_rank"))
+    ap.add_argument(
+        "--cells", type=Path, default=None, help="a directory with cells and uniform_brier parquet"
+    )
     a = ap.parse_args()
     out = persistent(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    c = model.load()
+    c = (
+        model.load()
+        if a.cells is None
+        else model.load(a.cells / "cells.parquet", a.cells / "uniform_brier.parquet")
+    )
     rng = np.random.default_rng(a.seed)
     train = rng.random(c.height) >= a.holdout
     t0 = time.time()
