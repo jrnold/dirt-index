@@ -289,10 +289,15 @@ def ndcg(p: np.ndarray, rel: np.ndarray, n_ideal: int | None = None, k: int = ND
 
     The ideal ranking has n_ideal relevant documents (default: the relevant candidates). The kit
     uses every gold document in the qrels, including those its retriever left out of the
-    candidates, so a query's best possible nDCG is below 1 when candidate recall is.
+    candidates, so a query's best possible nDCG is below 1 when candidate recall is. The ideal
+    never counts fewer than the relevant candidates, so the result is on [0, 1] even when the
+    qrels are incomplete; with no relevant document nDCG is undefined, and it raises.
     """
-    n = len(p)
-    m = max(n, n_ideal or 0)
+    n, n_rel = len(p), int(rel.sum())
+    n_ideal = n_rel if n_ideal is None else max(n_ideal, n_rel)
+    if n_ideal == 0:
+        raise ValueError("nDCG is undefined for a query with no relevant document")
+    m = max(n, n_ideal)
     disc = np.where(np.arange(m) < k, 1.0 / np.log2(np.arange(m) + 2.0), 0.0)
     order = np.argsort(-p, kind="stable")
     ps = p[order]
@@ -304,8 +309,9 @@ def ndcg(p: np.ndarray, rel: np.ndarray, n_ideal: int | None = None, k: int = ND
             j += 1
         gain[order[i : j + 1]] = disc[i : j + 1].mean()
         i = j + 1
-    ideal = disc[: int(rel.sum()) if n_ideal is None else n_ideal].sum()
-    return float((gain * rel).sum() / ideal)
+    ideal = disc[:n_ideal].sum()
+    # clip the rounding of a perfect ranking (1 + 4e-16) back onto [0, 1]
+    return float(np.clip((gain * rel).sum() / ideal, 0.0, 1.0))
 
 
 def retrieval_losses(
@@ -317,6 +323,8 @@ def retrieval_losses(
     the board), kit_c the same with the ideal over the relevant candidates only.
     """
     n, k = len(p), int(rel.sum())
+    if k == 0:
+        raise ValueError("a retrieval query needs at least one relevant candidate")
     pc = np.clip(p, EPS, 1 - EPS)
     lo = np.log(pc) - np.log1p(-pc)
     b = float(((inclusion(lo, k) - rel) ** 2).sum() / k)
@@ -530,31 +538,50 @@ def to_unit(loss: str, mean: pl.Expr) -> pl.Expr:
     return mean
 
 
-def cells(scores: pl.DataFrame, loss: str) -> pl.DataFrame:
+def cells(scores: pl.DataFrame, loss: str, u: pl.DataFrame | None = None) -> pl.DataFrame:
     """Per (model, benchmark) cells for one loss family, in the index's cell columns.
 
-    y on [0, 1] goes in s_pri as 2 y (the index model reads y = s_pri / 2), the uniform guess's y
-    in c_pri, ss_pri = 1 - y / y_uniform, and se_ss_pri = se(y) / y_uniform, where se(y) is the
-    SE of the mean loss over queries (each item is its own case) carried through to_unit.
+    y on [0, 1] goes in s_pri as 2 y (the index model reads y = s_pri / 2), the benchmark's
+    uniform guess U = 2 y_uniform (from `uniform`, over all its kept units; computed from scores
+    when u is None) in c_pri, ss_pri = 1 - y / y_uniform, and se_ss_pri = se(y) / y_uniform, where
+    se(y) is the case-clustered SE of the mean loss, as in score.py, carried through to_unit.
 
     For the proper losses, with y_r the cell's y after out-of-fold recalibration (`<loss>_r`):
     discrimination dscn = (y_uniform - y_r) / y_uniform and miscalibration
     mcbn = (y - y_r) / y_uniform, so ss = dscn - mcbn and s_pri - mcbn c_pri = 2 y_r exactly. Unlike
     score.py these are scaled by the uniform guess alone, as ss is, with no floor for the label's
     spread. The kit losses have neither: a recalibration map doesn't change a ranking or a top pick.
+
+    The reference is the benchmark's U, not the uniform guess over the units the model answered,
+    so model.to_uniform leaves these cells unchanged (k = 1) and their base rate is U: these
+    benchmarks have no base rate apart from the uniform guess.
     """
-    lu = f"{loss}_u"
+    if u is None:
+        u = uniform(scores, loss)
+    key = ["model_id", "benchmark_id"]
+    # case-clustered SE of the mean, as score.py: sqrt(sum_c d_c^2 C / (C - 1)) / n, with d_c the
+    # sum over case c of the loss less the cell mean
+    d = (
+        scores.with_columns(d=pl.col(loss) - pl.col(loss).mean().over(key))
+        .group_by(*key, "case_id")
+        .agg(dc=pl.col("d").sum())
+        .group_by(key)
+        .agg(
+            se_m=((pl.col("dc") ** 2).sum() * pl.len() / pl.max_horizontal(pl.len() - 1, 1)).sqrt()
+        )
+    )
     g = (
-        scores.group_by("model_id", "benchmark_id")
+        scores.group_by(key)
         .agg(
             n=pl.len(),
             n_cases=pl.col("case_id").n_unique(),
             m=pl.col(loss).mean(),
-            mu=pl.col(lu).mean(),
-            se_m=pl.col(loss).std() / pl.len().sqrt(),
             mr=pl.col(f"{loss}_r").mean() if f"{loss}_r" in scores.columns else pl.lit(None),
             accuracy=1 - pl.col("kit").mean(),
         )
+        .join(d, on=key, how="left", validate="1:1")
+        .with_columns(se_m=pl.col("se_m") / pl.col("n"))
+        .join(u.select("benchmark_id", "U"), on="benchmark_id", how="left", validate="m:1")
         .with_columns(
             # share of top picks accepted; for retrieval kit is nDCG, not an accuracy
             accuracy=pl.when(pl.col("benchmark_id").is_in(list(RETRIEVAL)))
@@ -562,7 +589,7 @@ def cells(scores: pl.DataFrame, loss: str) -> pl.DataFrame:
             .otherwise(pl.col("accuracy"))
         )
     )
-    y, yu = to_unit(loss, pl.col("m")), to_unit(loss, pl.col("mu"))
+    y, yu = to_unit(loss, pl.col("m")), pl.col("U") / 2
     yr = to_unit(loss, pl.col("mr").cast(pl.Float64))
     if loss in LOG_LOSSES:
         se_y = (-pl.col("m")).exp() * pl.col("se_m")
@@ -578,7 +605,7 @@ def cells(scores: pl.DataFrame, loss: str) -> pl.DataFrame:
         dscn_pri=(yu - yr) / yu,
         mcbn_pri=(y - yr) / yu,
         metric=pl.lit(loss),
-    ).drop("m", "mu", "se_m", "mr")
+    ).drop("m", "U", "se_m", "mr")
 
 
 def uniform(scores: pl.DataFrame, loss: str) -> pl.DataFrame:
@@ -603,7 +630,8 @@ def build_cells(
     s = scores.join(kept.select("item_id"), on="item_id", how="semi")
     n = s.group_by("model_id", "benchmark_id").agg(n=pl.len())
     thin = thin_cells(n, kept)
-    c = cells(s, loss).join(
+    u = uniform(s, loss)
+    c = cells(s, loss, u).join(
         thin.select("model_id", "benchmark_id"), on=["model_id", "benchmark_id"], how="anti"
     )
-    return c.sort("benchmark_id", "model_id"), uniform(s, loss).sort("benchmark_id")
+    return c.sort("benchmark_id", "model_id"), u.sort("benchmark_id")

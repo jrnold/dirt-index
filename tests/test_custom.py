@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import itertools
 import math
+from pathlib import Path
 
 import numpy as np
+import polars as pl
 import pytest
 
+from dirt.model import to_uniform
 from dirt.scoring import custom
 
 
@@ -143,3 +146,76 @@ def test_recalibrated_cells_decompose() -> None:
         assert c["ss_pri"] == pytest.approx(c["dscn_pri"] - c["mcbn_pri"])
         yr = custom.to_unit(loss, pl.lit(s[f"{loss}_r"].mean()))
         assert c["s_pri"] - c["mcbn_pri"] * c["c_pri"] == pytest.approx(2 * pl.select(yr).item())
+
+
+def test_ndcg_is_on_unit_interval_with_incomplete_qrels() -> None:
+    rel = np.array([0.0, 1, 0, 1])
+    p = np.array([0.1, 0.9, 0.2, 0.8])
+    # qrels listing fewer gold documents than the relevant candidates: the ideal counts them all
+    assert custom.ndcg(p, rel, 1) == pytest.approx(custom.ndcg(p, rel))
+    assert custom.ndcg(p, rel, 0) <= 1.0
+    # a perfect ranking scores exactly 1, never 1 + rounding
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        rel = (rng.uniform(size=30) < 0.3).astype(float)
+        rel[0] = 1.0
+        assert 0.0 <= custom.ndcg(rel + rng.uniform(0, 0.1, 30), rel) <= 1.0
+
+
+def test_ndcg_and_retrieval_losses_need_a_relevant_document() -> None:
+    rel = np.zeros(4)
+    with pytest.raises(ValueError, match="no relevant"):
+        custom.ndcg(np.full(4, 0.5), rel, 0)
+    with pytest.raises(ValueError, match="relevant candidate"):
+        custom.retrieval_losses(np.full(4, 0.5), rel, 3)
+
+
+def _cell_scores(case_ids: list[str], seed: int = 3) -> pl.DataFrame:
+    rng = np.random.default_rng(seed)
+    n = len(case_ids)
+    return pl.DataFrame(
+        {
+            "model_id": "m",
+            "benchmark_id": "di:BRIGHT",
+            "item_id": [str(i) for i in range(n)],
+            "case_id": case_ids,
+            "brier": rng.uniform(0.2, 1.2, n),
+            "brier_u": rng.uniform(0.8, 1.6, n),
+            "brier_r": rng.uniform(0.2, 1.0, n),
+            "kit": rng.uniform(0, 1, n),
+        }
+    )
+
+
+def test_cell_se_is_case_clustered() -> None:
+    """One unit per case gives sd / sqrt(n); cases of correlated units give a larger SE."""
+    n = 60
+    s = _cell_scores([str(i) for i in range(n)])
+    c = custom.cells(s, "brier").row(0, named=True)
+    se_iid = np.std(s["brier"].to_numpy(), ddof=1) / math.sqrt(n) / 2  # Brier: y = mean / 2
+    assert c["se_ss_pri"] * c["c_pri"] / 2 == pytest.approx(se_iid)
+    # the same losses with each value repeated in a case of three
+    rep = s.with_columns(pl.col("brier").gather(np.arange(n) // 3 * 3))
+    paired = rep.with_columns(case_id=pl.Series([str(i // 3) for i in range(n)]))
+    se_ind = custom.cells(rep, "brier").row(0, named=True)["se_ss_pri"]
+    se_cl = custom.cells(paired, "brier").row(0, named=True)["se_ss_pri"]
+    assert se_cl > 1.3 * se_ind
+
+
+def test_cells_are_referenced_to_the_benchmark_uniform_guess(tmp_path: Path) -> None:
+    """A model that skipped units keeps its cell through to_uniform (k = 1), base rate = U."""
+    # 19 models answer all 40 units and one answers 25, so every unit keeps 95% of the models
+    ids = [str(i) for i in range(40)]
+    full = [_cell_scores(ids, seed).with_columns(model_id=pl.lit(f"m{seed}")) for seed in range(19)]
+    part = _cell_scores(ids, 99).head(25).with_columns(model_id=pl.lit("p"))
+    c, u = custom.build_cells(pl.concat([*full, part]), "brier", 20)
+    assert c.height == 20
+    assert u["n_items"][0] == 40
+    assert (c["c_pri"] == u["U"][0]).all()
+    assert c["ss_pri"].to_numpy() == pytest.approx((c["dscn_pri"] - c["mcbn_pri"]).to_numpy())
+    path = tmp_path / "uniform.parquet"
+    u.write_parquet(path)
+    t = to_uniform(c, path)
+    for col in ("c_pri", "ss_pri", "se_ss_pri", "dscn_pri", "mcbn_pri"):
+        assert t[col].to_numpy() == pytest.approx(c[col].to_numpy()), col
+    assert t["c_base_pri"].to_numpy() == pytest.approx(t["c_pri"].to_numpy())
