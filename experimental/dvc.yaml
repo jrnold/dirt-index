@@ -448,7 +448,9 @@ stages:
 
   # Each investigation's saved summary (src/dirt_experimental/summary.py): its checks, headline
   # numbers and tables, from the outputs above, written to experimental/summaries/<name>/ and kept
-  # in git (cache: false). They read saved outputs only; domain_factors computes its fits' R-hat
+  # in git (cache: false). They depend on the main dvc.lock, so a new main build reruns them and
+  # their staleness checks (experimental/dvc.lock can't be a dependency: these stages write it).
+  # They read saved outputs only; domain_factors computes its fits' R-hat
   # (about two minutes). Then `python -m dirt_experimental.summary notes` copies the tables into
   # the notes' generated blocks (tests/test_summaries.py checks they agree).
   summarize-log_scores:
@@ -473,6 +475,7 @@ stages:
       - src/dirt_experimental/summary.py
       - src/dirt_experimental/summaries/__init__.py
       - src/dirt_experimental/summaries/log_scores.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
       - src/dirt_experimental/log_scores.py
       - src/dirt_experimental/board_metrics.py
       - experimental/requirements.lock
@@ -508,6 +511,7 @@ stages:
       - src/dirt_experimental/summary.py
       - src/dirt_experimental/summaries/__init__.py
       - src/dirt_experimental/summaries/board_metrics.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
       - src/dirt_experimental/board_metrics.py
       - experimental/requirements.lock
     outs:
@@ -536,6 +540,7 @@ stages:
       - src/dirt_experimental/summary.py
       - src/dirt_experimental/summaries/__init__.py
       - src/dirt_experimental/summaries/custom_benchmarks.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
       - experimental/requirements.lock
     outs:
       - experimental/summaries/custom_benchmarks/summary.md:
@@ -558,6 +563,7 @@ stages:
       - src/dirt_experimental/summary.py
       - src/dirt_experimental/summaries/__init__.py
       - src/dirt_experimental/summaries/domain_factors.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
       - experimental/requirements.lock
     outs:
       - experimental/summaries/domain_factors/summary.md:
@@ -576,6 +582,7 @@ stages:
       - src/dirt_experimental/summary.py
       - src/dirt_experimental/summaries/__init__.py
       - src/dirt_experimental/summaries/dimensions.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
       - experimental/requirements.lock
     outs:
       - experimental/summaries/dimensions/summary.md:
@@ -596,6 +603,7 @@ stages:
       - src/dirt_experimental/summary.py
       - src/dirt_experimental/summaries/__init__.py
       - src/dirt_experimental/summaries/kit_exclusions.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
       - experimental/requirements.lock
     outs:
       - experimental/summaries/kit_exclusions/summary.md:

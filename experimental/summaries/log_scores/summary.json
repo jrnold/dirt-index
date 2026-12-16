@@ -2,7 +2,7 @@
   "name": "log_scores",
   "title": "The index scored with the log score and its variants",
   "issue": "JRN-720",
-  "passed": true,
+  "passed": false,
   "checks": {
     "data inputs changed since the outputs were made": {
       "value": 0.0,
@@ -35,12 +35,12 @@
       "passed": true
     },
     "log index: max R-hat": {
-      "value": 1.0065071765212363,
+      "value": 1.0069346207759458,
       "rule": "<= 1.01",
       "passed": true
     },
     "log index: min bulk ESS": {
-      "value": 922.1441485944448,
+      "value": 890.500153426239,
       "rule": ">= 400",
       "passed": true
     },
@@ -50,12 +50,12 @@
       "passed": true
     },
     "log holdout: max R-hat": {
-      "value": 1.0070964623252856,
+      "value": 1.0063589328445555,
       "rule": "<= 1.01",
       "passed": true
     },
     "log holdout: min bulk ESS": {
-      "value": 947.4488599804673,
+      "value": 931.9364808460361,
       "rule": ">= 400",
       "passed": true
     },
@@ -65,17 +65,17 @@
       "passed": true
     },
     "log: held-out 90% coverage (739 cells)": {
-      "value": 0.9039242219215156,
+      "value": 0.9079837618403248,
       "rule": "between 0.87 and 0.93",
       "passed": true
     },
     "log_f4 index: max R-hat": {
-      "value": 1.0056758832139105,
+      "value": 1.0091507197082388,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_f4 index: min bulk ESS": {
-      "value": 1127.0631622176718,
+      "value": 733.7339227480009,
       "rule": ">= 400",
       "passed": true
     },
@@ -85,12 +85,12 @@
       "passed": true
     },
     "log_f4 holdout: max R-hat": {
-      "value": 1.0069799027479294,
+      "value": 1.0072706698937977,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_f4 holdout: min bulk ESS": {
-      "value": 887.276767557539,
+      "value": 915.5588904283481,
       "rule": ">= 400",
       "passed": true
     },
@@ -100,32 +100,32 @@
       "passed": true
     },
     "log_f4: held-out 90% coverage (739 cells)": {
-      "value": 0.9012178619756428,
+      "value": 0.8958051420838972,
       "rule": "between 0.87 and 0.93",
       "passed": true
     },
     "log_f2 index: max R-hat": {
-      "value": 1.0069807621022815,
+      "value": 1.0098348564718604,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_f2 index: min bulk ESS": {
-      "value": 718.7262255290984,
+      "value": 895.7457756217555,
       "rule": ">= 400",
       "passed": true
     },
     "log_f2 index: divergences": {
-      "value": 0.0,
+      "value": 1.0,
       "rule": "== 0",
-      "passed": true
+      "passed": false
     },
     "log_f2 holdout: max R-hat": {
-      "value": 1.006169306961537,
+      "value": 1.008216913283992,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_f2 holdout: min bulk ESS": {
-      "value": 1011.6094124036815,
+      "value": 953.9188892976417,
       "rule": ">= 400",
       "passed": true
     },
@@ -135,17 +135,17 @@
       "passed": true
     },
     "log_f2: held-out 90% coverage (739 cells)": {
-      "value": 0.9052774018944519,
+      "value": 0.9066305818673883,
       "rule": "between 0.87 and 0.93",
       "passed": true
     },
     "log_mix index: max R-hat": {
-      "value": 1.0058242396875772,
+      "value": 1.0053102333250206,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_mix index: min bulk ESS": {
-      "value": 1141.399154921231,
+      "value": 1101.6358754526725,
       "rule": ">= 400",
       "passed": true
     },
@@ -155,12 +155,12 @@
       "passed": true
     },
     "log_mix holdout: max R-hat": {
-      "value": 1.0067506321942616,
+      "value": 1.0073221015517595,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_mix holdout: min bulk ESS": {
-      "value": 1033.8992601180212,
+      "value": 1086.732143876937,
       "rule": ">= 400",
       "passed": true
     },
@@ -170,17 +170,17 @@
       "passed": true
     },
     "log_mix: held-out 90% coverage (739 cells)": {
-      "value": 0.9066305818673883,
+      "value": 0.9079837618403248,
       "rule": "between 0.87 and 0.93",
       "passed": true
     },
     "log_oh index: max R-hat": {
-      "value": 1.007434687467942,
+      "value": 1.007707033048575,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_oh index: min bulk ESS": {
-      "value": 758.7889694270575,
+      "value": 869.6772860360134,
       "rule": ">= 400",
       "passed": true
     },
@@ -190,12 +190,12 @@
       "passed": true
     },
     "log_oh holdout: max R-hat": {
-      "value": 1.0059041607517727,
+      "value": 1.0072094973066479,
       "rule": "<= 1.01",
       "passed": true
     },
     "log_oh holdout: min bulk ESS": {
-      "value": 1034.817365433029,
+      "value": 938.3887209822051,
       "rule": ">= 400",
       "passed": true
     },
@@ -205,7 +205,7 @@
       "passed": true
     },
     "log_oh: held-out 90% coverage (739 cells)": {
-      "value": 0.9079837618403248,
+      "value": 0.9066305818673883,
       "rule": "between 0.87 and 0.93",
       "passed": true
     }
@@ -220,11 +220,11 @@
     },
     "benchmarks": 38,
     "capability_r": {
-      "log": 0.9635273853619125,
-      "log_f4": 0.9761372292938597,
-      "log_f2": 0.994155183055859,
-      "log_mix": 0.9890253819927545,
-      "log_oh": 0.9633432719174895
+      "log": 0.9636524293333779,
+      "log_f4": 0.9761551399307813,
+      "log_f2": 0.9941274438575284,
+      "log_mix": 0.9890609989675395,
+      "log_oh": 0.9634051483365135
     },
     "max_rank_move": {
       "log": 69,
@@ -235,13 +235,13 @@
     },
     "median_model": {
       "accuracy": 74.12481301003776,
-      "miscalibration": 4.382951933719028
+      "miscalibration": 4.382982189240498
     },
-    "hle_max_influence": 2.0173505200366636e-05,
+    "hle_max_influence": 2.012205384953168e-05,
     "miscalibration": {
       "brier": {
         "spearman_with_brier": 1.0,
-        "median": 4.382951933719028
+        "median": 4.382982189240498
       },
       "log": {
         "spearman_with_brier": 0.8112269075918399,
@@ -266,40 +266,40 @@
     }
   },
   "inputs": {
-    "data/experimental/log_scores/compare/models.parquet": "34ebcb1d73418913cdb5d9cc2c6da2f1.dir (data/experimental/log_scores/compare)",
-    "data/experimental/log_scores/compare/benchmarks.parquet": "34ebcb1d73418913cdb5d9cc2c6da2f1.dir (data/experimental/log_scores/compare)",
-    "data/experimental/log_scores/compare/areas.parquet": "34ebcb1d73418913cdb5d9cc2c6da2f1.dir (data/experimental/log_scores/compare)",
-    "data/experimental/log_scores/compare/holdout.parquet": "34ebcb1d73418913cdb5d9cc2c6da2f1.dir (data/experimental/log_scores/compare)",
-    "data/experimental/log_scores/compare/miscalibration.parquet": "34ebcb1d73418913cdb5d9cc2c6da2f1.dir (data/experimental/log_scores/compare)",
-    "data/experimental/board_metrics/compare/models.parquet": "780b1b06fdcb4f1353c70e39af150b19",
-    "data/experimental/log_scores/log/cells.parquet": "3530b18e2617b80ca6d379530b9837e1.dir (data/experimental/log_scores/log)",
-    "data/experimental/log_scores/log_f4/cells.parquet": "56a9dc68b7b7b8912170c998968b44b6.dir (data/experimental/log_scores/log_f4)",
-    "data/experimental/log_scores/log_f2/cells.parquet": "ffba950c046f413b8b74c8402542841e.dir (data/experimental/log_scores/log_f2)",
-    "data/experimental/log_scores/log_mix/cells.parquet": "39948429719745ce4b0450affbf9faf5.dir (data/experimental/log_scores/log_mix)",
-    "data/experimental/log_scores/log_oh/cells.parquet": "dc1d733c69e821049668a9e3a65dbbf1.dir (data/experimental/log_scores/log_oh)",
-    "data/experimental/log_scores/fits/log/index.nc": "23cfc736893285fd16599172df7867ed.dir (data/experimental/log_scores/fits/log)",
-    "data/experimental/log_scores/fits/log/index_summary.parquet": "23cfc736893285fd16599172df7867ed.dir (data/experimental/log_scores/fits/log)",
-    "data/experimental/log_scores/fits/log/holdout.nc": "23cfc736893285fd16599172df7867ed.dir (data/experimental/log_scores/fits/log)",
-    "data/experimental/log_scores/fits/log/holdout_summary.parquet": "23cfc736893285fd16599172df7867ed.dir (data/experimental/log_scores/fits/log)",
-    "data/experimental/log_scores/fits/log_f4/index.nc": "60dbb4a63a705aeedd1e4be68580c1d8.dir (data/experimental/log_scores/fits/log_f4)",
-    "data/experimental/log_scores/fits/log_f4/index_summary.parquet": "60dbb4a63a705aeedd1e4be68580c1d8.dir (data/experimental/log_scores/fits/log_f4)",
-    "data/experimental/log_scores/fits/log_f4/holdout.nc": "60dbb4a63a705aeedd1e4be68580c1d8.dir (data/experimental/log_scores/fits/log_f4)",
-    "data/experimental/log_scores/fits/log_f4/holdout_summary.parquet": "60dbb4a63a705aeedd1e4be68580c1d8.dir (data/experimental/log_scores/fits/log_f4)",
-    "data/experimental/log_scores/fits/log_f2/index.nc": "14a245f212eb4c3f431c4c4c1692f371.dir (data/experimental/log_scores/fits/log_f2)",
-    "data/experimental/log_scores/fits/log_f2/index_summary.parquet": "14a245f212eb4c3f431c4c4c1692f371.dir (data/experimental/log_scores/fits/log_f2)",
-    "data/experimental/log_scores/fits/log_f2/holdout.nc": "14a245f212eb4c3f431c4c4c1692f371.dir (data/experimental/log_scores/fits/log_f2)",
-    "data/experimental/log_scores/fits/log_f2/holdout_summary.parquet": "14a245f212eb4c3f431c4c4c1692f371.dir (data/experimental/log_scores/fits/log_f2)",
-    "data/experimental/log_scores/fits/log_mix/index.nc": "e53b8e895a6a87b85bdc3f2394e2bda8.dir (data/experimental/log_scores/fits/log_mix)",
-    "data/experimental/log_scores/fits/log_mix/index_summary.parquet": "e53b8e895a6a87b85bdc3f2394e2bda8.dir (data/experimental/log_scores/fits/log_mix)",
-    "data/experimental/log_scores/fits/log_mix/holdout.nc": "e53b8e895a6a87b85bdc3f2394e2bda8.dir (data/experimental/log_scores/fits/log_mix)",
-    "data/experimental/log_scores/fits/log_mix/holdout_summary.parquet": "e53b8e895a6a87b85bdc3f2394e2bda8.dir (data/experimental/log_scores/fits/log_mix)",
-    "data/experimental/log_scores/fits/log_oh/index.nc": "89dedba762a996b4125079993e47d3d9.dir (data/experimental/log_scores/fits/log_oh)",
-    "data/experimental/log_scores/fits/log_oh/index_summary.parquet": "89dedba762a996b4125079993e47d3d9.dir (data/experimental/log_scores/fits/log_oh)",
-    "data/experimental/log_scores/fits/log_oh/holdout.nc": "89dedba762a996b4125079993e47d3d9.dir (data/experimental/log_scores/fits/log_oh)",
-    "data/experimental/log_scores/fits/log_oh/holdout_summary.parquet": "89dedba762a996b4125079993e47d3d9.dir (data/experimental/log_scores/fits/log_oh)",
-    "data/fits/index.nc": "fd6820a3d908973a862243f1e0536d6e",
-    "data/fits/index_summary.parquet": "bd4fe2a2ccda7c6688483f9ab7490216",
-    "data/checks/holdout.parquet": "0d0c1eabdd5a47d1cc51b28b53f9cb30",
-    "data/cells/cells.parquet": "a4758151088f48e058304fe2d36ed2b7.dir (data/cells)"
+    "data/experimental/log_scores/compare/models.parquet": "29f674100b90bb6889167c9449820591.dir (data/experimental/log_scores/compare)",
+    "data/experimental/log_scores/compare/benchmarks.parquet": "29f674100b90bb6889167c9449820591.dir (data/experimental/log_scores/compare)",
+    "data/experimental/log_scores/compare/areas.parquet": "29f674100b90bb6889167c9449820591.dir (data/experimental/log_scores/compare)",
+    "data/experimental/log_scores/compare/holdout.parquet": "29f674100b90bb6889167c9449820591.dir (data/experimental/log_scores/compare)",
+    "data/experimental/log_scores/compare/miscalibration.parquet": "29f674100b90bb6889167c9449820591.dir (data/experimental/log_scores/compare)",
+    "data/experimental/board_metrics/compare/models.parquet": "b10a233d2aba80fede56bdd1c9ee001e",
+    "data/experimental/log_scores/log/cells.parquet": "213d6dc56213cf78a0a679faed6846c3.dir (data/experimental/log_scores/log)",
+    "data/experimental/log_scores/log_f4/cells.parquet": "4c5e46037bdeb9309fc54834ee12fae7.dir (data/experimental/log_scores/log_f4)",
+    "data/experimental/log_scores/log_f2/cells.parquet": "8cebb44469ba2b34efc9c4ad81f880a9.dir (data/experimental/log_scores/log_f2)",
+    "data/experimental/log_scores/log_mix/cells.parquet": "1ea14547b0adcf57b6f58e2a79e044b0.dir (data/experimental/log_scores/log_mix)",
+    "data/experimental/log_scores/log_oh/cells.parquet": "68eca5fb0649ae331db9b04887d9ec4b.dir (data/experimental/log_scores/log_oh)",
+    "data/experimental/log_scores/fits/log/index.nc": "ec10c8a04f3aedccbf09bd585fd9c792.dir (data/experimental/log_scores/fits/log)",
+    "data/experimental/log_scores/fits/log/index_summary.parquet": "ec10c8a04f3aedccbf09bd585fd9c792.dir (data/experimental/log_scores/fits/log)",
+    "data/experimental/log_scores/fits/log/holdout.nc": "ec10c8a04f3aedccbf09bd585fd9c792.dir (data/experimental/log_scores/fits/log)",
+    "data/experimental/log_scores/fits/log/holdout_summary.parquet": "ec10c8a04f3aedccbf09bd585fd9c792.dir (data/experimental/log_scores/fits/log)",
+    "data/experimental/log_scores/fits/log_f4/index.nc": "9cf95b43f3691036185ccd051245ffae.dir (data/experimental/log_scores/fits/log_f4)",
+    "data/experimental/log_scores/fits/log_f4/index_summary.parquet": "9cf95b43f3691036185ccd051245ffae.dir (data/experimental/log_scores/fits/log_f4)",
+    "data/experimental/log_scores/fits/log_f4/holdout.nc": "9cf95b43f3691036185ccd051245ffae.dir (data/experimental/log_scores/fits/log_f4)",
+    "data/experimental/log_scores/fits/log_f4/holdout_summary.parquet": "9cf95b43f3691036185ccd051245ffae.dir (data/experimental/log_scores/fits/log_f4)",
+    "data/experimental/log_scores/fits/log_f2/index.nc": "1d727c7f9130001894faa764bfed1ae2.dir (data/experimental/log_scores/fits/log_f2)",
+    "data/experimental/log_scores/fits/log_f2/index_summary.parquet": "1d727c7f9130001894faa764bfed1ae2.dir (data/experimental/log_scores/fits/log_f2)",
+    "data/experimental/log_scores/fits/log_f2/holdout.nc": "1d727c7f9130001894faa764bfed1ae2.dir (data/experimental/log_scores/fits/log_f2)",
+    "data/experimental/log_scores/fits/log_f2/holdout_summary.parquet": "1d727c7f9130001894faa764bfed1ae2.dir (data/experimental/log_scores/fits/log_f2)",
+    "data/experimental/log_scores/fits/log_mix/index.nc": "e96889eb5928f642d7632b0996e3080c.dir (data/experimental/log_scores/fits/log_mix)",
+    "data/experimental/log_scores/fits/log_mix/index_summary.parquet": "e96889eb5928f642d7632b0996e3080c.dir (data/experimental/log_scores/fits/log_mix)",
+    "data/experimental/log_scores/fits/log_mix/holdout.nc": "e96889eb5928f642d7632b0996e3080c.dir (data/experimental/log_scores/fits/log_mix)",
+    "data/experimental/log_scores/fits/log_mix/holdout_summary.parquet": "e96889eb5928f642d7632b0996e3080c.dir (data/experimental/log_scores/fits/log_mix)",
+    "data/experimental/log_scores/fits/log_oh/index.nc": "4fe4b343e4721df051107cfe9be84900.dir (data/experimental/log_scores/fits/log_oh)",
+    "data/experimental/log_scores/fits/log_oh/index_summary.parquet": "4fe4b343e4721df051107cfe9be84900.dir (data/experimental/log_scores/fits/log_oh)",
+    "data/experimental/log_scores/fits/log_oh/holdout.nc": "4fe4b343e4721df051107cfe9be84900.dir (data/experimental/log_scores/fits/log_oh)",
+    "data/experimental/log_scores/fits/log_oh/holdout_summary.parquet": "4fe4b343e4721df051107cfe9be84900.dir (data/experimental/log_scores/fits/log_oh)",
+    "data/fits/index.nc": "c25f29bde477758f1b5cbf81ae7cc8d2",
+    "data/fits/index_summary.parquet": "1558932f0b01a4a6d824345cc3804642",
+    "data/checks/holdout.parquet": "72bbd4dd67cd29871b42b5dacca97323",
+    "data/cells/cells.parquet": "3b97952ea07ccd3dc4c767f757511f63.dir (data/cells)"
   }
 }
