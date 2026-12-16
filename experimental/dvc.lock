@@ -2138,3 +2138,65 @@ stages:
       hash: md5
       md5: 75bf735fed1581d26d2d8fdea5ad68bc
       size: 11322
+  scorecard:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.scorecard --frontier 20 --n-boot 1000 --n-sub 30 
+      --target-rel 0.9 --target-tau 0.9 --seed 0
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: data/fits/index.nc
+      hash: md5
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
+      size: 79336306
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores/item_scores.parquet
+      hash: md5
+      md5: 57d98df1602e07cd511ae08e04359761
+      size: 1186863976
+    - path: data/scores/items.parquet
+      hash: md5
+      md5: 1f3f28b31d651de9d1aedad835854c78
+      size: 3828607
+    - path: data/scores_custom/item_scores.parquet
+      hash: md5
+      md5: 1244e405af19ec25e155af17ee0f4593
+      size: 102628815
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
+    - path: src/dirt_experimental/cells.py
+      hash: md5
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/scorecard.py
+      hash: md5
+      md5: e4cf1a9d84183dd3c2a645cc422d1bc3
+      size: 16181
+    params:
+      experimental/params.yaml:
+        scorecard:
+          frontier: 20
+          n_boot: 1000
+          n_sub: 30
+          target_rel: 0.9
+          target_tau: 0.9
+          seed: 0
+    outs:
+    - path: data/experimental/scorecard
+      hash: md5
+      md5: 7aa6e9b9bdb9e199446a100d6c3a327f.dir
+      size: 5640651
+      nfiles: 4

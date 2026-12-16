@@ -283,3 +283,29 @@ stages:
       - data/experimental/custom_benchmarks/compare/chess_models.parquet
       - data/experimental/custom_benchmarks/compare/retrieval_levels.parquet
       - data/experimental/custom_benchmarks/compare/board.parquet
+
+  # One scorecard row per index benchmark: frontier precision, headroom and question flags
+  # (src/dirt_experimental/scorecard.py). question_flags.parquet names questions: local only.
+  scorecard:
+    wdir: ..
+    cmd: >-
+      uv run --frozen --group experimental python -m dirt_experimental.scorecard
+      --frontier ${scorecard.frontier} --n-boot ${scorecard.n_boot} --n-sub ${scorecard.n_sub}
+      --target-rel ${scorecard.target_rel} --target-tau ${scorecard.target_tau}
+      --seed ${scorecard.seed}
+    deps:
+      - data/scores/item_scores.parquet
+      - data/scores/items.parquet
+      - data/scores_custom/item_scores.parquet
+      - data/cells
+      - data/fits/index.nc
+      - data/raw/runs.csv
+      - src/dirt
+      - src/dirt_experimental/cells.py
+      - src/dirt_experimental/scorecard.py
+      - experimental/requirements.lock
+    params:
+      - experimental/params.yaml:
+          - scorecard
+    outs:
+      - data/experimental/scorecard

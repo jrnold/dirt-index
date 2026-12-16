@@ -25,3 +25,11 @@ custom_benchmarks:
   variants: [none, brier, log, kit, kit_c, brier_oh, log_oh]
   index: {seed: 1, draws: 1000, tune: 3000}  # as the main fit
   holdout: {share: 0.1, seed: 0, draws: 1000, tune: 2000}  # as the main holdout
+# The benchmark scorecard (src/dirt_experimental/scorecard.py).
+scorecard:
+  frontier: 20  # the strongest models by index capability, among those with a cell
+  n_boot: 1000  # case-bootstrap resamples
+  n_sub: 30  # random subsets per size in the subsampling curve
+  target_rel: 0.9  # reliability Spearman-Brown sizes the benchmark for
+  target_tau: 0.9  # Kendall tau with the full ranking the subsampling curve looks for
+  seed: 0
