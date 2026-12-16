@@ -1,0 +1,88 @@
+{
+  "name": "board_metrics",
+  "title": "The index scored with the Decision Index's own metrics",
+  "issue": "JRN-719",
+  "passed": true,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "board check: min r per benchmark (without the 3 differing runs)": {
+      "value": 0.9999967969859963,
+      "rule": ">= 0.999",
+      "passed": true
+    },
+    "index: max R-hat": {
+      "value": 1.0083592788298756,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "index: min bulk ESS": {
+      "value": 910.7874495235147,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "holdout: max R-hat": {
+      "value": 1.005861326194865,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "holdout: min bulk ESS": {
+      "value": 1122.5083343470103,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "holdout: held-out 90% coverage (721 cells)": {
+      "value": 0.8987517337031901,
+      "rule": "between 0.87 and 0.93",
+      "passed": true
+    }
+  },
+  "metrics": {
+    "board_check": {
+      "models": 183,
+      "models_matching": 180,
+      "max_diff": 0.0042999999999999705
+    },
+    "cells": {
+      "cells": 6792,
+      "benchmarks": 37,
+      "se_floor_binds": 64
+    },
+    "spearman_with_board_index": {
+      "brier": 0.9440402535303118,
+      "board_metrics": 0.9568544994580772
+    },
+    "rank_move_vs_miscalibration": -0.33177977001337694,
+    "capability_r": 0.9811802741005813,
+    "max_rank_move": 39
+  },
+  "inputs": {
+    "data/experimental/board_metrics/scores.parquet": "fbd5ddb98aef172eebd525143dc8ac7c",
+    "data/experimental/board_metrics/cells/cells.parquet": "923a2f5b090d2a4c4cfdc935c00fa252",
+    "data/experimental/board_metrics/compare/models.parquet": "780b1b06fdcb4f1353c70e39af150b19",
+    "data/experimental/board_metrics/compare/benchmarks.parquet": "c8fa34edc20cc339458e115345e538fd",
+    "data/experimental/board_metrics/compare/areas.parquet": "7609966803e7bc25f0fa547591ac99d3",
+    "data/experimental/board_metrics/compare/holdout.parquet": "603f723ddbdecaecd28ffbd99a97cd73",
+    "data/experimental/board_metrics/index.nc": "df048a9429430be67ecdb3be29560d30",
+    "data/experimental/board_metrics/index_summary.parquet": "8355ab7aacff786d15133d1579f2c997",
+    "data/experimental/board_metrics/holdout.nc": "6b8f8ec45c6e6381cf26bef0bf9f229a",
+    "data/experimental/board_metrics/holdout_summary.parquet": "a2a16c58e84b27072a02acdc1c620fb9",
+    "data/experimental/board_metrics/holdout_cells.parquet": "aea3399c7c172b5528b15aee5d975d18",
+    "data/fits/index.nc": "fd6820a3d908973a862243f1e0536d6e",
+    "data/fits/index_summary.parquet": "bd4fe2a2ccda7c6688483f9ab7490216",
+    "data/checks/holdout.parquet": "0d0c1eabdd5a47d1cc51b28b53f9cb30"
+  }
+}

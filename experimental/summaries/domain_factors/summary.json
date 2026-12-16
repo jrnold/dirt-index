@@ -1,0 +1,253 @@
+{
+  "name": "domain_factors",
+  "title": "Index models with capability specific to each domain, or K factors",
+  "issue": null,
+  "passed": false,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 14.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "one index: max R-hat": {
+      "value": 1.0067422396186254,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "one index: min bulk ESS": {
+      "value": 924.0690588568091,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "one index: divergences": {
+      "value": 1.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "one holdout: max R-hat": {
+      "value": 1.0070754461994829,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "one holdout: min bulk ESS": {
+      "value": 858.4758030842111,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "one holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "testlet index: max R-hat": {
+      "value": 1.0209999030173773,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "testlet index: min bulk ESS": {
+      "value": 153.34319591439998,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "testlet index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "testlet holdout: max R-hat": {
+      "value": 1.0203184325323122,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "testlet holdout: min bulk ESS": {
+      "value": 151.00642787640862,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "testlet holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "bifactor index: max R-hat": {
+      "value": 1.08975857923446,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "bifactor index: min bulk ESS": {
+      "value": 36.1792037670967,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "bifactor index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "bifactor holdout: max R-hat": {
+      "value": 1.0578283589884114,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "bifactor holdout: min bulk ESS": {
+      "value": 64.16548637823344,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "bifactor holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "bifactor_r index: max R-hat": {
+      "value": 1.0240482737844396,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "bifactor_r index: min bulk ESS": {
+      "value": 134.94802509162605,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "bifactor_r index: divergences": {
+      "value": 30.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "bifactor_r holdout: max R-hat": {
+      "value": 1.0564096037753212,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "bifactor_r holdout: min bulk ESS": {
+      "value": 74.92207710641345,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "bifactor_r holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "lkj index: max R-hat": {
+      "value": 1.0175545365583316,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "lkj index: min bulk ESS": {
+      "value": 162.19264578621343,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "lkj index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "lkj holdout: max R-hat": {
+      "value": 1.0158913743877471,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "lkj holdout: min bulk ESS": {
+      "value": 238.4224521227485,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "lkj holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "nn2p index: max R-hat": {
+      "value": 1.0051843059433343,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "nn2p index: min bulk ESS": {
+      "value": 1326.9111152912474,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "nn2p index: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "nn2p holdout: max R-hat": {
+      "value": 1.005669664513846,
+      "rule": "<= 1.01",
+      "passed": true
+    },
+    "nn2p holdout: min bulk ESS": {
+      "value": 878.6930346578182,
+      "rule": ">= 400",
+      "passed": true
+    },
+    "nn2p holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "nn3p index: max R-hat": {
+      "value": 1.043447444374545,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "nn3p index: min bulk ESS": {
+      "value": 82.87632179382133,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "nn3p index: divergences": {
+      "value": 12.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "nn3p holdout: max R-hat": {
+      "value": 1.0518693297816755,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "nn3p holdout: min bulk ESS": {
+      "value": 79.76600475668542,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "nn3p holdout: divergences": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    }
+  },
+  "metrics": {
+    "best_model": "bifactor_r",
+    "elpd": {
+      "one_skill": 1273.8546857504996,
+      "testlet": 1303.8546034690096,
+      "bifactor": 1352.4472037773244,
+      "bifactor_r": 1371.5088753460925,
+      "lkj": 1320.7139835125736,
+      "nn2p": 1345.9720200971003,
+      "nn3p": 1368.7821869538934
+    }
+  },
+  "inputs": {
+    "data/experimental/domain_factors/fits/one_index.nc": "2e195be112d44f098e1101884920b1fb",
+    "data/experimental/domain_factors/fits/one_holdout.nc": "1258d45847f4a0ffdc765a220e7b094e",
+    "data/experimental/domain_factors/fits/testlet_index.nc": "a0a6caf517198358832d1aa0d55b47d8",
+    "data/experimental/domain_factors/fits/testlet_holdout.nc": "381f4cc3eccc5c76bc78a94bc00c39fa",
+    "data/experimental/domain_factors/fits/bifactor_index.nc": "68e453e50eff5798cefa4aad71258087",
+    "data/experimental/domain_factors/fits/bifactor_holdout.nc": "b1e8a173516e97c082b607b887fd19e8",
+    "data/experimental/domain_factors/fits/bifactor_r_index.nc": "7e5e7fd2b9a307f2be52dc83f6491cbb",
+    "data/experimental/domain_factors/fits/bifactor_r_holdout.nc": "c3314aa590ac0e80647cc627913223b3",
+    "data/experimental/domain_factors/fits/lkj_index.nc": "f9f4424e00bf70a8a9ff82c04a519535",
+    "data/experimental/domain_factors/fits/lkj_holdout.nc": "5359ad4f22321d6cd4a984df0664cb97",
+    "data/experimental/domain_factors/fits/nn2p_index.nc": "323f7039216aa6ddb3203bac5826beb2",
+    "data/experimental/domain_factors/fits/nn2p_holdout.nc": "d511db93c1e248ab4d77c73784b6e84e",
+    "data/experimental/domain_factors/fits/nn3p_index.nc": "6630e4c457489094d500e678c39f52e1",
+    "data/experimental/domain_factors/fits/nn3p_holdout.nc": "fb4bd1edc340c51e2cc742e790677e74",
+    "data/experimental/domain_factors/compare/elpd.parquet": "298c0f1916bf26ffc529e228f0348e89",
+    "data/experimental/domain_factors/compare/elpd_diffs.parquet": "0c77a5a4187a7acab727f26660387d93"
+  }
+}
