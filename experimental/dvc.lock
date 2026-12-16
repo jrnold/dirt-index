@@ -2141,7 +2141,8 @@ stages:
   scorecard:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.scorecard --frontier 20 --n-boot 1000 --n-sub 30 
-      --target-rel 0.9 --target-tau 0.9 --seed 0
+      --target-rel 0.9 --target-tau 0.9 --seed 0 --model-draws 1000 --sat-share 
+      0.1
     deps:
     - path: data/cells
       hash: md5
@@ -2183,8 +2184,8 @@ stages:
       size: 1437
     - path: src/dirt_experimental/scorecard.py
       hash: md5
-      md5: e4cf1a9d84183dd3c2a645cc422d1bc3
-      size: 16181
+      md5: 9459ea4a6379db4bb86c4b13b6af9fa9
+      size: 21044
     params:
       experimental/params.yaml:
         scorecard:
@@ -2193,10 +2194,12 @@ stages:
           n_sub: 30
           target_rel: 0.9
           target_tau: 0.9
+          model_draws: 1000
+          sat_share: 0.1
           seed: 0
     outs:
     - path: data/experimental/scorecard
       hash: md5
-      md5: 7aa6e9b9bdb9e199446a100d6c3a327f.dir
-      size: 5640651
+      md5: f2ff550236d078ca474bc4987946f7d8.dir
+      size: 5659648
       nfiles: 4

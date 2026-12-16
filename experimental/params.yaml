@@ -32,4 +32,6 @@ scorecard:
   n_sub: 30  # random subsets per size in the subsampling curve
   target_rel: 0.9  # reliability Spearman-Brown sizes the benchmark for
   target_tau: 0.9  # Kendall tau with the full ranking the subsampling curve looks for
+  model_draws: 1000  # posterior draws of the index fit for the model headroom
+  sat_share: 0.1  # a benchmark is saturated where its information falls to this share of its peak
   seed: 0

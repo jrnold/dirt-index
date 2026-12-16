@@ -292,7 +292,8 @@ stages:
       uv run --frozen --group experimental python -m dirt_experimental.scorecard
       --frontier ${scorecard.frontier} --n-boot ${scorecard.n_boot} --n-sub ${scorecard.n_sub}
       --target-rel ${scorecard.target_rel} --target-tau ${scorecard.target_tau}
-      --seed ${scorecard.seed}
+      --seed ${scorecard.seed} --model-draws ${scorecard.model_draws}
+      --sat-share ${scorecard.sat_share}
     deps:
       - data/scores/item_scores.parquet
       - data/scores/items.parquet

@@ -47,6 +47,34 @@ together.
 - MMLU-Pro, GSM8K and BBH are the best of both: they track capability (ρ 0.90 to 0.93) and tell
   apart 32% to 42% of the neighbouring pairs.
 
+## Headroom from the index model (added 2026-12-16)
+
+`model_headroom` reads headroom from the index model itself: each benchmark's Fisher information
+about θ under its curve and benchmark noise, per posterior draw, at the strongest models' θ and
+one SD beyond. The reference is the benchmark's information at its median model, since on most
+benchmarks the information peaks below chance, where no model sits. `model_headroom_sd` is how
+far θ can rise past the strongest model before the information falls under a tenth of the median
+model's (capped at θ = 10, where it is a lower bound).
+
+- It reproduces the research branch's saturation finding independently. The five benchmarks with
+  the least information left at the top, already under a quarter of their median model's, are
+  the home appliance simulator, ACOS, HellaSwag, BPoMP and BFCL: the same five the question-level
+  3PL fits flagged. HellaSwag, BPoMP and BFCL stop informing within about one SD of capability
+  past today's strongest model; the home appliance simulator and ACOS already have.
+- Long headroom has two causes, and it must be read with the information level. GPQA Diamond,
+  BRIGHT, ToolRet and MuSR are hard and informative at the top (information 1 to 3). HLE,
+  BANKING77, Habermas Machine, ChessBench and cfcolor have flat curves (information under 0.35),
+  so they never saturate because they never inform much.
+- Model headroom measures room to learn about index capability, not room to separate models on
+  the benchmark's own scale. Information at the top tracks `r_theta` (Spearman 0.90), runs against
+  the share of neighbouring pairs told apart (−0.51), and barely tracks the counted headroom
+  (0.19). They diverge where validity is low: PhishNChips and SATA-Bench separate the top models
+  consistently, but on a dimension the index curve doesn't describe.
+- The predicted skill of the strongest model matches the observed top skill in rank (Spearman
+  0.93), but the observed top is well above the curve on PhishNChips, cfcolor, MuSR, BRIGHT and
+  GPQA Diamond: the best model on each beats what its capability predicts, by selection, a real
+  specialty, or (on PhishNChips) the contamination the validity check found.
+
 ## Limits
 
 - Neighbouring gaps come from each benchmark's own ordering, so they are inflated, and "told

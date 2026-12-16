@@ -26,6 +26,10 @@ Headroom (score.py's benchmarks; the four custom ones have no `correct`): the fr
 correct per question, split into solved (> 0.9), headroom (0.1 to 0.9) and unsolved (< 0.1),
 and the effective headroom, the sum of p (1 - p) over questions as a share of its maximum 0.25.
 
+Model headroom (`model_*` columns, `model_headroom`): the same questions answered by the index
+model's own curves and benchmark noise, with posterior intervals, at and beyond the strongest
+models' θ, where counts can't reach.
+
 Validity: the Spearman correlation of the benchmark's Brier skill (cells, against the uniform
 guess) with index θ over its models. θ includes the benchmark, one of 38.
 
@@ -120,6 +124,88 @@ def duplicate_share(C: np.ndarray, informative: np.ndarray) -> float:
     P = np.where(np.isfinite(C[:, cols]), C[:, cols], -1).astype(np.int8).T
     _, inv, counts = np.unique(P, axis=0, return_inverse=True, return_counts=True)
     return float((counts[inv.ravel()] > 1).mean())
+
+
+def bench_info(
+    x: np.ndarray, *, a: np.ndarray, k: np.ndarray, t: np.ndarray, m0: float, se: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """The index model's information about θ at x for one benchmark, and its curve mu(x)."""
+    mu = 1 / (1 + np.exp(-(k - a * x)))
+    h = mu * (1 - mu) / (m0 * (1 - m0))
+    return 2 * (a * mu * (1 - mu)) ** 2 / (se**2 + t**2 * h), mu
+
+
+def model_headroom(fit: Path, frontier: int, n_draws: int, sat_share: float) -> pl.DataFrame:
+    """Headroom from the index model itself: each benchmark's information about capability.
+
+    The index model gives benchmark b the curve mu(θ) = sigmoid(c_b - α_b θ) for its scaled Brier
+    score, with t3 noise of variance se^2 + τ_b^2 h(mu), where h shrinks the benchmark noise near
+    the bounds. The Fisher information of a t3 location is (ν + 1) / ((ν + 3) s^2) with s^2 a third
+    of that variance, so I(θ) = 2 mu'(θ)^2 / (se^2 + τ_b^2 h), mu' = -α_b mu (1 - mu). se is the
+    median standard error of the benchmark's top-`frontier` cells.
+
+    The reference is the benchmark's information at its median model: on most benchmarks the
+    information peaks below chance, where no model sits, so a share of the peak misleads. Per
+    posterior draw, at the top models' θ (their median, and the strongest) and one SD of
+    capability beyond the strongest: the information, its share of the median model's, the
+    predicted Brier skill, and how far θ can rise past the strongest model before information
+    falls under `sat_share` of the median model's (`model_headroom_sd`; negative when it already
+    has; capped at θ = 10, with the share of draws capped in `model_headroom_censored`, where it is
+    a lower bound). Posterior
+    medians and 90% intervals.
+    """
+    c = model.load()
+    c = c.with_columns(se_y=pl.col("se_ss_pri") * pl.col("c_pri") / model.W_MAX)
+    benches = c.select("b", "benchmark_id").unique().sort("b")["benchmark_id"].to_list()
+    p = model.post(fit)
+    rng = np.random.default_rng(0)
+    pick = rng.choice(p["theta"].shape[0], min(n_draws, p["theta"].shape[0]), replace=False)
+    th = p["theta"][pick]  # (draws, J)
+    alpha, cc, tau, C = p["alpha_bs"][pick], p["c_bs"][pick], p["tau"][pick], p["Cref_bs"][0]
+    grid = np.linspace(-4.0, 10.0, 701)
+    th_mean = th.mean(0)
+    rows = []
+    for b, bid in enumerate(benches):
+        cb = c.filter(pl.col("b") == b, ~pl.col("model_id").is_in(list(DROPPED_MODELS)))
+        js = cb["j"].to_numpy()
+        top = js[np.argsort(-th_mean[js])[:frontier]]
+        se = float(np.median(cb.filter(pl.col("j").is_in(top.tolist()))["se_y"].to_numpy()))
+        par = {
+            "a": alpha[:, b, None],
+            "k": cc[:, b, None],
+            "t": tau[:, b, None],
+            "m0": float(C[b] / (2 * model.W_MAX)),
+            "se": se,
+        }
+        t_mid = np.median(th[:, js], axis=1)
+        t_top = th[:, top].max(1)
+        t_med = np.median(th[:, top], axis=1)
+        pts = np.stack([t_mid, t_med, t_top, t_top + 1.0], 1)  # (draws, 4)
+        ip, mup = bench_info(pts, **par)
+        ref = ip[:, 0]
+        ig, _ = bench_info(grid[None, :], **par)  # (draws, grid)
+        past = (grid[None, :] >= t_mid[:, None]) & (ig < sat_share * ref[:, None])
+        # censored at the grid's end: the value is then a lower bound
+        sat = np.where(past.any(1), grid[past.argmax(1)], grid[-1])
+        skill = (1 - model.W_MAX * mup / C[b]) * 100
+        row: dict[str, float | str] = {"benchmark_id": bid, "model_se": se}
+        for name, v in {
+            "model_info_mid": ref,
+            "model_info_frontier": ip[:, 1],
+            "model_info_top": ip[:, 2],
+            "model_info_beyond": ip[:, 3],
+            "model_share_top": ip[:, 2] / ref,
+            "model_share_beyond": ip[:, 3] / ref,
+            "model_headroom_sd": sat - t_top,
+            "model_skill_top": skill[:, 2],
+            "model_skill_beyond": skill[:, 3],
+        }.items():
+            mid, lo, hi = np.quantile(v, [0.5, 0.05, 0.95])
+            row |= {name: float(mid), f"{name}_lo": float(lo), f"{name}_hi": float(hi)}
+        row["model_headroom_censored"] = float((~past.any(1)).mean())
+        rows.append(row)
+    print(f"model headroom: {len(rows)} benchmarks, {len(pick)} draws")
+    return pl.DataFrame(rows)
 
 
 def load_benchmark(con: duckdb.DuckDBPyConnection, bid: str, custom: bool) -> pl.DataFrame:
@@ -292,6 +378,8 @@ def main() -> None:
     ap.add_argument("--target-rel", type=float, default=0.9)
     ap.add_argument("--target-tau", type=float, default=0.9)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--model-draws", type=int, default=1000, help="posterior draws for headroom")
+    ap.add_argument("--sat-share", type=float, default=0.1, help="share of peak information")
     ap.add_argument("--only", nargs="*", help="benchmark ids, for a quick run")
     a = ap.parse_args()
     out = persistent(a.out)
@@ -348,7 +436,10 @@ def main() -> None:
             f"α_F {row['alpha_frontier']:.2f}, "
             f"MDD/gap {row['mdd_over_gap']:.1f}, separated {row['pairs_separated']:.0%}"
         )
-    pl.DataFrame(rows).write_parquet(out / "scorecard.parquet", compression="zstd")
+    mh = model_headroom(a.fit, a.frontier, a.model_draws, a.sat_share)
+    pl.DataFrame(rows).join(mh, on="benchmark_id", how="left", validate="1:1").write_parquet(
+        out / "scorecard.parquet", compression="zstd"
+    )
     pl.DataFrame(pairs).write_parquet(out / "pairs.parquet", compression="zstd")
     pl.DataFrame(curves).write_parquet(out / "subsample.parquet", compression="zstd")
     pl.concat(flags, how="diagonal_relaxed").write_parquet(
