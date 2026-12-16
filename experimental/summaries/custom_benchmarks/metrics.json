@@ -1,6 +1,6 @@
 {
-  "checks_passed": 50,
-  "checks_failed": 0,
+  "checks_passed": 49,
+  "checks_failed": 1,
   "capability_r": {
     "brier": 0.9996065154985813,
     "log": 0.9995794591622446,

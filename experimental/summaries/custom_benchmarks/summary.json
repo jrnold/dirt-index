@@ -2,12 +2,12 @@
   "name": "custom_benchmarks",
   "title": "Adding BRIGHT, ToolRet, ChessBench and Habermas",
   "issue": "JRN-700",
-  "passed": true,
+  "passed": false,
   "checks": {
     "data inputs changed since the outputs were made": {
-      "value": 0.0,
+      "value": 15.0,
       "rule": "== 0",
-      "passed": true
+      "passed": false
     },
     "none index: max R-hat": {
       "value": 1.0051223667256932,

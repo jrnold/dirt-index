@@ -12,10 +12,10 @@
     "se_floor_binds": 64
   },
   "spearman_with_board_index": {
-    "brier": 0.9440402535303118,
+    "brier": 0.9440383271553979,
     "board_metrics": 0.9568544994580772
   },
-  "rank_move_vs_miscalibration": -0.33177977001337694,
-  "capability_r": 0.9811802741005813,
+  "rank_move_vs_miscalibration": -0.33124488722899087,
+  "capability_r": 0.9811794697594493,
   "max_rank_move": 39
 }
