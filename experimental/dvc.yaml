@@ -310,3 +310,42 @@ stages:
           - scorecard
     outs:
       - data/experimental/scorecard
+
+  # The index model with a ceiling per benchmark (src/dirt_experimental/ceiling.py): the full
+  # fit, and the main holdout's mask (seed and share as ../params.yaml) for the comparison.
+  ceiling-fit:
+    foreach:
+      index: {holdout: 0.0, seed: 1, tune: 3000}
+      holdout: {holdout: 0.1, seed: 0, tune: 2000}
+    do:
+      wdir: ..
+      cmd: >-
+        uv run --frozen --group experimental python -m dirt_experimental.ceiling fit
+        --out data/experimental/ceiling/fits/${key} --holdout ${item.holdout}
+        --seed ${item.seed} --tune ${item.tune} --draws 1000
+      deps:
+        - data/cells
+        - src/dirt
+        - src/dirt_experimental/ceiling.py
+        - experimental/requirements.lock
+      outs:
+        - data/experimental/ceiling/fits/${key}.nc
+        - data/experimental/ceiling/fits/${key}_train.npy
+
+  ceiling-compare:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.ceiling compare
+    deps:
+      - data/cells
+      - data/fits/index.nc
+      - data/fits/holdout.nc
+      - data/fits/holdout_train.npy
+      - data/experimental/ceiling/fits/index.nc
+      - data/experimental/ceiling/fits/holdout.nc
+      - data/experimental/ceiling/fits/holdout_train.npy
+      - src/dirt
+      - src/dirt_experimental/ceiling.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/ceiling/elpd.parquet
+      - data/experimental/ceiling/benchmarks.parquet
