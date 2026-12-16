@@ -1,0 +1,6 @@
+outs:
+- md5: c667d2d35adf10d6d0fedacfdb1acafe.dir
+  size: 2440283357
+  nfiles: 106
+  hash: md5
+  path: irt
