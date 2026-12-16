@@ -5,7 +5,8 @@ model, priors and fit settings are unchanged. Code: `src/dirt_experimental/board
 `src/dirt_experimental/log_scores.py`. Stages: `board-*` and `log-*` in `experimental/dvc.yaml`.
 Outputs: `data/experimental/board_metrics/` and `data/experimental/log_scores/`. Summaries, with
 every check and the tables below: `experimental/summaries/board_metrics/summary.md` and
-`experimental/summaries/log_scores/summary.md` (the tables here are generated from them).
+`experimental/summaries/log_scores/summary.md` (the tables here are generated from them). The
+results are on index 0.4 as released (after #11), against its Brier fit.
 
 **Recommendation: keep the Brier score.** The ranking is steady under every rule: the top 10 is
 unchanged (nine of ten under the board's metrics), and capability correlates at 0.96 to 0.99 with
@@ -26,11 +27,11 @@ floor of 10⁻² or the mixture, never the 10⁻⁶ floor.
 |  | Brier (index) | Board metrics | Log, floor 10⁻⁶ | Log, floor 10⁻⁴ | Log, floor 10⁻² | Log, mixture | Log, own labels |
 |---|---|---|---|---|---|---|---|
 | Capability r with Brier | 1 | 0.981 | 0.964 | 0.976 | 0.994 | 0.989 | 0.963 |
-| Rank correlation | 1 | 0.990 | 0.985 | 0.987 | 0.995 | 0.992 | 0.985 |
-| Median / max rank move | 0 / 0 | 3 / 39 | 3 / 69 | 3 / 65 | 2 / 29 | 2 / 49 | 3 / 69 |
+| Rank correlation | 1 | 0.990 | 0.986 | 0.987 | 0.995 | 0.992 | 0.985 |
+| Median / max rank move | 0 / 0 | 4 / 39 | 3 / 69 | 3 / 65 | 2 / 29 | 2 / 49 | 3 / 69 |
 | Top 10 kept | 10 | 9 | 10 | 10 | 10 | 10 | 10 |
-| Held-out 90% coverage | 0.911 | 0.899 | 0.904 | 0.901 | 0.905 | 0.907 | 0.908 |
-| Max R-hat / divergences | 1.007 / 0 | 1.008 / 0 | 1.007 / 0 | 1.006 / 0 | 1.007 / 0 | 1.006 / 0 | 1.007 / 0 |
+| Held-out 90% coverage | 0.915 | 0.899 | 0.908 | 0.896 | 0.907 | 0.908 | 0.907 |
+| Max R-hat / divergences | 1.006 / 0 | 1.008 / 0 | 1.007 / 0 | 1.009 / 0 | 1.010 / 1 | 1.005 / 0 | 1.008 / 0 |
 <!-- /generated -->
 
 The mixture is log((1 − δ) p + δ/K) with δ = 0.01. The 10⁻⁴ floor sits between the 10⁻⁶ and
@@ -91,9 +92,9 @@ where top picks separate models more than the probabilities do gain influence:
 | Benchmark | Influence, Brier | Influence, board metric | α Brier | α board |
 |---|---|---|---|---|
 | Home appliance simulator | 0.32% | 0.013% | 2.32 | 8.86 |
-| POP909-CL | 0.56% | 0.15% | 0.55 | 4.14 |
+| POP909-CL | 0.55% | 0.15% | 0.55 | 4.14 |
 | ChessBench | 0.27% | 1.6% | 0.05 | 0.44 |
-| iSarcasmEval | 0.44% | 2.3% | 0.29 | 0.61 |
+| iSarcasmEval | 0.45% | 2.3% | 0.29 | 0.61 |
 | ACOS | 0.019% | 0.67% | 1.53 | 0.69 |
 | WinoGrande | 9.2% | 6.3% | 0.69 | 0.82 |
 <!-- /generated -->
@@ -104,7 +105,7 @@ on ChessBench accuracy separates models where the probabilities hardly do; iSarc
 F1 on the sarcastic class; and ACOS by per-review F1 rather than 91,000 near-certain yes/no answers.
 
 Domain shares move by up to 2.5 points: Language understanding 39.6% → 41.6%, Knowledge &
-reasoning 34.2% → 31.7%; Arts, Tools and Retrieval within 0.6 points.
+reasoning 34.3% → 31.7%; Arts, Tools and Retrieval within 0.6 points.
 
 The board's own index, an average of the metrics, still ranks models a little differently from an
 IRT fit on the same metrics (Spearman 0.957 between them, against 0.944 between the board and the
@@ -122,8 +123,9 @@ custom.py `log` family under every floor (their losses aren't a single probabili
   The reference is the uniform guess's y under the same variant. The SE is the case-clustered SE
   of the mean loss, through the delta method. dscn and mcbn come from score.py's out-of-fold
   recalibration map (fitted by log likelihood), so ss = dscn − mcbn as for Brier.
-- **Fits.** All five fits pass with no SE floor needed: R-hat ≤ 1.007, no divergences, ESS ≥ 719,
-  held-out coverage 0.90–0.91.
+- **Fits.** No SE floor is needed. Every fit has R-hat ≤ 1.010, bulk ESS ≥ 730 and held-out
+  coverage 0.90–0.91; all have no divergences except the log_f2 index fit, which has one in 4,000
+  draws (the one check its summary fails).
 
 **HLE.** Its influence is near 0 under every rule (about 0.002% at most). Models are close to the
 uniform guess on it, and its confident misses go into the benchmark's noise term rather than into
@@ -137,15 +139,15 @@ spread the probability:
 | Benchmark | α Brier | α log | α log 10⁻² | Influence, Brier | Influence, log |
 |---|---|---|---|---|---|
 | ChessBench | 0.05 | 0.24 | 0.23 | 0.27% | 0.62% |
-| BANKING77 | 0.12 | 0.21 | 0.15 | 0.045% | 0.1% |
+| BANKING77 | 0.13 | 0.21 | 0.15 | 0.046% | 0.11% |
 | CLINC150+OOS | 0.36 | 0.44 | 0.41 | 0.78% | 1.2% |
-| POP909-CL | 0.55 | 2.59 | 2.33 | 0.56% | 0.42% |
+| POP909-CL | 0.55 | 2.61 | 2.33 | 0.55% | 0.41% |
 | API-Bank | 0.61 | 0.67 | 0.65 | 2.7% | 1.3% |
 <!-- /generated -->
 
 POP909-CL is also noisier under log, and API-Bank keeps 2.4% at the 10⁻² floor.
 
-Under the log score, influence moves toward Knowledge & reasoning (34.2% → 38.8%) and Retrieval
+Under the log score, influence moves toward Knowledge & reasoning (34.3% → 38.8%) and Retrieval
 (5.9% → 8.3%), and away from Language understanding (39.6% → 33.6%). NLI4CT falls from 14.1% to
 8.0% and HellaSwag from 7.6% to 5.0%; BBH rises from 6.4% to 9.1%.
 

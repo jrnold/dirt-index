@@ -2253,9 +2253,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         board_metrics.holdout:
@@ -2270,7 +2270,7 @@ stages:
     outs:
     - path: data/experimental/board_metrics/holdout.nc
       hash: md5
-      md5: 6b8f8ec45c6e6381cf26bef0bf9f229a
+      md5: 65f5da497bca3127b62d882bd99a44e4
       size: 58922674
     - path: data/experimental/board_metrics/holdout_cells.parquet
       hash: md5
@@ -2286,7 +2286,7 @@ stages:
       size: 6920
     - path: data/experimental/board_metrics/index.nc
       hash: md5
-      md5: df048a9429430be67ecdb3be29560d30
+      md5: 497bb4c856135fd3404f0b64d9e5d330
       size: 78568210
     - path: data/experimental/board_metrics/index_summary.parquet
       hash: md5
@@ -2316,8 +2316,8 @@ stages:
       nfiles: 181
     - path: data/scores
       hash: md5
-      md5: 70d128a66d218c939a839bef32f6cb8a.dir
-      size: 610589995
+      md5: e27d89e043e8331beacdc2a487d0f80e.dir
+      size: 1190692583
       nfiles: 2
     - path: experimental/requirements.lock
       hash: md5
@@ -2329,9 +2329,9 @@ stages:
       size: 2641
     - path: src/dirt/scoring
       hash: md5
-      md5: 0b5fe343e701ff90f7926e398d003aa1.dir
-      size: 50927
-      nfiles: 5
+      md5: 2a5aa17a6a80b80f41d6f6698a6959da.dir
+      size: 63722
+      nfiles: 6
     - path: src/dirt_experimental/log_scores.py
       hash: md5
       md5: c46f9b1466419da967763b0bf0903d74
@@ -2339,29 +2339,29 @@ stages:
     outs:
     - path: data/experimental/log_scores/case_sums.parquet
       hash: md5
-      md5: 48f02d6b456ddc79e8965c7c64775636
-      size: 1272942644
+      md5: f978b5ce9d2740784a02070e1602825d
+      size: 1272712972
   log-cells:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.log_scores cells
     deps:
     - path: data/experimental/log_scores/case_sums.parquet
       hash: md5
-      md5: 48f02d6b456ddc79e8965c7c64775636
-      size: 1272942644
+      md5: f978b5ce9d2740784a02070e1602825d
+      size: 1272712972
     - path: data/raw/runs.csv
       hash: md5
       md5: 5c6a231f095f004662274bb7a873e39f
       size: 35241
     - path: data/scores
       hash: md5
-      md5: 70d128a66d218c939a839bef32f6cb8a.dir
-      size: 610589995
+      md5: e27d89e043e8331beacdc2a487d0f80e.dir
+      size: 1190692583
       nfiles: 2
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -2369,9 +2369,9 @@ stages:
       size: 27526
     - path: src/dirt/scoring
       hash: md5
-      md5: 0b5fe343e701ff90f7926e398d003aa1.dir
-      size: 50927
-      nfiles: 5
+      md5: 2a5aa17a6a80b80f41d6f6698a6959da.dir
+      size: 63722
+      nfiles: 6
     - path: src/dirt_experimental/log_scores.py
       hash: md5
       md5: c46f9b1466419da967763b0bf0903d74
@@ -2379,28 +2379,28 @@ stages:
     outs:
     - path: data/experimental/log_scores/log
       hash: md5
-      md5: 3530b18e2617b80ca6d379530b9837e1.dir
-      size: 308936
+      md5: 213d6dc56213cf78a0a679faed6846c3.dir
+      size: 308856
       nfiles: 2
     - path: data/experimental/log_scores/log_f2
       hash: md5
-      md5: ffba950c046f413b8b74c8402542841e.dir
-      size: 309156
+      md5: 8cebb44469ba2b34efc9c4ad81f880a9.dir
+      size: 309076
       nfiles: 2
     - path: data/experimental/log_scores/log_f4
       hash: md5
-      md5: 56a9dc68b7b7b8912170c998968b44b6.dir
-      size: 308969
+      md5: 4c5e46037bdeb9309fc54834ee12fae7.dir
+      size: 308884
       nfiles: 2
     - path: data/experimental/log_scores/log_mix
       hash: md5
-      md5: 39948429719745ce4b0450affbf9faf5.dir
-      size: 309070
+      md5: 1ea14547b0adcf57b6f58e2a79e044b0.dir
+      size: 309004
       nfiles: 2
     - path: data/experimental/log_scores/log_oh
       hash: md5
-      md5: dc1d733c69e821049668a9e3a65dbbf1.dir
-      size: 308979
+      md5: 68eca5fb0649ae331db9b04887d9ec4b.dir
+      size: 308898
       nfiles: 2
   log-fit@log:
     cmd: uv run --frozen python scripts/fit.py --cells 
@@ -2416,8 +2416,8 @@ stages:
     deps:
     - path: data/experimental/log_scores/log
       hash: md5
-      md5: 3530b18e2617b80ca6d379530b9837e1.dir
-      size: 308936
+      md5: 213d6dc56213cf78a0a679faed6846c3.dir
+      size: 308856
       nfiles: 2
     - path: experimental/requirements.lock
       hash: md5
@@ -2433,9 +2433,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         log_scores.holdout:
@@ -2450,8 +2450,8 @@ stages:
     outs:
     - path: data/experimental/log_scores/fits/log
       hash: md5
-      md5: 23cfc736893285fd16599172df7867ed.dir
-      size: 138931522
+      md5: ec10c8a04f3aedccbf09bd585fd9c792.dir
+      size: 138931543
       nfiles: 7
   log-fit@log_f4:
     cmd: uv run --frozen python scripts/fit.py --cells 
@@ -2467,8 +2467,8 @@ stages:
     deps:
     - path: data/experimental/log_scores/log_f4
       hash: md5
-      md5: 56a9dc68b7b7b8912170c998968b44b6.dir
-      size: 308969
+      md5: 4c5e46037bdeb9309fc54834ee12fae7.dir
+      size: 308884
       nfiles: 2
     - path: experimental/requirements.lock
       hash: md5
@@ -2484,9 +2484,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         log_scores.holdout:
@@ -2501,8 +2501,8 @@ stages:
     outs:
     - path: data/experimental/log_scores/fits/log_f4
       hash: md5
-      md5: 60dbb4a63a705aeedd1e4be68580c1d8.dir
-      size: 138931560
+      md5: 9cf95b43f3691036185ccd051245ffae.dir
+      size: 138931542
       nfiles: 7
   log-fit@log_f2:
     cmd: uv run --frozen python scripts/fit.py --cells 
@@ -2518,8 +2518,8 @@ stages:
     deps:
     - path: data/experimental/log_scores/log_f2
       hash: md5
-      md5: ffba950c046f413b8b74c8402542841e.dir
-      size: 309156
+      md5: 8cebb44469ba2b34efc9c4ad81f880a9.dir
+      size: 309076
       nfiles: 2
     - path: experimental/requirements.lock
       hash: md5
@@ -2535,9 +2535,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         log_scores.holdout:
@@ -2552,8 +2552,8 @@ stages:
     outs:
     - path: data/experimental/log_scores/fits/log_f2
       hash: md5
-      md5: 14a245f212eb4c3f431c4c4c1692f371.dir
-      size: 138931521
+      md5: 1d727c7f9130001894faa764bfed1ae2.dir
+      size: 139024989
       nfiles: 7
   log-fit@log_mix:
     cmd: uv run --frozen python scripts/fit.py --cells 
@@ -2569,8 +2569,8 @@ stages:
     deps:
     - path: data/experimental/log_scores/log_mix
       hash: md5
-      md5: 39948429719745ce4b0450affbf9faf5.dir
-      size: 309070
+      md5: 1ea14547b0adcf57b6f58e2a79e044b0.dir
+      size: 309004
       nfiles: 2
     - path: experimental/requirements.lock
       hash: md5
@@ -2586,9 +2586,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         log_scores.holdout:
@@ -2603,8 +2603,8 @@ stages:
     outs:
     - path: data/experimental/log_scores/fits/log_mix
       hash: md5
-      md5: e53b8e895a6a87b85bdc3f2394e2bda8.dir
-      size: 138931545
+      md5: e96889eb5928f642d7632b0996e3080c.dir
+      size: 138931519
       nfiles: 7
   log-fit@log_oh:
     cmd: uv run --frozen python scripts/fit.py --cells 
@@ -2620,8 +2620,8 @@ stages:
     deps:
     - path: data/experimental/log_scores/log_oh
       hash: md5
-      md5: dc1d733c69e821049668a9e3a65dbbf1.dir
-      size: 308979
+      md5: 68eca5fb0649ae331db9b04887d9ec4b.dir
+      size: 308898
       nfiles: 2
     - path: experimental/requirements.lock
       hash: md5
@@ -2637,9 +2637,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         log_scores.holdout:
@@ -2654,8 +2654,8 @@ stages:
     outs:
     - path: data/experimental/log_scores/fits/log_oh
       hash: md5
-      md5: 89dedba762a996b4125079993e47d3d9.dir
-      size: 138931544
+      md5: 4fe4b343e4721df051107cfe9be84900.dir
+      size: 138931525
       nfiles: 7
   log-compare:
     cmd: uv run --frozen --group experimental python -m 
@@ -2663,17 +2663,17 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/experimental/log_scores/fits
       hash: md5
-      md5: 09f0898d326a3278816885a442cb004c.dir
-      size: 694657730
+      md5: d7b5ce2632ea058a64683e38c6ece7ef.dir
+      size: 694751156
       nfiles: 36
     - path: data/fits/index.nc
       hash: md5
-      md5: fd6820a3d908973a862243f1e0536d6e
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
       size: 79336306
     - path: experimental/requirements.lock
       hash: md5
@@ -2681,9 +2681,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/log_scores.py
       hash: md5
       md5: c46f9b1466419da967763b0bf0903d74
@@ -2691,8 +2691,8 @@ stages:
     outs:
     - path: data/experimental/log_scores/compare
       hash: md5
-      md5: 34ebcb1d73418913cdb5d9cc2c6da2f1.dir
-      size: 141523
+      md5: 29f674100b90bb6889167c9449820591.dir
+      size: 141519
       nfiles: 5
   board-compare:
     cmd: uv run --frozen --group experimental python -m 
@@ -2700,8 +2700,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/experimental/board_metrics/holdout_cells.parquet
       hash: md5
@@ -2709,11 +2709,11 @@ stages:
       size: 26909
     - path: data/experimental/board_metrics/index.nc
       hash: md5
-      md5: df048a9429430be67ecdb3be29560d30
+      md5: 497bb4c856135fd3404f0b64d9e5d330
       size: 78568210
     - path: data/fits/index.nc
       hash: md5
-      md5: fd6820a3d908973a862243f1e0536d6e
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
       size: 79336306
     - path: experimental/requirements.lock
       hash: md5
@@ -2721,9 +2721,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/board_metrics.py
       hash: md5
       md5: ea78ebb4d9ba234233c736333816a382
@@ -2731,11 +2731,11 @@ stages:
     outs:
     - path: data/experimental/board_metrics/compare/areas.parquet
       hash: md5
-      md5: 7609966803e7bc25f0fa547591ac99d3
+      md5: 61b3b52e8b3f611cb8e9597435891c8d
       size: 1482
     - path: data/experimental/board_metrics/compare/benchmarks.parquet
       hash: md5
-      md5: c8fa34edc20cc339458e115345e538fd
+      md5: d42fd92ba31cfa5b3b66e69c088c6ef4
       size: 4143
     - path: data/experimental/board_metrics/compare/holdout.parquet
       hash: md5
@@ -2743,32 +2743,32 @@ stages:
       size: 27238
     - path: data/experimental/board_metrics/compare/models.parquet
       hash: md5
-      md5: 780b1b06fdcb4f1353c70e39af150b19
-      size: 13205
+      md5: b10a233d2aba80fede56bdd1c9ee001e
+      size: 13204
   summarize-log_scores:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.summary run log_scores
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/checks/holdout.parquet
       hash: md5
-      md5: 0d0c1eabdd5a47d1cc51b28b53f9cb30
-      size: 27806
+      md5: 72bbd4dd67cd29871b42b5dacca97323
+      size: 27803
     - path: data/experimental/board_metrics/compare/models.parquet
       hash: md5
-      md5: 780b1b06fdcb4f1353c70e39af150b19
-      size: 13205
+      md5: b10a233d2aba80fede56bdd1c9ee001e
+      size: 13204
     - path: data/experimental/board_metrics/holdout_cells.parquet
       hash: md5
       md5: aea3399c7c172b5528b15aee5d975d18
       size: 26909
     - path: data/experimental/board_metrics/index.nc
       hash: md5
-      md5: df048a9429430be67ecdb3be29560d30
+      md5: 497bb4c856135fd3404f0b64d9e5d330
       size: 78568210
     - path: data/experimental/board_metrics/index_summary.parquet
       hash: md5
@@ -2776,47 +2776,51 @@ stages:
       size: 27255
     - path: data/experimental/log_scores/compare
       hash: md5
-      md5: 34ebcb1d73418913cdb5d9cc2c6da2f1.dir
-      size: 141523
+      md5: 29f674100b90bb6889167c9449820591.dir
+      size: 141519
       nfiles: 5
     - path: data/experimental/log_scores/fits
       hash: md5
-      md5: 09f0898d326a3278816885a442cb004c.dir
-      size: 694657730
+      md5: d7b5ce2632ea058a64683e38c6ece7ef.dir
+      size: 694751156
       nfiles: 36
     - path: data/experimental/log_scores/log
       hash: md5
-      md5: 3530b18e2617b80ca6d379530b9837e1.dir
-      size: 308936
+      md5: 213d6dc56213cf78a0a679faed6846c3.dir
+      size: 308856
       nfiles: 2
     - path: data/experimental/log_scores/log_f2
       hash: md5
-      md5: ffba950c046f413b8b74c8402542841e.dir
-      size: 309156
+      md5: 8cebb44469ba2b34efc9c4ad81f880a9.dir
+      size: 309076
       nfiles: 2
     - path: data/experimental/log_scores/log_f4
       hash: md5
-      md5: 56a9dc68b7b7b8912170c998968b44b6.dir
-      size: 308969
+      md5: 4c5e46037bdeb9309fc54834ee12fae7.dir
+      size: 308884
       nfiles: 2
     - path: data/experimental/log_scores/log_mix
       hash: md5
-      md5: 39948429719745ce4b0450affbf9faf5.dir
-      size: 309070
+      md5: 1ea14547b0adcf57b6f58e2a79e044b0.dir
+      size: 309004
       nfiles: 2
     - path: data/experimental/log_scores/log_oh
       hash: md5
-      md5: dc1d733c69e821049668a9e3a65dbbf1.dir
-      size: 308979
+      md5: 68eca5fb0649ae331db9b04887d9ec4b.dir
+      size: 308898
       nfiles: 2
     - path: data/fits/index.nc
       hash: md5
-      md5: fd6820a3d908973a862243f1e0536d6e
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
       size: 79336306
     - path: data/fits/index_summary.parquet
       hash: md5
-      md5: bd4fe2a2ccda7c6688483f9ab7490216
-      size: 27281
+      md5: 1558932f0b01a4a6d824345cc3804642
+      size: 27275
+    - path: dvc.lock
+      hash: md5
+      md5: cec8faa131628105352b44b6bf467e77
+      size: 17437
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -2844,35 +2848,35 @@ stages:
     outs:
     - path: experimental/summaries/log_scores/metrics.json
       hash: md5
-      md5: abd176e224f5014b5901c7d83eb069b0
+      md5: ea0eab10211c8dbfa4a5dc871989157b
       size: 1279
     - path: experimental/summaries/log_scores/summary.json
       hash: md5
-      md5: ed685f4907e03049bad5eed07c4d0c84
+      md5: e4ff29ce3d1c46e97583cbac64db55c0
       size: 11255
     - path: experimental/summaries/log_scores/summary.md
       hash: md5
-      md5: b203ff383cdf7dddf86f890cd6ca5caf
-      size: 9621
+      md5: 9aa7b8299c028369681cee6754a343d9
+      size: 9626
   summarize-board_metrics:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.summary run board_metrics
     deps:
     - path: data/checks/holdout.parquet
       hash: md5
-      md5: 0d0c1eabdd5a47d1cc51b28b53f9cb30
-      size: 27806
+      md5: 72bbd4dd67cd29871b42b5dacca97323
+      size: 27803
     - path: data/experimental/board_metrics/cells/cells.parquet
       hash: md5
       md5: 923a2f5b090d2a4c4cfdc935c00fa252
       size: 145247
     - path: data/experimental/board_metrics/compare/areas.parquet
       hash: md5
-      md5: 7609966803e7bc25f0fa547591ac99d3
+      md5: 61b3b52e8b3f611cb8e9597435891c8d
       size: 1482
     - path: data/experimental/board_metrics/compare/benchmarks.parquet
       hash: md5
-      md5: c8fa34edc20cc339458e115345e538fd
+      md5: d42fd92ba31cfa5b3b66e69c088c6ef4
       size: 4143
     - path: data/experimental/board_metrics/compare/holdout.parquet
       hash: md5
@@ -2880,11 +2884,11 @@ stages:
       size: 27238
     - path: data/experimental/board_metrics/compare/models.parquet
       hash: md5
-      md5: 780b1b06fdcb4f1353c70e39af150b19
-      size: 13205
+      md5: b10a233d2aba80fede56bdd1c9ee001e
+      size: 13204
     - path: data/experimental/board_metrics/holdout.nc
       hash: md5
-      md5: 6b8f8ec45c6e6381cf26bef0bf9f229a
+      md5: 65f5da497bca3127b62d882bd99a44e4
       size: 58922674
     - path: data/experimental/board_metrics/holdout_cells.parquet
       hash: md5
@@ -2896,7 +2900,7 @@ stages:
       size: 27254
     - path: data/experimental/board_metrics/index.nc
       hash: md5
-      md5: df048a9429430be67ecdb3be29560d30
+      md5: 497bb4c856135fd3404f0b64d9e5d330
       size: 78568210
     - path: data/experimental/board_metrics/index_summary.parquet
       hash: md5
@@ -2908,12 +2912,12 @@ stages:
       size: 98310
     - path: data/fits/index.nc
       hash: md5
-      md5: fd6820a3d908973a862243f1e0536d6e
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
       size: 79336306
     - path: data/fits/index_summary.parquet
       hash: md5
-      md5: bd4fe2a2ccda7c6688483f9ab7490216
-      size: 27281
+      md5: 1558932f0b01a4a6d824345cc3804642
+      size: 27275
     - path: data/raw/kit
       hash: md5
       md5: b9fd785dd6f84ab1430308aa4e24a95e.dir
@@ -2923,6 +2927,10 @@ stages:
       hash: md5
       md5: 5c6a231f095f004662274bb7a873e39f
       size: 35241
+    - path: dvc.lock
+      hash: md5
+      md5: cec8faa131628105352b44b6bf467e77
+      size: 17437
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -2946,15 +2954,15 @@ stages:
     outs:
     - path: experimental/summaries/board_metrics/metrics.json
       hash: md5
-      md5: f9eb07f8fc964f5910db897c6dc4d10f
+      md5: 1988f724930e43d2eed07742cd278689
       size: 467
     - path: experimental/summaries/board_metrics/summary.json
       hash: md5
-      md5: ae62e1df14260d71e2188976007184ab
+      md5: 50d2e0e10eeaf518d4a767c6c8eb253d
       size: 3003
     - path: experimental/summaries/board_metrics/summary.md
       hash: md5
-      md5: 7a06e7e47e3909cbba1d3fcbe3bd67af
+      md5: 178abe415f5045452e8ea1b5ab70b911
       size: 4012
   summarize-custom_benchmarks:
     cmd: uv run --frozen --group experimental python -m 
@@ -3000,6 +3008,10 @@ stages:
       md5: 8bf256ae4cfab3d72ced6f67d24aedee.dir
       size: 133828521
       nfiles: 9
+    - path: dvc.lock
+      hash: md5
+      md5: cec8faa131628105352b44b6bf467e77
+      size: 17437
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -3019,16 +3031,16 @@ stages:
     outs:
     - path: experimental/summaries/custom_benchmarks/metrics.json
       hash: md5
-      md5: 2b9894d7f6fbba0afad83efae0fbe23d
+      md5: 670e53cfb95ec778bf3d64bb6460623d
       size: 552
     - path: experimental/summaries/custom_benchmarks/summary.json
       hash: md5
-      md5: 1c283b512726be186608c8931779bc21
-      size: 10358
+      md5: 83cc62f396fdbf18ca1456d93ebfe040
+      size: 10361
     - path: experimental/summaries/custom_benchmarks/summary.md
       hash: md5
-      md5: b17b556e9bee19af21e8b12724eb22ee
-      size: 8306
+      md5: 47bf0ff31bed136be2d276bdf2604cc1
+      size: 8478
   summarize-dimensions:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.summary run dimensions
@@ -3038,6 +3050,10 @@ stages:
       md5: 257f402e6aa1c2baf73d2942968b8dce.dir
       size: 44085
       nfiles: 6
+    - path: dvc.lock
+      hash: md5
+      md5: cec8faa131628105352b44b6bf467e77
+      size: 17437
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -3076,6 +3092,10 @@ stages:
       md5: 3106201a7ba947a5a5030794f996ab27.dir
       size: 16434
       nfiles: 3
+    - path: dvc.lock
+      hash: md5
+      md5: cec8faa131628105352b44b6bf467e77
+      size: 17437
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -3122,6 +3142,10 @@ stages:
       md5: 32ac6d51e10333f922f3bcccf6c9f2ef.dir
       size: 2964225198
       nfiles: 28
+    - path: dvc.lock
+      hash: md5
+      md5: cec8faa131628105352b44b6bf467e77
+      size: 17437
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -3165,12 +3189,12 @@ stages:
       size: 27526
     - path: experimental/summaries/board_metrics/summary.json
       hash: md5
-      md5: ae62e1df14260d71e2188976007184ab
+      md5: 50d2e0e10eeaf518d4a767c6c8eb253d
       size: 3003
     - path: experimental/summaries/custom_benchmarks/summary.json
       hash: md5
-      md5: 1c283b512726be186608c8931779bc21
-      size: 10358
+      md5: 83cc62f396fdbf18ca1456d93ebfe040
+      size: 10361
     - path: experimental/summaries/dimensions/summary.json
       hash: md5
       md5: 211e1b0e7754bea2e9c3c6e5ade68878
@@ -3185,7 +3209,7 @@ stages:
       size: 779
     - path: experimental/summaries/log_scores/summary.json
       hash: md5
-      md5: ed685f4907e03049bad5eed07c4d0c84
+      md5: e4ff29ce3d1c46e97583cbac64db55c0
       size: 11255
     - path: src/dirt_experimental/summary.py
       hash: md5
@@ -3194,5 +3218,5 @@ stages:
     outs:
     - path: experimental/README.md
       hash: md5
-      md5: c54f871dc6d0d879b122a3ccbd81dc95
+      md5: 8308e6306132bcf8403a21f3baee46bb
       size: 4040

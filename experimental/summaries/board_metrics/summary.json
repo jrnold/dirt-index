@@ -62,27 +62,27 @@
       "se_floor_binds": 64
     },
     "spearman_with_board_index": {
-      "brier": 0.9440402535303118,
+      "brier": 0.9440383271553979,
       "board_metrics": 0.9568544994580772
     },
-    "rank_move_vs_miscalibration": -0.33177977001337694,
-    "capability_r": 0.9811802741005813,
+    "rank_move_vs_miscalibration": -0.33124488722899087,
+    "capability_r": 0.9811794697594493,
     "max_rank_move": 39
   },
   "inputs": {
     "data/experimental/board_metrics/scores.parquet": "fbd5ddb98aef172eebd525143dc8ac7c",
     "data/experimental/board_metrics/cells/cells.parquet": "923a2f5b090d2a4c4cfdc935c00fa252",
-    "data/experimental/board_metrics/compare/models.parquet": "780b1b06fdcb4f1353c70e39af150b19",
-    "data/experimental/board_metrics/compare/benchmarks.parquet": "c8fa34edc20cc339458e115345e538fd",
-    "data/experimental/board_metrics/compare/areas.parquet": "7609966803e7bc25f0fa547591ac99d3",
+    "data/experimental/board_metrics/compare/models.parquet": "b10a233d2aba80fede56bdd1c9ee001e",
+    "data/experimental/board_metrics/compare/benchmarks.parquet": "d42fd92ba31cfa5b3b66e69c088c6ef4",
+    "data/experimental/board_metrics/compare/areas.parquet": "61b3b52e8b3f611cb8e9597435891c8d",
     "data/experimental/board_metrics/compare/holdout.parquet": "603f723ddbdecaecd28ffbd99a97cd73",
-    "data/experimental/board_metrics/index.nc": "df048a9429430be67ecdb3be29560d30",
+    "data/experimental/board_metrics/index.nc": "497bb4c856135fd3404f0b64d9e5d330",
     "data/experimental/board_metrics/index_summary.parquet": "8355ab7aacff786d15133d1579f2c997",
-    "data/experimental/board_metrics/holdout.nc": "6b8f8ec45c6e6381cf26bef0bf9f229a",
+    "data/experimental/board_metrics/holdout.nc": "65f5da497bca3127b62d882bd99a44e4",
     "data/experimental/board_metrics/holdout_summary.parquet": "a2a16c58e84b27072a02acdc1c620fb9",
     "data/experimental/board_metrics/holdout_cells.parquet": "aea3399c7c172b5528b15aee5d975d18",
-    "data/fits/index.nc": "fd6820a3d908973a862243f1e0536d6e",
-    "data/fits/index_summary.parquet": "bd4fe2a2ccda7c6688483f9ab7490216",
-    "data/checks/holdout.parquet": "0d0c1eabdd5a47d1cc51b28b53f9cb30"
+    "data/fits/index.nc": "c25f29bde477758f1b5cbf81ae7cc8d2",
+    "data/fits/index_summary.parquet": "1558932f0b01a4a6d824345cc3804642",
+    "data/checks/holdout.parquet": "72bbd4dd67cd29871b42b5dacca97323"
   }
 }
