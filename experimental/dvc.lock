@@ -1176,8 +1176,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1185,8 +1185,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1194,9 +1194,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1216,8 +1216,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1225,8 +1225,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1234,9 +1234,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1244,11 +1244,11 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/brier/cells.parquet
       hash: md5
-      md5: ccaa09453536343ec84c7a2b153e49f6
-      size: 308615
+      md5: da1117ef54a7e4ad9a347e54ca311785
+      size: 308531
     - path: data/experimental/custom_benchmarks/brier/uniform_brier.parquet
       hash: md5
-      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      md5: ac4e997ce061391e2078e8b57de9dff6
       size: 2119
   custom-cells@log:
     cmd: uv run --frozen --group experimental python -m 
@@ -1256,8 +1256,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1265,8 +1265,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1274,9 +1274,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1284,11 +1284,11 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/log/cells.parquet
       hash: md5
-      md5: bedea52730192f9adb102661219710ec
-      size: 308620
+      md5: ce0e156043b19ba337d46a89af9ccd4d
+      size: 308545
     - path: data/experimental/custom_benchmarks/log/uniform_brier.parquet
       hash: md5
-      md5: fd543552c63e29fddf8f0c226e957488
+      md5: 949f0d018f84b96951cf3208cd3e3cd9
       size: 2119
   custom-cells@kit:
     cmd: uv run --frozen --group experimental python -m 
@@ -1296,8 +1296,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1305,8 +1305,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1314,9 +1314,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1324,11 +1324,11 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/kit/cells.parquet
       hash: md5
-      md5: 85f35f34a6cbe8b4aa4395660b687cb2
-      size: 297399
+      md5: f189002f5c178012d32c8cef8f4cbe58
+      size: 297323
     - path: data/experimental/custom_benchmarks/kit/uniform_brier.parquet
       hash: md5
-      md5: 15bef92f39a787ef03313eb743a98359
+      md5: 829feb92e70f5dc4586736469c9ffa31
       size: 2119
   custom-cells@kit_c:
     cmd: uv run --frozen --group experimental python -m 
@@ -1336,8 +1336,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1345,8 +1345,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1354,9 +1354,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1364,11 +1364,11 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/kit_c/cells.parquet
       hash: md5
-      md5: 6b13d6cfebe5fbc02a76551d6ed873b8
-      size: 297395
+      md5: 605b8f818cc5b122bd1d5b935cc5220f
+      size: 297312
     - path: data/experimental/custom_benchmarks/kit_c/uniform_brier.parquet
       hash: md5
-      md5: d260b5feb1d1db17e1a17dfb822feba6
+      md5: 543c7fe038cb570388787fdc35fc2414
       size: 2119
   custom-cells@brier_oh:
     cmd: uv run --frozen --group experimental python -m 
@@ -1376,8 +1376,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1385,8 +1385,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1394,9 +1394,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1404,11 +1404,11 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/brier_oh/cells.parquet
       hash: md5
-      md5: 3742b31e6e83e31c30914e8a8235d2ea
-      size: 308641
+      md5: 85da68b4c405331af6bbc6127b5803f8
+      size: 308555
     - path: data/experimental/custom_benchmarks/brier_oh/uniform_brier.parquet
       hash: md5
-      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      md5: ac4e997ce061391e2078e8b57de9dff6
       size: 2119
   custom-cells@log_oh:
     cmd: uv run --frozen --group experimental python -m 
@@ -1416,8 +1416,8 @@ stages:
     deps:
     - path: data/cells
       hash: md5
-      md5: a4758151088f48e058304fe2d36ed2b7.dir
-      size: 312124
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
       nfiles: 3
     - path: data/raw/runs.csv
       hash: md5
@@ -1425,8 +1425,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -1434,9 +1434,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -1444,8 +1444,8 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/log_oh/cells.parquet
       hash: md5
-      md5: f1c76caa5afa1de6117f13a50b6f345b
-      size: 308659
+      md5: 3bc324c8aa7922a072fe35693f239d2b
+      size: 308586
     - path: data/experimental/custom_benchmarks/log_oh/uniform_brier.parquet
       hash: md5
       md5: ffa87fbc0b8d8ec6edbf61ba32d2df43
@@ -1484,9 +1484,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1501,7 +1501,7 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/none/holdout.nc
       hash: md5
-      md5: 248ae1fd45ae823a3865085bf3441745
+      md5: d4aca75d050192383b989d7f8c80a95c
       size: 57194386
     - path: data/experimental/custom_benchmarks/none/holdout_cells.parquet
       hash: md5
@@ -1517,7 +1517,7 @@ stages:
       size: 6371
     - path: data/experimental/custom_benchmarks/none/index.nc
       hash: md5
-      md5: 88440f0873d7eca0687ea8dea032ed8d
+      md5: d3f17b76e39b92277a6fbd6496259589
       size: 76263922
     - path: data/experimental/custom_benchmarks/none/index_summary.parquet
       hash: md5
@@ -1541,11 +1541,11 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/brier/cells.parquet
       hash: md5
-      md5: ccaa09453536343ec84c7a2b153e49f6
-      size: 308615
+      md5: da1117ef54a7e4ad9a347e54ca311785
+      size: 308531
     - path: data/experimental/custom_benchmarks/brier/uniform_brier.parquet
       hash: md5
-      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      md5: ac4e997ce061391e2078e8b57de9dff6
       size: 2119
     - path: experimental/requirements.lock
       hash: md5
@@ -1561,9 +1561,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1578,28 +1578,28 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/brier/holdout.nc
       hash: md5
-      md5: 0803f382fed1a08327f4c87cbe66bdf7
+      md5: 2b8258c9690e6fc1e6f54018923b9f65
       size: 59498770
     - path: data/experimental/custom_benchmarks/brier/holdout_cells.parquet
       hash: md5
-      md5: 0d0c1eabdd5a47d1cc51b28b53f9cb30
-      size: 27806
+      md5: d5919992dc4ca55757b8b58c3fde9456
+      size: 27800
     - path: data/experimental/custom_benchmarks/brier/holdout_summary.parquet
       hash: md5
-      md5: 39f28c53e4fddc2dff0a196915cd64bd
-      size: 27289
+      md5: ddb79bb3d60ac1c9948038b7f42be498
+      size: 27294
     - path: data/experimental/custom_benchmarks/brier/holdout_train.npy
       hash: md5
       md5: 5bd16203936d6f1c361ea1baf692ef2f
       size: 7103
     - path: data/experimental/custom_benchmarks/brier/index.nc
       hash: md5
-      md5: 249611a7d0db2cc0857a3ac0164f0164
+      md5: 2372381d12c2ef51f21e012865bbe59b
       size: 79336306
     - path: data/experimental/custom_benchmarks/brier/index_summary.parquet
       hash: md5
-      md5: bd4fe2a2ccda7c6688483f9ab7490216
-      size: 27281
+      md5: 4128e75d321a2f81da6129285b0bed82
+      size: 27297
     - path: data/experimental/custom_benchmarks/brier/index_train.npy
       hash: md5
       md5: 8c2cbad440fdde272a4266dfbbd9cc5d
@@ -1618,11 +1618,11 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/log/cells.parquet
       hash: md5
-      md5: bedea52730192f9adb102661219710ec
-      size: 308620
+      md5: ce0e156043b19ba337d46a89af9ccd4d
+      size: 308545
     - path: data/experimental/custom_benchmarks/log/uniform_brier.parquet
       hash: md5
-      md5: fd543552c63e29fddf8f0c226e957488
+      md5: 949f0d018f84b96951cf3208cd3e3cd9
       size: 2119
     - path: experimental/requirements.lock
       hash: md5
@@ -1638,9 +1638,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1655,28 +1655,28 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/log/holdout.nc
       hash: md5
-      md5: 591751f904b0bc5be45e3b8496154eb9
+      md5: 9cd1b04bd6368b525af2fb6c9428ae73
       size: 59498770
     - path: data/experimental/custom_benchmarks/log/holdout_cells.parquet
       hash: md5
-      md5: e3ceaaa2a0e05653fde7f702552b7c32
-      size: 27826
+      md5: ea96ac4f30971b5a86a7cccc95f2a4d0
+      size: 27807
     - path: data/experimental/custom_benchmarks/log/holdout_summary.parquet
       hash: md5
-      md5: 85819bb4ee4499505d94045e5cc3cfc9
-      size: 27299
+      md5: 0c214f4c6ed78b6a73c184a60a9a6ed4
+      size: 27268
     - path: data/experimental/custom_benchmarks/log/holdout_train.npy
       hash: md5
       md5: 5bd16203936d6f1c361ea1baf692ef2f
       size: 7103
     - path: data/experimental/custom_benchmarks/log/index.nc
       hash: md5
-      md5: 0406693a39a523a9c3e162d262242d51
+      md5: d191a50cf1e252025f29d224521f04f0
       size: 79336306
     - path: data/experimental/custom_benchmarks/log/index_summary.parquet
       hash: md5
-      md5: e74bad90944dc1219bd887ece0f4ffc5
-      size: 27258
+      md5: 23a74c71ff2ca295454081d7d50fee9d
+      size: 27304
     - path: data/experimental/custom_benchmarks/log/index_train.npy
       hash: md5
       md5: 8c2cbad440fdde272a4266dfbbd9cc5d
@@ -1695,11 +1695,11 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/kit/cells.parquet
       hash: md5
-      md5: 85f35f34a6cbe8b4aa4395660b687cb2
-      size: 297399
+      md5: f189002f5c178012d32c8cef8f4cbe58
+      size: 297323
     - path: data/experimental/custom_benchmarks/kit/uniform_brier.parquet
       hash: md5
-      md5: 15bef92f39a787ef03313eb743a98359
+      md5: 829feb92e70f5dc4586736469c9ffa31
       size: 2119
     - path: experimental/requirements.lock
       hash: md5
@@ -1715,9 +1715,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1732,28 +1732,28 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/kit/holdout.nc
       hash: md5
-      md5: d0900c05347c51d7afbb6d2fcf986671
+      md5: 0af2164b429d64f8ec4843e2a5ccdadd
       size: 59498770
     - path: data/experimental/custom_benchmarks/kit/holdout_cells.parquet
       hash: md5
-      md5: e01306de5499b3187c2cd313dd028a7a
-      size: 27754
+      md5: 0184f29105eaec70b4886c0e7a7bfd83
+      size: 27784
     - path: data/experimental/custom_benchmarks/kit/holdout_summary.parquet
       hash: md5
-      md5: a098e277e36dfb6d54b3e79ac74c7d45
-      size: 27292
+      md5: 569785a2c139f5c96fc493887bfb2336
+      size: 27291
     - path: data/experimental/custom_benchmarks/kit/holdout_train.npy
       hash: md5
       md5: 5bd16203936d6f1c361ea1baf692ef2f
       size: 7103
     - path: data/experimental/custom_benchmarks/kit/index.nc
       hash: md5
-      md5: 08ff73430c61e25cb619a3ac0b7c815c
+      md5: 5694fe9aaf0f4fb36af24fd010905885
       size: 79336306
     - path: data/experimental/custom_benchmarks/kit/index_summary.parquet
       hash: md5
-      md5: 062131767c14a279d6e27e56480fb51e
-      size: 27298
+      md5: 5d0472d9d9eb0ba8067342631d5fd920
+      size: 27306
     - path: data/experimental/custom_benchmarks/kit/index_train.npy
       hash: md5
       md5: 8c2cbad440fdde272a4266dfbbd9cc5d
@@ -1772,11 +1772,11 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/kit_c/cells.parquet
       hash: md5
-      md5: 6b13d6cfebe5fbc02a76551d6ed873b8
-      size: 297395
+      md5: 605b8f818cc5b122bd1d5b935cc5220f
+      size: 297312
     - path: data/experimental/custom_benchmarks/kit_c/uniform_brier.parquet
       hash: md5
-      md5: d260b5feb1d1db17e1a17dfb822feba6
+      md5: 543c7fe038cb570388787fdc35fc2414
       size: 2119
     - path: experimental/requirements.lock
       hash: md5
@@ -1792,9 +1792,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1809,28 +1809,28 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/kit_c/holdout.nc
       hash: md5
-      md5: c6e1fb63d8c77c1fda6388aa232f2d6d
+      md5: 4f580c9cc63c760750bcb1d9df718435
       size: 59498770
     - path: data/experimental/custom_benchmarks/kit_c/holdout_cells.parquet
       hash: md5
-      md5: 250cacb8d8a5152c1e9adb40c870bb93
-      size: 27795
+      md5: 7b98b3798bc442fb0db10ba77b9b748f
+      size: 27793
     - path: data/experimental/custom_benchmarks/kit_c/holdout_summary.parquet
       hash: md5
-      md5: 424313b555c564a4621eba8cf686cc9e
-      size: 27290
+      md5: 3cf8679bc69cd2499a6c595cc1a48711
+      size: 27284
     - path: data/experimental/custom_benchmarks/kit_c/holdout_train.npy
       hash: md5
       md5: 5bd16203936d6f1c361ea1baf692ef2f
       size: 7103
     - path: data/experimental/custom_benchmarks/kit_c/index.nc
       hash: md5
-      md5: db7e7ef251904a26295f337ea7f6cc27
+      md5: 8021cdc61b990ae6ae1f107689dbcfa4
       size: 79336306
     - path: data/experimental/custom_benchmarks/kit_c/index_summary.parquet
       hash: md5
-      md5: dca327586af039c009103aca794f3f61
-      size: 27316
+      md5: 994bb3fd4c7ad0da29fd851b1f5acacd
+      size: 27311
     - path: data/experimental/custom_benchmarks/kit_c/index_train.npy
       hash: md5
       md5: 8c2cbad440fdde272a4266dfbbd9cc5d
@@ -1850,11 +1850,11 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/brier_oh/cells.parquet
       hash: md5
-      md5: 3742b31e6e83e31c30914e8a8235d2ea
-      size: 308641
+      md5: 85da68b4c405331af6bbc6127b5803f8
+      size: 308555
     - path: data/experimental/custom_benchmarks/brier_oh/uniform_brier.parquet
       hash: md5
-      md5: ef21afa2010e365b5e8d8e85c32bcd0b
+      md5: ac4e997ce061391e2078e8b57de9dff6
       size: 2119
     - path: experimental/requirements.lock
       hash: md5
@@ -1870,9 +1870,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1887,28 +1887,28 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/brier_oh/holdout.nc
       hash: md5
-      md5: ff21f9e6983e092c879c3d437d84e867
+      md5: 6b0d8dba1cdafc17827dfc404c48140a
       size: 59498770
     - path: data/experimental/custom_benchmarks/brier_oh/holdout_cells.parquet
       hash: md5
-      md5: fdb4233570d6eb0151a15f19e8a1f09e
-      size: 27811
+      md5: c9803f0774f65ec5199e7b3625721185
+      size: 27809
     - path: data/experimental/custom_benchmarks/brier_oh/holdout_summary.parquet
       hash: md5
-      md5: 51e368fd9f8fd6654c30202540b71e7f
-      size: 27276
+      md5: 2b613e4609f0c84164538f3ba7054472
+      size: 27290
     - path: data/experimental/custom_benchmarks/brier_oh/holdout_train.npy
       hash: md5
       md5: 5bd16203936d6f1c361ea1baf692ef2f
       size: 7103
     - path: data/experimental/custom_benchmarks/brier_oh/index.nc
       hash: md5
-      md5: d36bbbe4871cd926566a1a1e6549e2ea
+      md5: 40f0ac31763a5778207a4b0f262f29b6
       size: 79336306
     - path: data/experimental/custom_benchmarks/brier_oh/index_summary.parquet
       hash: md5
-      md5: 351797931c8913b88214d3c3e8499202
-      size: 27270
+      md5: 8f4fe17ee5e8b8444c6753a2aa7b66b0
+      size: 27290
     - path: data/experimental/custom_benchmarks/brier_oh/index_train.npy
       hash: md5
       md5: 8c2cbad440fdde272a4266dfbbd9cc5d
@@ -1928,8 +1928,8 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/log_oh/cells.parquet
       hash: md5
-      md5: f1c76caa5afa1de6117f13a50b6f345b
-      size: 308659
+      md5: 3bc324c8aa7922a072fe35693f239d2b
+      size: 308586
     - path: data/experimental/custom_benchmarks/log_oh/uniform_brier.parquet
       hash: md5
       md5: ffa87fbc0b8d8ec6edbf61ba32d2df43
@@ -1948,9 +1948,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     params:
       experimental/params.yaml:
         custom_benchmarks.holdout:
@@ -1965,28 +1965,28 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/log_oh/holdout.nc
       hash: md5
-      md5: bed1c07422f9d7463e34351fbbd125a3
+      md5: 9febe008549c7d9abeb653b31c825595
       size: 59498770
     - path: data/experimental/custom_benchmarks/log_oh/holdout_cells.parquet
       hash: md5
-      md5: 0439daf147bb6b18e4af58e5d804852b
-      size: 27813
+      md5: b862732bc91493e133d705c253feaae2
+      size: 27799
     - path: data/experimental/custom_benchmarks/log_oh/holdout_summary.parquet
       hash: md5
-      md5: 237411bde87bcab9b490fbec32765fc1
-      size: 27289
+      md5: 09f422880e5ccf866ed81be3fcacf2cc
+      size: 27317
     - path: data/experimental/custom_benchmarks/log_oh/holdout_train.npy
       hash: md5
       md5: 5bd16203936d6f1c361ea1baf692ef2f
       size: 7103
     - path: data/experimental/custom_benchmarks/log_oh/index.nc
       hash: md5
-      md5: e800d70ba75d591abbcf930d42e1df44
+      md5: 15bd89fc9520e7eea0107e18154090e3
       size: 79336306
     - path: data/experimental/custom_benchmarks/log_oh/index_summary.parquet
       hash: md5
-      md5: ad4847639787bca3ca92cfb6ddb51dd2
-      size: 27288
+      md5: 26e2c8777c41ee80dcb4cac01d973c20
+      size: 27296
     - path: data/experimental/custom_benchmarks/log_oh/index_train.npy
       hash: md5
       md5: 8c2cbad440fdde272a4266dfbbd9cc5d
@@ -1998,59 +1998,59 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/brier/holdout.nc
       hash: md5
-      md5: 0803f382fed1a08327f4c87cbe66bdf7
+      md5: 2b8258c9690e6fc1e6f54018923b9f65
       size: 59498770
     - path: data/experimental/custom_benchmarks/brier/index.nc
       hash: md5
-      md5: 249611a7d0db2cc0857a3ac0164f0164
+      md5: 2372381d12c2ef51f21e012865bbe59b
       size: 79336306
     - path: data/experimental/custom_benchmarks/brier_oh/holdout.nc
       hash: md5
-      md5: ff21f9e6983e092c879c3d437d84e867
+      md5: 6b0d8dba1cdafc17827dfc404c48140a
       size: 59498770
     - path: data/experimental/custom_benchmarks/brier_oh/index.nc
       hash: md5
-      md5: d36bbbe4871cd926566a1a1e6549e2ea
+      md5: 40f0ac31763a5778207a4b0f262f29b6
       size: 79336306
     - path: data/experimental/custom_benchmarks/kit/holdout.nc
       hash: md5
-      md5: d0900c05347c51d7afbb6d2fcf986671
+      md5: 0af2164b429d64f8ec4843e2a5ccdadd
       size: 59498770
     - path: data/experimental/custom_benchmarks/kit/index.nc
       hash: md5
-      md5: 08ff73430c61e25cb619a3ac0b7c815c
+      md5: 5694fe9aaf0f4fb36af24fd010905885
       size: 79336306
     - path: data/experimental/custom_benchmarks/kit_c/holdout.nc
       hash: md5
-      md5: c6e1fb63d8c77c1fda6388aa232f2d6d
+      md5: 4f580c9cc63c760750bcb1d9df718435
       size: 59498770
     - path: data/experimental/custom_benchmarks/kit_c/index.nc
       hash: md5
-      md5: db7e7ef251904a26295f337ea7f6cc27
+      md5: 8021cdc61b990ae6ae1f107689dbcfa4
       size: 79336306
     - path: data/experimental/custom_benchmarks/log/holdout.nc
       hash: md5
-      md5: 591751f904b0bc5be45e3b8496154eb9
+      md5: 9cd1b04bd6368b525af2fb6c9428ae73
       size: 59498770
     - path: data/experimental/custom_benchmarks/log/index.nc
       hash: md5
-      md5: 0406693a39a523a9c3e162d262242d51
+      md5: d191a50cf1e252025f29d224521f04f0
       size: 79336306
     - path: data/experimental/custom_benchmarks/log_oh/holdout.nc
       hash: md5
-      md5: bed1c07422f9d7463e34351fbbd125a3
+      md5: 9febe008549c7d9abeb653b31c825595
       size: 59498770
     - path: data/experimental/custom_benchmarks/log_oh/index.nc
       hash: md5
-      md5: e800d70ba75d591abbcf930d42e1df44
+      md5: 15bd89fc9520e7eea0107e18154090e3
       size: 79336306
     - path: data/experimental/custom_benchmarks/none/holdout.nc
       hash: md5
-      md5: 248ae1fd45ae823a3865085bf3441745
+      md5: d4aca75d050192383b989d7f8c80a95c
       size: 57194386
     - path: data/experimental/custom_benchmarks/none/index.nc
       hash: md5
-      md5: 88440f0873d7eca0687ea8dea032ed8d
+      md5: d3f17b76e39b92277a6fbd6496259589
       size: 76263922
     - path: experimental/requirements.lock
       hash: md5
@@ -2062,9 +2062,9 @@ stages:
       size: 3540
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -2072,24 +2072,24 @@ stages:
     outs:
     - path: data/experimental/custom_benchmarks/compare/areas.parquet
       hash: md5
-      md5: cfed9e5499283d6993c324e19779e06b
-      size: 2098
+      md5: 429afd05bff88e11dea6da764ff895a3
+      size: 2092
     - path: data/experimental/custom_benchmarks/compare/benchmarks.parquet
       hash: md5
-      md5: a37f8d45fbb4fe758174e99a79109599
-      size: 9534
+      md5: 25e0ad8a45f05d976d0fdd66e44b0ce0
+      size: 9536
     - path: data/experimental/custom_benchmarks/compare/cell_corr.parquet
       hash: md5
       md5: 8fa1ee44d8b87ef3bb62d9bdacacdd16
       size: 2231
     - path: data/experimental/custom_benchmarks/compare/holdout.parquet
       hash: md5
-      md5: bf22ba1aad20b5476f39d47a88e3f3ac
-      size: 40945
+      md5: 549bde58b57813b18771d61dd4185741
+      size: 40924
     - path: data/experimental/custom_benchmarks/compare/models.parquet
       hash: md5
-      md5: 21216c8df5e56c536f5da25bfe74e256
-      size: 24506
+      md5: 2ab816fe901abeba12d907ea11ba6932
+      size: 24446
   custom-diagnose:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.custom_benchmarks diagnose && uv run --frozen --group 
@@ -2097,7 +2097,7 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/none/index.nc
       hash: md5
-      md5: 88440f0873d7eca0687ea8dea032ed8d
+      md5: d3f17b76e39b92277a6fbd6496259589
       size: 76263922
     - path: data/raw/runs.csv
       hash: md5
@@ -2105,8 +2105,8 @@ stages:
       size: 35241
     - path: data/scores_custom
       hash: md5
-      md5: 35dced924c8918dedfb59aaaa5ff8bd1.dir
-      size: 328776832
+      md5: 68d439368372bc99093630a75928ce48.dir
+      size: 328776483
       nfiles: 4
     - path: experimental/requirements.lock
       hash: md5
@@ -2114,9 +2114,9 @@ stages:
       size: 27526
     - path: src/dirt
       hash: md5
-      md5: b62b20012967c9d327b92b4d0e15008f.dir
-      size: 70139
-      nfiles: 10
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
     - path: src/dirt_experimental/custom_benchmarks.py
       hash: md5
       md5: 7e60958056c2c00d4b86abe6175d0506
@@ -2128,16 +2128,16 @@ stages:
       size: 3226
     - path: data/experimental/custom_benchmarks/compare/chess_models.parquet
       hash: md5
-      md5: b08b5c9b30dceb0bf333b6c31cb9a851
-      size: 10825
+      md5: b15116487b0dc167d31dbbbb7958ca84
+      size: 10814
     - path: data/experimental/custom_benchmarks/compare/reliability.parquet
       hash: md5
-      md5: 4f1398498d3549497fe9bafa764f0199
+      md5: 8448ccc1b2662f2283e39e00916a0646
       size: 1470
     - path: data/experimental/custom_benchmarks/compare/retrieval_levels.parquet
       hash: md5
-      md5: 75bf735fed1581d26d2d8fdea5ad68bc
-      size: 11322
+      md5: ec398f7847ecc84d9bded1f554fa7d0d
+      size: 11325
   board-score:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.board_metrics score && uv run --frozen --group 
@@ -2970,42 +2970,42 @@ stages:
     deps:
     - path: data/experimental/custom_benchmarks/brier
       hash: md5
-      md5: bca7c4caea35b517017df1e36609f5df.dir
-      size: 139242392
+      md5: f7e14c7cfe7db365ccb9d7a1effe7444.dir
+      size: 139242323
       nfiles: 9
     - path: data/experimental/custom_benchmarks/brier_oh
       hash: md5
-      md5: 16d4f0669e15565d24f4d9eab2ab1f1e.dir
-      size: 139242399
+      md5: ebab234f6243e52f17e95742b6505941.dir
+      size: 139242345
       nfiles: 9
     - path: data/experimental/custom_benchmarks/compare
       hash: md5
-      md5: e7ba1526896a8a9922613de2f98fb877.dir
-      size: 106157
+      md5: 23c1447894c0dba2fdb5623c178cf201.dir
+      size: 106064
       nfiles: 9
     - path: data/experimental/custom_benchmarks/kit
       hash: md5
-      md5: aefe2a10ae9a3daea14e037c54f8d249.dir
-      size: 139231144
+      md5: b781f73399629e8b056690273388d571.dir
+      size: 139231105
       nfiles: 9
     - path: data/experimental/custom_benchmarks/kit_c
       hash: md5
-      md5: 39ec4b782d63000b43a992dd49493ae7.dir
-      size: 139231197
+      md5: 8e480eb638783dd6d2ca28d994309a12.dir
+      size: 139231101
       nfiles: 9
     - path: data/experimental/custom_benchmarks/log
       hash: md5
-      md5: 8328154a1b239721454cd146811503bd.dir
-      size: 139242404
+      md5: 93976e8f917ffb32dbb3980a6b57836a.dir
+      size: 139242325
       nfiles: 9
     - path: data/experimental/custom_benchmarks/log_oh
       hash: md5
-      md5: eef52650b14b2276351be6d7fde722b6.dir
-      size: 139242450
+      md5: 4591f4a011b461be59daaa056e16b8af.dir
+      size: 139242399
       nfiles: 9
     - path: data/experimental/custom_benchmarks/none
       hash: md5
-      md5: 8bf256ae4cfab3d72ced6f67d24aedee.dir
+      md5: 5d2e133bd55d2f9df7f32906405a26c5.dir
       size: 133828521
       nfiles: 9
     - path: dvc.lock
@@ -3031,16 +3031,16 @@ stages:
     outs:
     - path: experimental/summaries/custom_benchmarks/metrics.json
       hash: md5
-      md5: 670e53cfb95ec778bf3d64bb6460623d
+      md5: bea10c7169f4a1792f98fc1eb33624bd
       size: 552
     - path: experimental/summaries/custom_benchmarks/summary.json
       hash: md5
-      md5: 83cc62f396fdbf18ca1456d93ebfe040
-      size: 10361
+      md5: 4d6865afaef2cdde77fa41ab6a64e0f9
+      size: 10362
     - path: experimental/summaries/custom_benchmarks/summary.md
       hash: md5
-      md5: 47bf0ff31bed136be2d276bdf2604cc1
-      size: 8478
+      md5: 8366b0eb3eb21830a363f9ac14849d9c
+      size: 8305
   summarize-dimensions:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.summary run dimensions
@@ -3193,8 +3193,8 @@ stages:
       size: 3003
     - path: experimental/summaries/custom_benchmarks/summary.json
       hash: md5
-      md5: 83cc62f396fdbf18ca1456d93ebfe040
-      size: 10361
+      md5: 4d6865afaef2cdde77fa41ab6a64e0f9
+      size: 10362
     - path: experimental/summaries/dimensions/summary.json
       hash: md5
       md5: 211e1b0e7754bea2e9c3c6e5ade68878
@@ -3218,5 +3218,5 @@ stages:
     outs:
     - path: experimental/README.md
       hash: md5
-      md5: 8308e6306132bcf8403a21f3baee46bb
+      md5: d5b2677f627d532e7fea92665e311c30
       size: 4040

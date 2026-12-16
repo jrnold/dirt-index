@@ -75,17 +75,18 @@ Fits (stages `custom-fit@*`; 4 chains x 1,000 draws; every index fit has 0 diver
 at most 1.007). Information shares are the four's and their area's; coverage is of 90% predictive
 intervals on the held-out cells of the four (the other 652 cells are covered 0.91 in every
 variant). The brier variant is the one chosen. Every check is in
-`experimental/summaries/custom_benchmarks/summary.md`, which these tables are generated from:
+`experimental/summaries/custom_benchmarks/summary.md`, which these tables are generated from
+(rerun on the 0.4 cells as released, after #11):
 
 <!-- generated:custom_benchmarks/variants -->
 | Variant | Capability r with none | Largest rank move | Top 10 kept | BRIGHT | ToolRet | ChessBench | Habermas Machine | Retrieval & classification | Coverage, the four (87 cells) |
 |---|---|---|---|---|---|---|---|---|---|
 | brier | 0.9996 | 7 | 10 | 2.9% | 1.8% | 0.27% | 0.21% | 5.9% | 0.90 |
-| log | 0.9996 | 7 | 10 | 2.6% | 1.6% | 0.43% | 0.18% | 5.6% | 0.90 |
+| log | 0.9996 | 7 | 10 | 2.6% | 1.6% | 0.43% | 0.17% | 5.7% | 0.90 |
 | brier_oh | 0.9996 | 7 | 10 | 2.9% | 1.8% | 0.27% | 0.28% | 5.9% | 0.90 |
 | log_oh | 0.9996 | 7 | 10 | 2.6% | 1.6% | 0.43% | 0.27% | 5.7% | 0.90 |
-| kit | 0.9992 | 9 | 10 | 2.7% | 1.9% | 1.7% | 0.53% | 5.8% | 0.92 |
-| kit_c | 0.9993 | 9 | 10 | 3.2% | 1.8% | 1.7% | 0.52% | 6.2% | 0.91 |
+| kit | 0.9992 | 9 | 10 | 2.7% | 1.9% | 1.7% | 0.53% | 5.8% | 0.91 |
+| kit_c | 0.9992 | 9 | 10 | 3.2% | 1.8% | 1.7% | 0.52% | 6.2% | 0.90 |
 <!-- /generated -->
 
 Every variant keeps the same top 10. The main build with brier (`dvc repro`, index 0.4) passes the
