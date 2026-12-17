@@ -1,5 +1,13 @@
 # DIRT Index
 
+Results: <https://jrnold.github.io/dirt-index/>
+
+[![pages](https://github.com/jrnold/dirt-index/actions/workflows/pages.yml/badge.svg)](https://github.com/jrnold/dirt-index/actions/workflows/pages.yml)
+![Code: MIT](https://img.shields.io/badge/code-MIT-blue)
+![Dataset: CC BY 4.0](https://img.shields.io/badge/dataset-CC%20BY%204.0-lightgrey)
+
+**Status: active.** Leaderboard updated as models are added.
+
 **Alpha version 0.4, a work in progress:** the method, scores and ranks may change. See
 [CHANGELOG.md](CHANGELOG.md).
 
@@ -182,3 +190,8 @@ only what the current index needs; the history stays there. Its experiment log (
 the reasoning for each modeling choice. `data/reference/` holds the cells that project built (its
 x3 build); see `data/README.md`. `data/raw/kit/index-0.3.json` is from the
 Jev Decision Index kit, under its MIT license (`data/raw/kit/LICENSE`).
+
+## License
+
+Code: MIT (`LICENSE`). The released dataset, built from aggregates and posterior draws, is
+CC BY 4.0 (see `release/README.md` for its terms and the licenses of its sources).
