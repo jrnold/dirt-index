@@ -3220,3 +3220,187 @@ stages:
       hash: md5
       md5: d5b2677f627d532e7fea92665e311c30
       size: 4040
+  scorecard:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.scorecard --frontier 20 --n-boot 1000 --n-sub 30 
+      --target-rel 0.9 --target-tau 0.9 --seed 0 --model-draws 1000 --sat-share 
+      0.1
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: data/fits/index.nc
+      hash: md5
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
+      size: 79336306
+    - path: data/raw/runs.csv
+      hash: md5
+      md5: 5c6a231f095f004662274bb7a873e39f
+      size: 35241
+    - path: data/scores/item_scores.parquet
+      hash: md5
+      md5: 57d98df1602e07cd511ae08e04359761
+      size: 1186863976
+    - path: data/scores/items.parquet
+      hash: md5
+      md5: 1f3f28b31d651de9d1aedad835854c78
+      size: 3828607
+    - path: data/scores_custom/item_scores.parquet
+      hash: md5
+      md5: 1244e405af19ec25e155af17ee0f4593
+      size: 102628815
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
+    - path: src/dirt_experimental/cells.py
+      hash: md5
+      md5: e8719120b92c5db674398636641d6c0f
+      size: 1437
+    - path: src/dirt_experimental/scorecard.py
+      hash: md5
+      md5: 9459ea4a6379db4bb86c4b13b6af9fa9
+      size: 21044
+    params:
+      experimental/params.yaml:
+        scorecard:
+          frontier: 20
+          n_boot: 1000
+          n_sub: 30
+          target_rel: 0.9
+          target_tau: 0.9
+          model_draws: 1000
+          sat_share: 0.1
+          seed: 0
+    outs:
+    - path: data/experimental/scorecard
+      hash: md5
+      md5: f2ff550236d078ca474bc4987946f7d8.dir
+      size: 5659648
+      nfiles: 4
+  ceiling-fit@holdout:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.ceiling fit --out data/experimental/ceiling/fits/holdout
+      --holdout 0.1 --seed 0 --tune 2000 --draws 1000
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
+    - path: src/dirt_experimental/ceiling.py
+      hash: md5
+      md5: 68f0dc07c15b2f629ecff6bbdecd44ee
+      size: 10233
+    outs:
+    - path: data/experimental/ceiling/fits/holdout.nc
+      hash: md5
+      md5: f20017646f9490b1167469358e241341
+      size: 70744546
+    - path: data/experimental/ceiling/fits/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+  ceiling-fit@index:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.ceiling fit --out data/experimental/ceiling/fits/index 
+      --holdout 0.0 --seed 1 --tune 3000 --draws 1000
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
+    - path: src/dirt_experimental/ceiling.py
+      hash: md5
+      md5: 68f0dc07c15b2f629ecff6bbdecd44ee
+      size: 10233
+    outs:
+    - path: data/experimental/ceiling/fits/index.nc
+      hash: md5
+      md5: 3c4fabd0cc88d3fc32102cc6c8acea3a
+      size: 94294082
+    - path: data/experimental/ceiling/fits/index_train.npy
+      hash: md5
+      md5: 8c2cbad440fdde272a4266dfbbd9cc5d
+      size: 7103
+  ceiling-compare:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.ceiling compare
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: data/experimental/ceiling/fits/holdout.nc
+      hash: md5
+      md5: f20017646f9490b1167469358e241341
+      size: 70744546
+    - path: data/experimental/ceiling/fits/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/experimental/ceiling/fits/index.nc
+      hash: md5
+      md5: 3c4fabd0cc88d3fc32102cc6c8acea3a
+      size: 94294082
+    - path: data/fits/holdout.nc
+      hash: md5
+      md5: 528c33c53c27cabf0b5f8deccbbcf50c
+      size: 59498770
+    - path: data/fits/holdout_train.npy
+      hash: md5
+      md5: 5bd16203936d6f1c361ea1baf692ef2f
+      size: 7103
+    - path: data/fits/index.nc
+      hash: md5
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
+      size: 79336306
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt
+      hash: md5
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
+    - path: src/dirt_experimental/ceiling.py
+      hash: md5
+      md5: 68f0dc07c15b2f629ecff6bbdecd44ee
+      size: 10233
+    outs:
+    - path: data/experimental/ceiling/benchmarks.parquet
+      hash: md5
+      md5: dee9db3e238e9e2ec8bc4a3bead873eb
+      size: 7844
+    - path: data/experimental/ceiling/elpd.parquet
+      hash: md5
+      md5: 64b9ba010c438989d8cb61a3924b069f
+      size: 3157
