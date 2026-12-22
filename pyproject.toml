@@ -114,7 +114,15 @@ constraint-dependencies = [
     "python-dateutil==2.9.0.post0",
     "pyyaml==6.0.4",
     "threadpoolctl==3.8.0",
-    # Not a match to the fits' environment: 3.12 and 3.13 add a heap overflow (CVE-2026-111186) with
-    # no fixed release. Only DVC uses orjson. Lift this once a patched orjson is out.
+    # orjson is here for security, not to match the fits' environment. 3.12 and 3.13 add a heap
+    # overflow (CVE-2026-111186) with no fixed release as of 2026-12-21, so stay below them.
+    # Three more Dependabot alerts are left open on purpose, because no release fixes them and
+    # every version with Python 3.13 wheels is affected:
+    #   CVE-2026-120506 (critical): out-of-bounds write when dumping nested arrays
+    #   CVE-2026-111182 (high): loads() can reuse the wrong object key after a hash collision
+    #   CVE-2026-111189 (medium): use-after-free in loads() on a released memoryview
+    # The risk here is low: only DVC uses orjson, on its own metadata. It can't be removed,
+    # because sqltrie 0.12.0's fallback without it is broken (json.load on a string).
+    # When a patched orjson is out, replace the cap with that version as a minimum and relock.
     "orjson<3.12",
 ]
