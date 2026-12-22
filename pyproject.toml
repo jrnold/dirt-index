@@ -35,7 +35,6 @@ experimental = [
 explore = [{ include-group = "experimental" }]  # the old name, for the research branches
 post = [
     "jupyter>=1.1",
-    "matplotlib>=3.11",
     "pandas>=3.1",
     "tabulate>=0.10",
 ]
@@ -115,4 +114,7 @@ constraint-dependencies = [
     "python-dateutil==2.9.0.post0",
     "pyyaml==6.0.4",
     "threadpoolctl==3.8.0",
+    # Not a match to the fits' environment: 3.12 and 3.13 add a heap overflow (CVE-2026-111186) with
+    # no fixed release. Only DVC uses orjson. Lift this once a patched orjson is out.
+    "orjson<3.12",
 ]
