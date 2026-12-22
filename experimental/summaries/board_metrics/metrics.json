@@ -1,0 +1,21 @@
+{
+  "checks_passed": 9,
+  "checks_failed": 0,
+  "board_check": {
+    "models": 183,
+    "models_matching": 180,
+    "max_diff": 0.0042999999999999705
+  },
+  "cells": {
+    "cells": 6792,
+    "benchmarks": 37,
+    "se_floor_binds": 64
+  },
+  "spearman_with_board_index": {
+    "brier": 0.9440383271553979,
+    "board_metrics": 0.9568544994580772
+  },
+  "rank_move_vs_miscalibration": -0.33124488722899087,
+  "capability_r": 0.9811794697594493,
+  "max_rank_move": 39
+}

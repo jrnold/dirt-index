@@ -1,0 +1,22 @@
+{
+  "name": "kit_exclusions",
+  "title": "How index v0.1 handled the benchmarks the Decision Index leaves out (archived)",
+  "issue": null,
+  "passed": true,
+  "checks": {},
+  "metrics": {
+    "drop_SGD": {
+      "spearman": 0.999992294504055,
+      "mean_rank_move": 0.043478260869565216
+    },
+    "drop_all_five": {
+      "spearman": 0.9878176109109823,
+      "mean_rank_move": 6.695652173913044
+    },
+    "excluded_information_share": 0.328278483412911
+  },
+  "inputs": {
+    "data/experimental/archive/kit_exclusions/information.parquet": "3106201a7ba947a5a5030794f996ab27.dir (data/experimental/archive/kit_exclusions)",
+    "data/experimental/archive/kit_exclusions/refits.parquet": "3106201a7ba947a5a5030794f996ab27.dir (data/experimental/archive/kit_exclusions)"
+  }
+}

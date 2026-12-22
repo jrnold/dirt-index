@@ -35,3 +35,19 @@ scorecard:
   model_draws: 1000  # posterior draws of the index fit for the model headroom
   sat_share: 0.1  # a benchmark is saturated where its information falls to this share of its peak
   seed: 0
+
+
+# The index with every benchmark scored by the Decision Index's own metric
+# (src/dirt_experimental/board_metrics.py, JRN-719).
+board_metrics:
+  # seed 1 left one of four chains on a ridge where Home appliance's noise grows without bound
+  # (R-hat 1.59; its summary is in data/experimental/board_metrics/seed1/)
+  index: {seed: 2, draws: 1000, tune: 3000}  # as the main fit
+  holdout: {share: 0.1, seed: 0, draws: 1000, tune: 2000}  # as the main holdout
+
+# The index with every benchmark scored by the log score and bounded variants of it
+# (src/dirt_experimental/log_scores.py, JRN-720).
+log_scores:
+  variants: [log, log_f4, log_f2, log_mix, log_oh]
+  index: {seed: 1, draws: 1000, tune: 3000}  # as the main fit
+  holdout: {share: 0.1, seed: 0, draws: 1000, tune: 2000}  # as the main holdout

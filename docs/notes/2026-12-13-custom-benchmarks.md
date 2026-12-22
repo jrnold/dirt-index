@@ -60,28 +60,34 @@ dropped.
 
 Cell level (Spearman across models):
 
-| | BRIGHT | ToolRet | ChessBench | Habermas |
+<!-- generated:custom_benchmarks/cells -->
+|  | BRIGHT | ToolRet | ChessBench | Habermas Machine |
 |---|---|---|---|---|
-| brier with capability (index without the four) | 0.82 | 0.81 | 0.45 | 0.44 |
+| brier with capability (index without the four) | 0.82 | 0.82 | 0.45 | 0.44 |
 | log with capability | 0.81 | 0.80 | 0.49 | 0.42 |
-| kit with capability | 0.83 | 0.82 | 0.69 | 0.60 |
+| kit with capability | 0.83 | 0.82 | 0.68 | 0.60 |
 | brier with log | 0.96 | 0.98 | 0.94 | 1.00 |
 | brier with kit | 0.95 | 0.95 | 0.74 | 0.87 |
 | split-half reliability, brier | 0.98 | 0.99 | 1.00 | 1.00 |
+<!-- /generated -->
 
 Fits (stages `custom-fit@*`; 4 chains x 1,000 draws; every index fit has 0 divergences and R-hat
-at most 1.007). Information shares are the four's; the area is Retrieval & classification;
-coverage is of 90% predictive intervals on the 87 held-out cells of the four (the other 652 cells
-are covered 0.91 in every variant):
+at most 1.007). Information shares are the four's and their area's; coverage is of 90% predictive
+intervals on the held-out cells of the four (the other 652 cells are covered 0.91 in every
+variant). The brier variant is the one chosen. Every check is in
+`experimental/summaries/custom_benchmarks/summary.md`, which these tables are generated from
+(rerun on the 0.4 cells as released, after #11):
 
-| Variant | Capability r with none | Largest rank move | BRIGHT | ToolRet | ChessBench | Habermas | Area | Coverage, the four |
-|---|---|---|---|---|---|---|---|---|
-| brier (chosen) | 0.9996 | 7 | 2.9% | 1.8% | 0.27% | 0.21% | 5.9% | 0.90 |
-| log | 0.9996 | 7 | 2.6% | 1.6% | 0.43% | 0.18% | 5.6% | 0.90 |
-| brier_oh | 0.9996 | 7 | 2.9% | 1.8% | 0.27% | 0.28% | 5.9% | 0.90 |
-| log_oh | 0.9996 | 7 | 2.6% | 1.6% | 0.43% | 0.27% | 5.7% | 0.90 |
-| kit | 0.9992 | 9 | 2.7% | 1.9% | 1.7% | 0.53% | 5.8% | 0.92 |
-| kit_c | 0.9993 | 9 | 3.2% | 1.8% | 1.7% | 0.52% | 6.2% | 0.91 |
+<!-- generated:custom_benchmarks/variants -->
+| Variant | Capability r with none | Largest rank move | Top 10 kept | BRIGHT | ToolRet | ChessBench | Habermas Machine | Retrieval & classification | Coverage, the four (87 cells) |
+|---|---|---|---|---|---|---|---|---|---|
+| brier | 0.9996 | 7 | 10 | 2.9% | 1.8% | 0.27% | 0.21% | 5.9% | 0.90 |
+| log | 0.9996 | 7 | 10 | 2.6% | 1.6% | 0.43% | 0.17% | 5.7% | 0.90 |
+| brier_oh | 0.9996 | 7 | 10 | 2.9% | 1.8% | 0.27% | 0.28% | 5.9% | 0.90 |
+| log_oh | 0.9996 | 7 | 10 | 2.6% | 1.6% | 0.43% | 0.27% | 5.7% | 0.90 |
+| kit | 0.9992 | 9 | 10 | 2.7% | 1.9% | 1.7% | 0.53% | 5.8% | 0.91 |
+| kit_c | 0.9992 | 9 | 10 | 3.2% | 1.8% | 1.7% | 0.52% | 6.2% | 0.90 |
+<!-- /generated -->
 
 Every variant keeps the same top 10. The main build with brier (`dvc repro`, index 0.4) passes the
 issue's checks: 0 divergences, R-hat 1.007, min bulk ESS 1,030, every PSIS-LOO Pareto k below
@@ -99,7 +105,7 @@ four there; the board puts ToolRet under Tools & automation); the board weights 
   spread their probability thinly: the median top probability is 0.24. Brier and log track
   accuracy (Spearman 0.75 and 0.78) and not sharpness (0.15 and 0.03), so they still measure
   knowing the best move, and also charge for spreading probability over wrong moves. Accuracy
-  tracks capability better (0.69 against 0.45): models good elsewhere tend to name the right move
+  tracks capability better (0.68 against 0.45): models good elsewhere tend to name the right move
   without putting much probability on it. The kit's metric gives ChessBench six times the
   information because it ignores that; it is improper, so it isn't used.
 - **Habermas.** The five-person panel is a noisy label. Against q_boot, perfect knowledge of the
