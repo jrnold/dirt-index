@@ -43,7 +43,7 @@ def main() -> None:
                     continue
                 for q, a in ((d.get("response") or {}).get("answers") or {}).items():
                     pr = (a or {}).get("probabilities") or {}
-                    ch = max(pr, key=pr.get) if pr else (a or {}).get("choice")
+                    ch = max(pr, key=lambda k: pr[k]) if pr else (a or {}).get("choice")
                     out.append(
                         {
                             "model_id": r["model_id"],

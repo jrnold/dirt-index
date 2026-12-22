@@ -1,0 +1,46 @@
+{
+  "name": "scorecard",
+  "title": "Benchmark scorecards: can each benchmark rank the strongest models?",
+  "issue": null,
+  "passed": true,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "index benchmarks without a scorecard row, or the reverse": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "repeated benchmarks": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "neighbouring pairs missing": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "benchmarks with a missing headline value": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    }
+  },
+  "metrics": {
+    "benchmarks": 38,
+    "mdd_exceeds_gap": 37,
+    "median_pairs_told_apart": 0.2631578947368421,
+    "reliability_above_0_9": 34,
+    "spearman_capability_and_pairs": -0.5676017184276047,
+    "skill_falls_with_capability": 1
+  },
+  "inputs": {
+    "data/experimental/scorecard/scorecard.parquet": "f2ff550236d078ca474bc4987946f7d8.dir (data/experimental/scorecard)",
+    "data/experimental/scorecard/pairs.parquet": "f2ff550236d078ca474bc4987946f7d8.dir (data/experimental/scorecard)",
+    "data/cells/cells.parquet": "3b97952ea07ccd3dc4c767f757511f63.dir (data/cells)"
+  }
+}
