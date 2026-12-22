@@ -70,3 +70,27 @@ investigations:
     code: src/dirt_experimental/kit_exclusions.py
     stages: none (archived outputs)
     outputs: data/experimental/archive/kit_exclusions/
+  scorecard:
+    issue:
+    question: Can each benchmark rank the strongest models, and are its questions sound?
+    status: done
+    verdict: >-
+      Mostly not: on 37 of 38 benchmarks the smallest detectable difference between neighbours in
+      the top 20 exceeds the median gap, and the benchmarks that order the top best track
+      capability least. Read precision and validity together.
+    note: docs/notes/2026-12-15-benchmark-scorecard.md
+    code: src/dirt_experimental/scorecard.py
+    stages: "`scorecard`"
+    outputs: data/experimental/scorecard/
+  ceiling:
+    issue:
+    question: Does letting each benchmark's curve level off before a perfect score predict better?
+    status: done
+    verdict: >-
+      Yes on held-out cells (+28.7 elpd, SE 8.6), with the capability ranking unchanged, but the
+      full fit did not converge where the data can't pin the plateau down. Fix those plateaus or
+      tighten their prior and refit before relying on it.
+    note: docs/notes/2026-12-16-benchmark-ceiling.md
+    code: src/dirt_experimental/ceiling.py
+    stages: "`ceiling-fit@*`, `ceiling-compare`"
+    outputs: data/experimental/ceiling/

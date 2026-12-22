@@ -1,0 +1,12 @@
+{
+  "checks_passed": 2,
+  "checks_failed": 6,
+  "held_out": 739,
+  "elpd_diff": 28.694160600536364,
+  "se": 8.547672496663473,
+  "theta_spearman": 0.998485870046811,
+  "top20_shared": 19,
+  "benchmarks": 38,
+  "plateaus_pinned_down": 24,
+  "pinned_with_best_model_above_90": 11
+}

@@ -17,6 +17,7 @@ import ast
 import gzip
 import json
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import polars as pl
@@ -25,14 +26,14 @@ SUITE = Path("data/suite/selected-rows.jsonl.gz")
 CH = Path("data/explore/choices")
 
 
-def field(r: dict, k: str) -> dict:
+def field(r: dict[str, Any], k: str) -> dict[str, Any]:
     v = r.get(k)
     return ast.literal_eval(v) if isinstance(v, str) and v else (v or {})
 
 
 def meta() -> dict[str, pl.DataFrame]:
     """Per question: key, the human rating gap, and the first option's label."""
-    out: dict[str, list[dict]] = {"CFColor-preference": [], "Humicroedit": []}
+    out: dict[str, list[dict[str, Any]]] = {"CFColor-preference": [], "Humicroedit": []}
     with gzip.open(SUITE, "rt") as f:
         for line in f:
             if '"CFColor-preference' not in line and '"Humicroedit:test' not in line:

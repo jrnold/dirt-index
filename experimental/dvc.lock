@@ -6,8 +6,8 @@ stages:
     deps:
     - path: uv.lock
       hash: md5
-      md5: b1f5ad7105344c2e12410df18fff15b5
-      size: 395911
+      md5: 204c8bfd23d844a4cd84fcf28253941a
+      size: 375538
     outs:
     - path: experimental/requirements.lock
       hash: md5
@@ -2819,7 +2819,7 @@ stages:
       size: 27275
     - path: dvc.lock
       hash: md5
-      md5: cec8faa131628105352b44b6bf467e77
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
       size: 17437
     - path: experimental/requirements.lock
       hash: md5
@@ -2929,7 +2929,7 @@ stages:
       size: 35241
     - path: dvc.lock
       hash: md5
-      md5: cec8faa131628105352b44b6bf467e77
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
       size: 17437
     - path: experimental/requirements.lock
       hash: md5
@@ -3010,7 +3010,7 @@ stages:
       nfiles: 9
     - path: dvc.lock
       hash: md5
-      md5: cec8faa131628105352b44b6bf467e77
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
       size: 17437
     - path: experimental/requirements.lock
       hash: md5
@@ -3052,7 +3052,7 @@ stages:
       nfiles: 6
     - path: dvc.lock
       hash: md5
-      md5: cec8faa131628105352b44b6bf467e77
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
       size: 17437
     - path: experimental/requirements.lock
       hash: md5
@@ -3094,7 +3094,7 @@ stages:
       nfiles: 3
     - path: dvc.lock
       hash: md5
-      md5: cec8faa131628105352b44b6bf467e77
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
       size: 17437
     - path: experimental/requirements.lock
       hash: md5
@@ -3144,7 +3144,7 @@ stages:
       nfiles: 28
     - path: dvc.lock
       hash: md5
-      md5: cec8faa131628105352b44b6bf467e77
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
       size: 17437
     - path: experimental/requirements.lock
       hash: md5
@@ -3181,8 +3181,8 @@ stages:
     deps:
     - path: experimental/experiments.yaml
       hash: md5
-      md5: 22bc513599d956a809a703b509173034
-      size: 3736
+      md5: ed741c866b22b3d491912a792bc1b26b
+      size: 4891
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -3191,6 +3191,10 @@ stages:
       hash: md5
       md5: 50d2e0e10eeaf518d4a767c6c8eb253d
       size: 3003
+    - path: experimental/summaries/ceiling/summary.json
+      hash: md5
+      md5: 5f6c75ab072b82fb2032f55c7cfe54ed
+      size: 1925
     - path: experimental/summaries/custom_benchmarks/summary.json
       hash: md5
       md5: 4d6865afaef2cdde77fa41ab6a64e0f9
@@ -3211,6 +3215,10 @@ stages:
       hash: md5
       md5: e4ff29ce3d1c46e97583cbac64db55c0
       size: 11255
+    - path: experimental/summaries/scorecard/summary.json
+      hash: md5
+      md5: aa167a7ad5bd8929bff2adfc7acb783d
+      size: 1342
     - path: src/dirt_experimental/summary.py
       hash: md5
       md5: b1bcac9405442f4a7fab3c9fe5813a1d
@@ -3218,8 +3226,8 @@ stages:
     outs:
     - path: experimental/README.md
       hash: md5
-      md5: d5b2677f627d532e7fea92665e311c30
-      size: 4040
+      md5: c8ba60bb28624b3d943b81b76519a912
+      size: 5251
   scorecard:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.scorecard --frontier 20 --n-boot 1000 --n-sub 30 
@@ -3266,8 +3274,8 @@ stages:
       size: 1437
     - path: src/dirt_experimental/scorecard.py
       hash: md5
-      md5: 9459ea4a6379db4bb86c4b13b6af9fa9
-      size: 21044
+      md5: 9ff3273797929ea92f787d4f6c33a998
+      size: 21293
     params:
       experimental/params.yaml:
         scorecard:
@@ -3404,3 +3412,116 @@ stages:
       hash: md5
       md5: 64b9ba010c438989d8cb61a3924b069f
       size: 3157
+  summarize-scorecard:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.summary run scorecard
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: data/experimental/scorecard
+      hash: md5
+      md5: f2ff550236d078ca474bc4987946f7d8.dir
+      size: 5659648
+      nfiles: 4
+    - path: dvc.lock
+      hash: md5
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
+      size: 17437
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt_experimental/scorecard.py
+      hash: md5
+      md5: 9ff3273797929ea92f787d4f6c33a998
+      size: 21293
+    - path: src/dirt_experimental/summaries/__init__.py
+      hash: md5
+      md5: 6c8e5f6a36fb0ef14248c933d90432c7
+      size: 2179
+    - path: src/dirt_experimental/summaries/scorecard.py
+      hash: md5
+      md5: de6287cd5120f00ef8ef8154608db628
+      size: 3064
+    - path: src/dirt_experimental/summary.py
+      hash: md5
+      md5: b1bcac9405442f4a7fab3c9fe5813a1d
+      size: 18986
+    outs:
+    - path: experimental/summaries/scorecard/metrics.json
+      hash: md5
+      md5: 81a49bf4c99a0145759df11f4a37ad89
+      size: 264
+    - path: experimental/summaries/scorecard/summary.json
+      hash: md5
+      md5: aa167a7ad5bd8929bff2adfc7acb783d
+      size: 1342
+    - path: experimental/summaries/scorecard/summary.md
+      hash: md5
+      md5: a2aebf6237c953f44ed9a2d1c46e9c71
+      size: 3414
+  summarize-ceiling:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.summary run ceiling
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: data/experimental/ceiling/benchmarks.parquet
+      hash: md5
+      md5: dee9db3e238e9e2ec8bc4a3bead873eb
+      size: 7844
+    - path: data/experimental/ceiling/elpd.parquet
+      hash: md5
+      md5: 64b9ba010c438989d8cb61a3924b069f
+      size: 3157
+    - path: data/experimental/ceiling/fits/holdout.nc
+      hash: md5
+      md5: f20017646f9490b1167469358e241341
+      size: 70744546
+    - path: data/experimental/ceiling/fits/index.nc
+      hash: md5
+      md5: 3c4fabd0cc88d3fc32102cc6c8acea3a
+      size: 94294082
+    - path: dvc.lock
+      hash: md5
+      md5: dd9d2d117c5e7e37d8bac0da91e8f6f1
+      size: 17437
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt_experimental/ceiling.py
+      hash: md5
+      md5: 68f0dc07c15b2f629ecff6bbdecd44ee
+      size: 10233
+    - path: src/dirt_experimental/summaries/__init__.py
+      hash: md5
+      md5: 6c8e5f6a36fb0ef14248c933d90432c7
+      size: 2179
+    - path: src/dirt_experimental/summaries/ceiling.py
+      hash: md5
+      md5: bbd4f3a409361ee710003df144ab7d8f
+      size: 3024
+    - path: src/dirt_experimental/summary.py
+      hash: md5
+      md5: b1bcac9405442f4a7fab3c9fe5813a1d
+      size: 18986
+    outs:
+    - path: experimental/summaries/ceiling/metrics.json
+      hash: md5
+      md5: 3a1ab3ec763ada3f2822fa1e12b22001
+      size: 280
+    - path: experimental/summaries/ceiling/summary.json
+      hash: md5
+      md5: 5f6c75ab072b82fb2032f55c7cfe54ed
+      size: 1925
+    - path: experimental/summaries/ceiling/summary.md
+      hash: md5
+      md5: 053fa45ab73f5cca7bbc809b2064542d
+      size: 4331

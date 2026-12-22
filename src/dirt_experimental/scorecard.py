@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import math
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import numpy as np
@@ -221,7 +222,10 @@ def load_benchmark(con: duckdb.DuckDBPyConnection, bid: str, custom: bool) -> pl
                 from '{SCORES}/item_scores.parquet' s join kept using (item_id)
                 join '{SCORES}/items.parquet' i using (item_id)
                 where s.benchmark_id = '{lit}'"""  # noqa: S608
-    return con.sql(q).pl()
+    d = con.sql(q).pl()
+    if not isinstance(d, pl.DataFrame):
+        raise TypeError("expected a DataFrame")
+    return d
 
 
 def score_benchmark(  # noqa: PLR0915
@@ -230,7 +234,7 @@ def score_benchmark(  # noqa: PLR0915
     u: float,
     a: argparse.Namespace,
     rng: np.random.Generator,
-) -> tuple[dict, list[dict], list[dict], pl.DataFrame]:
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], pl.DataFrame]:
     """The scorecard row, adjacent pairs, subsampling curve and question flags of one benchmark."""
     models = sorted(set(d["model_id"]) & theta.keys(), key=lambda m: -theta[m])
     d = d.filter(pl.col("model_id").is_in(models))
@@ -302,12 +306,12 @@ def score_benchmark(  # noqa: PLR0915
         curve.append({"fraction": f, "cases": n, "tau_median": float(np.nanmedian(taus))})
     cv = pl.DataFrame(curve)
     ok = cv.filter(pl.col("tau_median") >= a.target_tau)
-    cases_tau = int(ok["cases"].min()) if ok.height else None
+    cases_tau = int(ok.select(pl.col("cases").min()).item()) if ok.height else None
 
     # question flags over all models
     _, zb = col_z(L, th)
     flags = {"item_id": items["item_id"], "case_id": items["case_id"], "z_brier": zb}
-    row: dict = {}
+    row: dict[str, Any] = {}
     if not custom:
         acc = np.nanmean(C, axis=0)
         _, zc = col_z(C, th)
@@ -340,6 +344,7 @@ def score_benchmark(  # noqa: PLR0915
             "unsolved": int((p_f < 0.1).sum()),
             "headroom_weighted": float(np.nansum(p_f * (1 - p_f)) / 0.25),
         }
+    med = pr.select(pl.median("gap", "mdd", "swap")).row(0, named=True)
     row = {
         "models": J,
         "questions": Q,
@@ -353,14 +358,14 @@ def score_benchmark(  # noqa: PLR0915
         "alpha_frontier": alpha_f,
         "cases_for_target_rel": need,
         "length_factor": need / kf if kf else math.nan,
-        "gap_median": float(pr["gap"].median()),
-        "mdd_median": float(pr["mdd"].median()),
-        "mdd_over_gap": float(pr["mdd"].median() / pr["gap"].median()),
-        "pairs_separated": float(pr["separated"].mean()),
-        "swap_median": float(pr["swap"].median()),
+        "gap_median": float(med["gap"]),
+        "mdd_median": float(med["mdd"]),
+        "mdd_over_gap": float(med["mdd"] / med["gap"]),
+        "pairs_separated": float(pr.select(pl.col("separated").mean()).item()),
+        "swap_median": float(med["swap"]),
         "rank_width_median": float(np.median(rank_width)),
         "cases_for_tau": cases_tau,
-        "share_cases_for_tau": cases_tau / kf if cases_tau else None,
+        "share_cases_for_tau": cases_tau / kf if cases_tau is not None else None,
         "frontier_skill_top": float((1 - mean_f.min() / u) * 100),
         "frontier_skill_spread": float((mean_f.max() - mean_f.min()) / u * 100),
     }

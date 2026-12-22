@@ -1,0 +1,10 @@
+{
+  "checks_passed": 5,
+  "checks_failed": 0,
+  "benchmarks": 38,
+  "mdd_exceeds_gap": 37,
+  "median_pairs_told_apart": 0.2631578947368421,
+  "reliability_above_0_9": 34,
+  "spearman_capability_and_pairs": -0.5676017184276047,
+  "skill_falls_with_capability": 1
+}

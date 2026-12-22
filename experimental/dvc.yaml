@@ -680,6 +680,51 @@ stages:
       - experimental/summaries/kit_exclusions/metrics.json:
           cache: false
 
+  summarize-scorecard:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary run scorecard
+    deps:
+      - data/experimental/scorecard
+      - data/cells
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/scorecard.py
+      - src/dirt_experimental/scorecard.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/scorecard/summary.md:
+          cache: false
+      - experimental/summaries/scorecard/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/scorecard/metrics.json:
+          cache: false
+
+  summarize-ceiling:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary run ceiling
+    deps:
+      - data/experimental/ceiling/fits/index.nc
+      - data/experimental/ceiling/fits/holdout.nc
+      - data/experimental/ceiling/elpd.parquet
+      - data/experimental/ceiling/benchmarks.parquet
+      - data/cells
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/ceiling.py
+      - src/dirt_experimental/ceiling.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/ceiling/summary.md:
+          cache: false
+      - experimental/summaries/ceiling/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/ceiling/metrics.json:
+          cache: false
+
   # The register: experimental/README.md, from experiments.yaml and the summaries.
   summaries-readme:
     wdir: ..
@@ -692,6 +737,8 @@ stages:
       - experimental/summaries/domain_factors/summary.json
       - experimental/summaries/dimensions/summary.json
       - experimental/summaries/kit_exclusions/summary.json
+      - experimental/summaries/scorecard/summary.json
+      - experimental/summaries/ceiling/summary.json
       - src/dirt_experimental/summary.py
       - experimental/requirements.lock
     outs:

@@ -1,0 +1,66 @@
+{
+  "name": "ceiling",
+  "title": "The index model with a ceiling for each benchmark",
+  "issue": null,
+  "passed": false,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "ceiling index: max R-hat": {
+      "value": 1.33689585900745,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "ceiling index: min bulk ESS": {
+      "value": 9.454785541121398,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "ceiling index: divergences": {
+      "value": 27.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "ceiling holdout: max R-hat": {
+      "value": 1.1776550158968657,
+      "rule": "<= 1.01",
+      "passed": false
+    },
+    "ceiling holdout: min bulk ESS": {
+      "value": 16.24792845801763,
+      "rule": ">= 400",
+      "passed": false
+    },
+    "ceiling holdout: divergences": {
+      "value": 1.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "held-out elpd gain over the index model, in SEs": {
+      "value": 3.356956014837599,
+      "rule": ">= 2",
+      "passed": true
+    }
+  },
+  "metrics": {
+    "held_out": 739,
+    "elpd_diff": 28.694160600536364,
+    "se": 8.547672496663473,
+    "theta_spearman": 0.998485870046811,
+    "top20_shared": 19,
+    "benchmarks": 38,
+    "plateaus_pinned_down": 24,
+    "pinned_with_best_model_above_90": 11
+  },
+  "inputs": {
+    "data/experimental/ceiling/fits/index.nc": "3c4fabd0cc88d3fc32102cc6c8acea3a",
+    "data/experimental/ceiling/fits/holdout.nc": "f20017646f9490b1167469358e241341",
+    "data/experimental/ceiling/elpd.parquet": "64b9ba010c438989d8cb61a3924b069f",
+    "data/experimental/ceiling/benchmarks.parquet": "dee9db3e238e9e2ec8bc4a3bead873eb",
+    "data/cells/cells.parquet": "3b97952ea07ccd3dc4c767f757511f63.dir (data/cells)",
+    "data/cells/uniform_brier.parquet": "3b97952ea07ccd3dc4c767f757511f63.dir (data/cells)"
+  }
+}

@@ -29,7 +29,7 @@ for r in rows:
             d = json.loads(line)
             a = (d.get("response") or {}).get("answers", {}).get("intent", {}) or {}
             pr = a.get("probabilities") or {}
-            ch = max(pr, key=pr.get) if pr else a.get("choice")
+            ch = max(pr, key=lambda k: pr[k]) if pr else a.get("choice")
             out.append(
                 {
                     "model_id": r["model_id"],
