@@ -67,7 +67,7 @@ from dirt.paths import (
 # which states each benchmark's answer base rates, is shown beside it but anchors nothing.
 UNIFORM_ID = "uniform_guess"
 BASE_RATE_ID = "base_rate_model"
-GAP_BADGE = 50  # places higher than by Full score; 2 of the 168 listed fitted models reach it
+GAP_BADGE = 50  # places higher than by Full score; under 2% of the fitted models reach it
 N_DRAWS = 400  # posterior draws of the index shipped for the comparison tab
 
 
@@ -316,6 +316,7 @@ def write_release(  # noqa: PLR0915
             "n_benchmarks": int(n_cells[m]),
             "is_anchor": bool(r["ref"]),
             "in_fit": m not in listed.new,
+            "on_board": m not in listed.left,
             "board_rank": bm.get("rank"),
             "board_full_score": bm.get("full_score"),
             "full_score_rank": r["full_rank"],
@@ -493,6 +494,13 @@ def main() -> None:  # noqa: PLR0915
         )
     )
     bmeta = {r["model"]: r for r in lb.iter_rows(named=True)}
+    # Models that left the board keep the details they last had, but no current board rank.
+    gone = {names[m] for m in listed.left}
+    bmeta |= {
+        r["model"]: {**r, "rank": None}
+        for r in board.board()[0].iter_rows(named=True)
+        if r["model"] in gone
+    }
     th = p["theta"]
     theta = th.mean(0)
 
@@ -610,6 +618,7 @@ def main() -> None:  # noqa: PLR0915
             "base": bm.get("base_model"),
             "ref": j == j_ref,
             "new": m in listed.new,
+            "left": m in listed.left,
         }
         if s_boot is not None:
             row["idx_b"] = [rnd(s_boot["lo"][j]), rnd(s_boot["hi"][j])]
@@ -740,7 +749,7 @@ def main() -> None:  # noqa: PLR0915
         "gap_badge": GAP_BADGE,
         "n_fit": len(listed.fitted),
         "n_new": len(listed.new),
-        "n_left": len(set(listed.fitted) - set(models)),
+        "n_left": len(listed.left),
         "versions": {k: version(k) for k in ("pymc", "nutpie")},
         "built": a.built,
         "grid": grid.tolist(),

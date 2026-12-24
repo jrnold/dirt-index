@@ -7,18 +7,18 @@ alpha (0.x): any version may change scores and ranks.
 
 ### Models
 
-- The index lists 273 models (was 184). 105 joined the Decision Index board after 0.4 and have a
+- The index lists 289 models (was 184). 105 joined the Decision Index board after 0.4 and have a
   public run file that matches the board's scores (`data/raw/runs_new.csv`); the page marks them
-  "new". 16 of 0.4's models have left the board and are no longer listed
-  (`data/raw/left_board.csv`). The board snapshot is now revision `c6b3e4ab` (2026-12-21).
+  "new". 16 of 0.4's models have left the board; they stay listed, with the
+  details the board last had for them (`data/raw/left_board.csv`). The board snapshot is now revision `c6b3e4ab` (2026-12-21).
 - LP-Decision-4B is left out: its public file scores 88% on GSM8K and the board has 73%, so it
   isn't the run the board graded.
 - Several new models score far better on the public suite, which the index uses, than on the
-  board's private tests. lg-decision-4B is 2nd on the index and 170th of the 273 on the private
+  board's private tests. lg-decision-4B is 2nd on the index and 180th of the 289 on the private
   Full score, and five Starlord models answer 63% to 84% of HLE correctly, where the best fitted
   model answers 43%. The index can't tell capability from training on public questions.
 - The page marks a model "rank gap" when it ranks at least 50 places higher here than by Full
-  score, among the listed models. 12 models have the mark, 2 of them from the fit. It changes no
+  score, among the listed models. 13 models have the mark, 3 of them from the fit. It changes no
   score or rank, and it can't flag a model near the top of both lists.
 
 ### Method
@@ -27,8 +27,10 @@ alpha (0.x): any version may change scores and ranks.
   model gets a capability from its own scores on those curves, one draw per posterior draw, with
   the fit's likelihood and a N(0, 1) prior (`scripts/fit_new.py`). So no fitted model's index
   changed; only ranks did. Jev 1.14 is still the reference at 50.
+- The Methodology tab explains the frozen curves: what is frozen, how a new model is placed and what
+  freezing costs.
 - New models are scored on exactly the questions the 0.4 cells use, whatever they answered.
-- Spearman with the board's private Full score is 93.2% over the 273 models (94.4% over 0.4's 184).
+- Spearman with the board's private Full score is 93.4% over the 289 models (94.4% over 0.4's 184).
 
 ### Method checks
 
@@ -45,9 +47,10 @@ alpha (0.x): any version may change scores and ranks.
 
 ### Dataset
 
-- `models` gains `in_fit`, whether the model helped set the curves, and `full_score_rank` and
-  `rank_gap`, its rank by Full score and how many places higher the index ranks it. `cells` has 10,354 rows,
-  `index_draws` 1,375,000 and `capability_draws` 1,100,000. The benchmark tables' curve columns are
+- `models` gains `in_fit`, whether the model helped set the curves; `on_board`, whether the board
+  still lists it; and `full_score_rank` and `rank_gap`, its rank by Full score and how many places
+  higher the index ranks it. `cells` has 10,962 rows, `index_draws` 1,455,000 and
+  `capability_draws` 1,164,000. The benchmark tables' curve columns are
   unchanged; `n_models` and `median_brier_skill` cover the listed models.
 
 ### Code

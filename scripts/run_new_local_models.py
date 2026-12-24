@@ -10,9 +10,10 @@ into data/local_runs_new/<name>/results.jsonl.gz (never published). These models
 frozen curves like the public ones in data/raw/runs_new.csv.
 
 The key is OPENROUTER_API_KEY, from the environment or ~/.config/dirt-index/keys.env. Spending is
-the input tokens every response reports times the model's listed price, over everything in --work,
-so it carries across restarts. A model starts only if its remaining worst-case cost fits under the
-budget with what is spent and what is running, and every shard is stopped if spending reaches it.
+the input tokens every response reports times the model's listed price, or the cost OpenRouter
+reports if that is more (a discount can end mid-run), over everything in --work, so it carries
+across restarts. A model starts only if its remaining worst-case cost fits under the budget with
+what is spent and what is running, and every shard is stopped if spending reaches it.
 """
 
 from __future__ import annotations
@@ -56,6 +57,7 @@ class Meter:
     path: Path
     at: int = 0
     tokens: int = 0
+    cost: float = 0.0  # dollars, as OpenRouter reports them
     done: set[str] = field(default_factory=set)
 
     def read(self) -> int:
@@ -70,6 +72,7 @@ class Meter:
                     r = json.loads(line)
                     u = (r.get("response") or {}).get("usage") or {}
                     self.tokens += int(u.get("input_tokens") or u.get("prompt_tokens") or 0)
+                    self.cost += float(u.get("cost") or 0)
                     if r["status"] != "error":
                         self.done.add(r["run_id"])
         return self.tokens
@@ -118,7 +121,8 @@ class Run:
 
     def spent(self) -> float:
         """Dollars so far, from reported tokens."""
-        return sum(m.read() for m in self.meters) * self.price / 1e6
+        listed = sum(m.read() for m in self.meters) * self.price / 1e6
+        return max(listed, sum(m.cost for m in self.meters))
 
     def answered(self) -> int:
         """Rows with a final status."""
@@ -128,7 +132,8 @@ class Run:
         """Worst-case dollars still to spend, from its own tokens per row once it has some."""
         n, tokens = self.answered(), sum(m.tokens for m in self.meters)
         per = tokens / n if n >= ROWS / 10 else WORST_TOKENS / ROWS
-        return max(0, ROWS - n) * per * 1.05 * self.price / 1e6
+        rate = max(self.price / 1e6, sum(m.cost for m in self.meters) / tokens if tokens else 0)
+        return max(0, ROWS - n) * per * 1.05 * rate
 
     def start(self, kit: Path, base: list[Path], token: str, limit: int | None = None) -> None:
         """Start one pass over every shard; the kit skips rows already answered."""

@@ -1,9 +1,10 @@
-"""The models the page and dataset list: the fit's, less those off the board, plus the new ones.
+"""The models the page and dataset list: the fit's, plus the new ones.
 
 The curves (slopes, intercepts, noise, information shares) always come from the fit and its own
-models. Which models are listed changes only the listing: data/raw/left_board.csv names fitted
-models that have left the Decision Index board, and data/fits_new/ holds the capabilities of models
-placed on the frozen curves since (scripts/fit_new.py). Without those two, the listing is the fit.
+models. Which models are listed changes only the listing: data/fits_new/ holds the capabilities of
+models placed on the frozen curves since (scripts/fit_new.py). Without it, the listing is the fit.
+data/raw/left_board.csv names fitted models that have left the Decision Index board; they stay
+listed, marked as gone, with the board details they last had.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ class Listing:
 
     models: list[str]
     new: set[str]  # placed on the frozen curves, not in the fit
+    left: set[str]  # fitted, and since gone from the board
     cells: pl.DataFrame  # j indexes models, b the fit's benchmarks
     theta: np.ndarray  # (posterior draws, models)
     runs: dict[str, dict[str, str]]  # each model's row of runs.csv or runs_new.csv
@@ -55,7 +57,7 @@ def load(c: pl.DataFrame, theta: np.ndarray) -> Listing:
     if stray := left - set(fitted):
         raise ValueError(f"{LEFT} names models that aren't in the fit: {sorted(stray)}")
     runs = {r["model_id"]: r for r in pl.read_csv(RUNS).iter_rows(named=True)}
-    cells, new, placed = c.filter(~pl.col("model_id").is_in(list(left))), set(), None
+    cells, new, placed = c, set(), None
     if (OUT / "capability.nc").exists():
         placed = xr.open_dataset(OUT / "capability.nc", engine="h5netcdf")
         new = {str(m) for m in placed["model"].values}
@@ -66,10 +68,10 @@ def load(c: pl.DataFrame, theta: np.ndarray) -> Listing:
         if set(cn["model_id"]) != new:
             raise ValueError("data/cells_new and data/fits_new hold different models")
         cells = pl.concat([cells, cn.select(cells.columns)], how="vertical_relaxed")
-    models = sorted((set(fitted) - left) | new)
+    models = sorted(set(fitted) | new)
     cells = cells.with_columns(
         j=pl.col("model_id").replace_strict({m: i for i, m in enumerate(models)})
     ).sort("b", "j")
-    out = Listing(models, new, cells, theta, runs, fitted, placed)
+    out = Listing(models, new, left, cells, theta, runs, fitted, placed)
     out.theta = out._join(theta, None if placed is None else placed["theta"].values)
     return out

@@ -366,8 +366,8 @@ stages:
       size: 25657
     - path: scripts/build_site.py
       hash: md5
-      md5: d3b24aaa97dd82d63f1c34b74c0ba957
-      size: 37543
+      md5: 8eb9c90d0fb357668effd4498598e0f5
+      size: 37884
     - path: scripts/fetch_new_runs.py
       hash: md5
       md5: 84497943409d38818247c1f4921a18dc
@@ -382,12 +382,12 @@ stages:
       size: 3540
     - path: scripts/listing.py
       hash: md5
-      md5: 9226994f69889a8ae481a5a9f37a4db9
-      size: 3581
+      md5: 765f177b988600ac031ebc433bbe4dac
+      size: 3627
     - path: site/index.template.html
       hash: md5
-      md5: 6266202a5420b11ddc0309de51dc88db
-      size: 185639
+      md5: cfe0c20ac19beee373e69e1ca7f7bd14
+      size: 188457
     - path: src/dirt
       hash: md5
       md5: 070ae64ef601ac3503d6df12658600e0.dir
@@ -403,13 +403,13 @@ stages:
     outs:
     - path: data/release
       hash: md5
-      md5: 6aac6132b745dd7cd167de43e5af9f36.dir
-      size: 17457688
+      md5: e4acd4273e849aa1df4234030a3e60e8.dir
+      size: 18274656
       nfiles: 7
     - path: site/index.html
       hash: md5
-      md5: 62366cbd8bcebd4c563f36334cf2a366
-      size: 1658591
+      md5: ecc9fad0e31ab7aa97d0a1036d6bafe7
+      size: 1751495
   suite:
     cmd: uv run --frozen python scripts/import_suite.py --kit 
       ~/data/decision-index/kit --work ~/data/decision-index/work

@@ -13,7 +13,7 @@ Results: <https://jrnold.github.io/dirt-index/>
 
 The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from Brier scores on the
 [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (38
-benchmarks, 273 models): every benchmark the kit's own index uses, with PhishNChips split into its
+benchmarks, 289 models): every benchmark the kit's own index uses, with PhishNChips split into its
 choice and yes/no questions. The benchmarks the kit's index leaves out are left out here too (see
 `EXCLUDED_BENCHMARKS` in `src/dirt/board.py`; RouterBench is never scored). BRIGHT, ToolRet,
 ChessBench and Habermas, which the kit scores with its own scorers, get Brier scores built for
@@ -55,7 +55,7 @@ The benchmark curves are frozen at the 0.4 fit of 184 models. To add a model, pu
 file in `data/raw/runs_new.csv` and run `dvc repro site`: `runs-new` downloads it, `cells-new`
 scores it on the fit's questions, and `fit-new` places it on every posterior draw of the frozen
 curves. Fitted models' scores don't move. A fitted model that leaves the board goes in
-`data/raw/left_board.csv`, which only takes it off the listing. After changing the scoring or
+`data/raw/left_board.csv`; it stays listed, with the details the board last had for it. After changing the scoring or
 placement code, run `scripts/score_new.py --check 6` and `scripts/fit_new.py --check`, which put
 fitted models through the same path and fail if they don't match the fit.
 
