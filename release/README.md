@@ -114,6 +114,7 @@ The details are in `CHANGELOG.md` and `src/dirt/scoring/custom.py` at `jrnold/di
 | `in_fit` | Whether the model is one of the 184 whose scores set the benchmark curves. The others joined later and are placed on those curves, which stay fixed |
 | `is_pseudo_model` | One of the two pseudo-models (see below) |
 | `board_rank`, `board_full_score`, `board_public_score` | The leaderboard's rank, its Full score (graded on private test sets) and its public score |
+| `full_score_rank`, `rank_gap` | The model's rank by Full score among the models in this table, and how many places higher its index ranks it (negative if lower). The page marks gaps of 50 or more, since a large one means the index may not carry over to private questions |
 | `run_source` | `hub`: a public run file on the Hugging Face Hub; `own run`: run by us through the kit (Jev 1.14 and Perplexity Decider v1.3 and Decider Flash v1.3) |
 | `run_repo`, `run_revision`, `run_file` | The run file scored, pinned to a commit |
 | `run_license` | The license the run's submitter declared, if any |

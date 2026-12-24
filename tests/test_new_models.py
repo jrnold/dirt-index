@@ -11,6 +11,7 @@ import pytest
 from scipy.stats import kstest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+from build_site import full_ranks  # ty: ignore[import-not-found]
 from fit_new import draw, logpost, place_model  # ty: ignore[import-not-found]
 
 from dirt.model import W_MAX
@@ -91,3 +92,9 @@ def test_model_lists_agree() -> None:
     assert set(left["model_id"]) <= set(runs["model_id"])
     assert "di__jev1140" not in set(left["model_id"])  # the reference model stays listed
     assert new.filter(source="hf")["sha"].str.contains(r"^[0-9a-f]{40}$").all()
+
+
+def test_rank_gap_counts_places_above_the_full_score_rank() -> None:
+    # ranks by Full score: 4, 1, 2 (tied), 2 (tied), none
+    got = full_ranks([1, 2, 3, 4, 5], [10.0, 90.0, 50.0, 50.0, None])
+    assert got == [(4, 3), (1, -1), (2, -1), (2, -2), (None, None)]

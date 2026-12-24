@@ -67,6 +67,7 @@ from dirt.paths import (
 # which states each benchmark's answer base rates, is shown beside it but anchors nothing.
 UNIFORM_ID = "uniform_guess"
 BASE_RATE_ID = "base_rate_model"
+GAP_BADGE = 50  # places higher than by Full score; 2 of the 168 listed fitted models reach it
 N_DRAWS = 400  # posterior draws of the index shipped for the comparison tab
 
 
@@ -167,6 +168,16 @@ def script_json(data: object) -> str:
     for ch, esc in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026")):
         s = s.replace(ch, esc)
     return s.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
+def full_ranks(rank: list[int], full: list[float | None]) -> list[tuple[int | None, int | None]]:
+    """Each listed model's rank by Full score, and how many places higher its index ranks it.
+
+    Ties share the better place. Both are None without a Full score.
+    """
+    got = [f for f in full if f is not None]
+    by_full = [None if f is None else 1 + sum(g > f for g in got) for f in full]
+    return [(b, None if b is None else b - r) for r, b in zip(rank, by_full, strict=True)]
 
 
 def domain_fit(path: Path | None, models: list[str]) -> dict[str, object] | None:
@@ -307,6 +318,8 @@ def write_release(  # noqa: PLR0915
             "in_fit": m not in listed.new,
             "board_rank": bm.get("rank"),
             "board_full_score": bm.get("full_score"),
+            "full_score_rank": r["full_rank"],
+            "rank_gap": r["rank_gap"],
             "board_public_score": bm.get("public_score"),
             "run_source": "hub" if run["source"] == "hf" else "own run",
             "run_repo": run["repo"] if run["source"] == "hf" else None,
@@ -707,6 +720,12 @@ def main() -> None:  # noqa: PLR0915
     )
 
     full = np.array([r["full"] if r["full"] is not None else np.nan for r in rows])
+    gaps = full_ranks(
+        [cast("list[int]", r["rank"])[0] for r in rows],
+        [cast("float | None", r["full"]) for r in rows],
+    )
+    for r, (by_full, gap) in zip(rows, gaps, strict=True):
+        r["full_rank"], r["rank_gap"] = by_full, gap
     pub = np.array(
         [bmeta.get(r["name"], {}).get("public_score") or np.nan for r in rows], dtype=float
     )
@@ -718,6 +737,7 @@ def main() -> None:  # noqa: PLR0915
         "board_revision": a.board_revision[:8],
         "board_date": a.board_date,
         "n_board": lb.height,
+        "gap_badge": GAP_BADGE,
         "n_fit": len(listed.fitted),
         "n_new": len(listed.new),
         "n_left": len(set(listed.fitted) - set(models)),
