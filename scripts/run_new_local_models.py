@@ -13,7 +13,8 @@ The key is OPENROUTER_API_KEY, from the environment or ~/.config/dirt-index/keys
 the input tokens every response reports times the model's listed price, or the cost OpenRouter
 reports if that is more (a discount can end mid-run), over everything in --work, so it carries
 across restarts. A model starts only if its remaining worst-case cost fits under the budget with
-what is spent and what is running, and every shard is stopped if spending reaches it.
+what is spent and what is running, and every shard is stopped if spending reaches it, if the key's
+own limit runs out, or if the API keeps refusing requests. Only a complete run is merged.
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ OUT = Path("data/local_runs_new")
 KEYS = Path.home() / ".config/dirt-index/keys.env"
 BASE = "https://openrouter.ai/api"
 ROWS = 140_620
-WORST_TOKENS = 192_516_567  # what Jev 1.14's run used, the most of our earlier runs
+EARLIER = Path("data/local_runs/jev/results.jsonl.gz")  # Jev 1.14's, the most tokens of ours
 # name: (OpenRouter id, listed $ per million input tokens on 2026-12-23), in the order they run.
 MODELS = {
     "jev116": ("typesafe/jev-1.16", 0.021),
@@ -48,6 +49,9 @@ MODELS = {
     "solardecide": ("upstage/solar-decide", 0.05),
 }
 PASSES = 3
+REFUSED = ("401 Unauthorized", "402 Payment", "403 Forbidden")
+MAX_REFUSED = 100  # refusals in one session before everything stops
+MAX_FAILED = 0.05  # share of rows that may end without an answer in a merged run
 
 
 @dataclass
@@ -59,6 +63,8 @@ class Meter:
     tokens: int = 0
     cost: float = 0.0  # dollars, as OpenRouter reports them
     done: set[str] = field(default_factory=set)
+    seen: set[str] = field(default_factory=set)
+    refused: int = 0
 
     def read(self) -> int:
         """Tokens so far."""
@@ -73,7 +79,10 @@ class Meter:
                     u = (r.get("response") or {}).get("usage") or {}
                     self.tokens += int(u.get("input_tokens") or u.get("prompt_tokens") or 0)
                     self.cost += float(u.get("cost") or 0)
-                    if r["status"] != "error":
+                    self.seen.add(r["run_id"])
+                    if r["status"] == "error":
+                        self.refused += any(x in str(r.get("error")) for x in REFUSED)
+                    else:
                         self.done.add(r["run_id"])
         return self.tokens
 
@@ -88,6 +97,33 @@ def key() -> str | None:
             if name.replace("export", "").strip() == "OPENROUTER_API_KEY" and v.strip():
                 return v.strip().strip("\"'")
     return None
+
+
+def row_tokens(work: Path) -> dict[str, int]:
+    """Input tokens each row took in Jev 1.14's run, kept in work once read."""
+    out = work / "row_tokens.json"
+    if not out.exists():
+        got = {}
+        with gzip.open(EARLIER, "rt") as f:
+            for line in f:
+                r = json.loads(line)
+                u = (r.get("response") or {}).get("usage") or {}
+                got[r["run_id"]] = int(u.get("input_tokens") or u.get("prompt_tokens") or 0)
+        if len(got) != ROWS:
+            raise ValueError(f"{EARLIER} has {len(got)} rows, not {ROWS}")
+        work.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(got))
+    return {str(k): int(v) for k, v in json.loads(out.read_text()).items()}
+
+
+def key_left(token: str) -> float | None:
+    """Dollars left under the key's own limit, None if it has none."""
+    q = urllib.request.Request(  # noqa: S310
+        f"{BASE}/v1/key", headers={"Authorization": f"Bearer {token}"}
+    )
+    with urllib.request.urlopen(q, timeout=60) as r:  # noqa: S310
+        left = json.load(r)["data"].get("limit_remaining")
+    return None if left is None else float(left)
 
 
 def check_prices(names: list[str]) -> None:
@@ -109,9 +145,9 @@ def check_prices(names: list[str]) -> None:
 class Run:
     """One model's sharded run."""
 
-    def __init__(self, name: str, work: Path, shards: int) -> None:
+    def __init__(self, name: str, work: Path, shards: int, per_row: dict[str, int]) -> None:
         """Its files under work."""
-        self.name, self.work = name, work
+        self.name, self.work, self.per_row = name, work, per_row
         self.model, self.price = MODELS[name]
         self.n = shards
         self.dir = work / f"run-{name}"
@@ -128,12 +164,26 @@ class Run:
         """Rows with a final status."""
         return sum(len(m.done) for m in self.meters)
 
+    def refused(self) -> int:
+        """Requests the API turned away for the key or its credit."""
+        return sum(m.refused for m in self.meters)
+
+    def complete(self) -> bool:
+        """Whether every row was tried and nearly all were answered."""
+        tried = sum(len(m.seen) for m in self.meters)
+        return tried == ROWS and self.answered() >= (1 - MAX_FAILED) * ROWS
+
     def worst_left(self) -> float:
-        """Worst-case dollars still to spend, from its own tokens per row once it has some."""
-        n, tokens = self.answered(), sum(m.tokens for m in self.meters)
-        per = tokens / n if n >= ROWS / 10 else WORST_TOKENS / ROWS
-        rate = max(self.price / 1e6, sum(m.cost for m in self.meters) / tokens if tokens else 0)
-        return max(0, ROWS - n) * per * 1.05 * rate
+        """Worst-case dollars still to spend: the rows left, at Jev 1.14's tokens for each.
+
+        Scaled by this model's own tokens on the rows it has done, once those are a tenth.
+        """
+        done = set().union(*(m.done for m in self.meters))
+        tokens, cost = sum(m.tokens for m in self.meters), sum(m.cost for m in self.meters)
+        ahead = sum(t for r, t in self.per_row.items() if r not in done)
+        behind = sum(self.per_row.values()) - ahead
+        scale = tokens / behind if len(done) >= ROWS / 10 else 1.0
+        return ahead * scale * 1.05 * max(self.price / 1e6, cost / tokens if tokens else 0)
 
     def start(self, kit: Path, base: list[Path], token: str, limit: int | None = None) -> None:
         """Start one pass over every shard; the kit skips rows already answered."""
@@ -183,18 +233,22 @@ def drive(
     todo, going = [r for r in runs if r.answered() < ROWS or not r.spent()], []
     for r in runs:
         r.spent()
-    shown = 0.0
+    shown, before = 0.0, sum(r.refused() for r in runs)
     try:
         while todo or going:
             spent = sum(r.spent() for r in runs)
             if spent >= budget:
                 print(f"budget reached: ${spent:.2f}; stopping every shard", flush=True)
                 return
+            if sum(r.refused() for r in runs) - before > MAX_REFUSED:
+                raise SystemExit(f"the API is refusing requests; key has {key_left(tok)} left")
             for r in [r for r in going if not r.running()]:
                 if r.answered() < ROWS and r.passes < PASSES:
                     r.start(kit, base, tok)
                     continue
                 going.remove(r)
+                if not r.complete():
+                    raise SystemExit(f"{r.name}: stopped at {r.answered():,} answers, not merged")
                 ok = merge(r.dir, persistent(OUT / r.name / "results.jsonl.gz"))
                 print(f"{r.name}: done, {ok:,} ok rows, ${r.spent():.2f}", flush=True)
             while todo and len(going) < at_once:
@@ -231,7 +285,8 @@ def main() -> None:
     a = ap.parse_args()
     check_prices(a.models)
     work = persistent(a.work)
-    runs = [Run(n, work, a.shards) for n in a.models]
+    per_row = row_tokens(work)
+    runs = [Run(n, work, a.shards, per_row) for n in a.models]
     if a.plan:
         total = 0.0
         for r in runs:
@@ -245,6 +300,13 @@ def main() -> None:
         return
     if (tok := key()) is None:
         raise SystemExit(f"set OPENROUTER_API_KEY, or put it in {KEYS}")
+    for r in runs:
+        r.spent()
+    need, left = a.budget - sum(r.spent() for r in runs), key_left(tok)
+    if left is not None:
+        print(f"the key has ${left:.2f} left; the budget allows ${need:.2f} more", flush=True)
+        if left <= 0:
+            raise SystemExit("the key's own limit is used up: raise it at openrouter.ai")
     work.mkdir(parents=True, exist_ok=True)
     base = base_shards(work)
     if a.smoke:
