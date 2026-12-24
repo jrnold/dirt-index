@@ -15,7 +15,7 @@ alpha (0.x): any version may change scores and ranks.
   isn't the run the board graded.
 - Several new models score far better on the public suite, which the index uses, than on the
   board's private tests. lg-decision-4B is 2nd on the index and 170th of the 273 on the private
-  Full score, and six Starlord models answer 63% to 84% of HLE correctly, where the best fitted
+  Full score, and five Starlord models answer 63% to 84% of HLE correctly, where the best fitted
   model answers 43%. The index can't tell capability from training on public questions.
 
 ### Method
