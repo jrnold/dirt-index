@@ -1,0 +1,36 @@
+{
+  "checks_passed": 2,
+  "checks_failed": 4,
+  "cells": 6975,
+  "coverage_90": 91.46953405017922,
+  "observed_band": {
+    "below_0": {
+      "covered": 78.36198179979777,
+      "expected": 82.99263784461152
+    },
+    "97_and_above": {
+      "covered": 68.8622754491018,
+      "expected": 69.62893670096663
+    }
+  },
+  "predicted_band": {
+    "below_0": {
+      "covered": 89.83739837398375,
+      "expected": 89.97086720867209
+    },
+    "97_and_above": {
+      "covered": 83.33333333333334,
+      "expected": 90.04545454545455
+    }
+  },
+  "third": {
+    "bottom": {
+      "covered": 85.91916558018254,
+      "expected": 90.00347674923947
+    },
+    "top": {
+      "covered": 95.62818336162988,
+      "expected": 90.05878607809848
+    }
+  }
+}

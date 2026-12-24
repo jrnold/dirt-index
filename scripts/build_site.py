@@ -20,9 +20,11 @@ capability scale the checks use (same 0 and 50), so their coverage and rank resu
 
 Per model: the index with 90% posterior and resampling intervals, rank intervals, the board's
 private Full score, size, kind and organization, and per benchmark the observed Brier skill,
-% correct, discrimination and miscalibration. Per benchmark: its board area, saturation band,
-share of the information about capability, uniform-guess Brier score, % correct when always
-picking the most common answer, and posterior 5/50/95% Brier skill curves on a theta grid.
+% correct, discrimination and miscalibration. The models are the listing's (scripts/listing.py):
+fitted ones still on the board, and new ones placed on the fit's frozen curves. Per benchmark: its
+board area, saturation band, share of the information about capability, uniform-guess Brier score,
+% correct when always picking the most common answer, and posterior 5/50/95% Brier skill curves on
+a theta grid.
 """
 
 from __future__ import annotations
@@ -34,10 +36,13 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import cast
 
+import listing
 import numpy as np
 import polars as pl
 import xarray as xr
+from fit_new import OUT as FITS_NEW
 from holdout_check import predictive
+from huggingface_hub import hf_hub_download
 from scipy.special import expit, logit
 from scipy.stats import norm, spearmanr
 from scipy.stats import t as student_t
@@ -51,7 +56,6 @@ from dirt.paths import (
     CHECKS,
     FITS,
     KIT_SPEC,
-    RUNS,
     SITE,
     UNIFORM,
     persistent,
@@ -171,6 +175,9 @@ def domain_fit(path: Path | None, models: list[str]) -> dict[str, object] | None
         return None
     dom = pl.read_parquet(path)
     mod = pl.read_parquet(str(path).replace(".parquet", "_models.parquet"))
+    if (more := FITS_NEW / "domain_fit_models.parquet").exists():
+        mod = pl.concat([mod, pl.read_parquet(more)], how="vertical_relaxed")
+    mod = mod.filter(pl.col("model_id").is_in(models))
     pos = {m: i for i, m in enumerate(models)}
     per: dict[str, list[list[float | int]]] = {}
     for r in mod.iter_rows(named=True):
@@ -240,8 +247,9 @@ def write_release(  # noqa: PLR0915
     out: Path,
     *,
     c: pl.DataFrame,
+    c_fit: pl.DataFrame,
     p: dict[str, np.ndarray],
-    models: list[str],
+    listed: listing.Listing,
     benches: list[str],
     rows: list[dict[str, object]],
     bmeta: dict[str, dict[str, object]],
@@ -260,7 +268,7 @@ def write_release(  # noqa: PLR0915
     0 to 2 scale.
     """
     out.mkdir(parents=True, exist_ok=True)
-    runs = {r["model_id"]: r for r in pl.read_csv(RUNS).iter_rows(named=True)}
+    runs, models = listed.runs, listed.models
     n_cells = dict(c.group_by("model_id").len().iter_rows())
     th = p["theta"]
     s_post = summaries["posterior"]
@@ -296,6 +304,7 @@ def write_release(  # noqa: PLR0915
         rec |= {
             "n_benchmarks": int(n_cells[m]),
             "is_anchor": bool(r["ref"]),
+            "in_fit": m not in listed.new,
             "board_rank": bm.get("rank"),
             "board_full_score": bm.get("full_score"),
             "board_public_score": bm.get("public_score"),
@@ -325,7 +334,12 @@ def write_release(  # noqa: PLR0915
                 u["index"] = float(x.mean())
             u[f"index_lo90{suffix}"] = None if x is None else float(np.percentile(x, 5))
             u[f"index_hi90{suffix}"] = None if x is None else float(np.percentile(x, 95))
-        u |= {"n_benchmarks": len(benches), "is_anchor": False, "run_source": "none"}
+        u |= {
+            "n_benchmarks": len(benches),
+            "is_anchor": False,
+            "in_fit": False,
+            "run_source": "none",
+        }
         recs.append(u)
     pl.DataFrame(recs, infer_schema_length=None).with_columns(
         is_pseudo_model=pl.col("model_id").is_in([ps["id"] for ps in pseudos])
@@ -357,7 +371,8 @@ def write_release(  # noqa: PLR0915
         cb = c.filter(b=k)
         area = board.AREA_EXTRA.get(nm) or area_of.get(board.AREA_NAME.get(nm, nm))
         cref = p["Cref_bs"][:, k]
-        cpri, cbase = cb["c_pri"].to_numpy(), cb["c_base_pri"].to_numpy()
+        cf = c_fit.filter(b=k)
+        cpri, cbase = cf["c_pri"].to_numpy(), cf["c_base_pri"].to_numpy()
         brecs.append(
             {
                 "benchmark_id": b,
@@ -439,17 +454,32 @@ def main() -> None:  # noqa: PLR0915
     ap.add_argument("--boot", type=Path, default=BOOT / "family.nc")
     ap.add_argument("--boot-area", type=Path, default=BOOT / "area.nc")
     ap.add_argument("--domain-fit", type=Path, default=CHECKS / "domain_fit.parquet")
+    ap.add_argument("--board-revision", default=board.LEADERBOARD_REVISION)
+    ap.add_argument("--board-date", default=board.LEADERBOARD_DATE, help="shown on the page")
     ap.add_argument("--built", required=True, help="build date shown on the page")
     ap.add_argument("--out", type=Path, default=SITE / "index.html")
     ap.add_argument("--release", type=Path, help="also write the public dataset tables here")
     a = ap.parse_args()
-    c = model.load()
-    models = sorted(c["model_id"].unique())
-    benches = sorted(c["benchmark_id"].unique())
-    names = dict(pl.read_csv(RUNS).select("model_id", "di_model").unique().iter_rows())
-    lb, area_of = board.board()
+    # The fit: its cells and posterior set the curves and everything said about benchmarks' weight.
+    c_fit, p_fit = model.load(), post(a.fit)
+    # The listing: which models are shown, with their cells and capabilities on those curves.
+    listed = listing.load(c_fit, p_fit["theta"])
+    c, models = listed.cells, listed.models
+    p = {**p_fit, "theta": listed.theta}
+    benches = sorted(c_fit["benchmark_id"].unique())
+    names = {m: r["di_model"] for m, r in listed.runs.items()}
+    # Areas come from the snapshot the fit used; sizes, organizations and Full scores from the
+    # listing's.
+    _, area_of = board.board()
+    lb = pl.read_parquet(
+        hf_hub_download(
+            board.LEADERBOARD,
+            "leaderboard.parquet",
+            repo_type="dataset",
+            revision=a.board_revision,
+        )
+    )
     bmeta = {r["model"]: r for r in lb.iter_rows(named=True)}
-    p = post(a.fit)
     th = p["theta"]
     theta = th.mean(0)
 
@@ -489,7 +519,7 @@ def main() -> None:  # noqa: PLR0915
     # 0 by construction: drop the 1e-14 noise of placing the anchors
     i_u = np.round(anchored_at(t_u, t0, th[:, j_ref]), 9)
     # The base-rate model: each benchmark's mean base-rate Brier score, in b order.
-    CB = c.group_by("b").agg(pl.col("c_base_pri").mean()).sort("b")["c_base_pri"].to_numpy()
+    CB = c_fit.group_by("b").agg(pl.col("c_base_pri").mean()).sort("b")["c_base_pri"].to_numpy()
     t_br = theta0_mode(p["c_bs"], p["alpha_bs"], p["tau"], p["Cref_bs"], y=CB / W_MAX)
     i_br = anchored_at(t_br, t0, th[:, j_ref])
     rank = np.argsort(np.argsort(-s_post["v"])) + 1
@@ -499,9 +529,10 @@ def main() -> None:  # noqa: PLR0915
         if path is None or not path.exists():
             return None
         ds = xr.open_dataset(path, engine="h5netcdf")
-        if list(ds["model"].values) != models:
+        if list(ds["model"].values) != listed.fitted:
             raise ValueError(f"{path}: models differ from the fit's")
-        bt, cv, w = ds["theta"].values, ds["curves"].values, ds["weights"].values
+        bt = listed.resampled(ds["theta"].values, str(ds.attrs["group"]))
+        cv, w = ds["curves"].values, ds["weights"].values
         C = p["Cref_bs"][0]
         tb = theta0_mode(cv[:, 0], cv[:, 1], cv[:, 2], C, w=w)
         tbu = theta0_mode(cv[:, 0], cv[:, 1], cv[:, 2], C, w=w, y=U / W_MAX)
@@ -565,6 +596,7 @@ def main() -> None:  # noqa: PLR0915
             "org": bm.get("organization"),
             "base": bm.get("base_model"),
             "ref": j == j_ref,
+            "new": m in listed.new,
         }
         if s_boot is not None:
             row["idx_b"] = [rnd(s_boot["lo"][j]), rnd(s_boot["hi"][j])]
@@ -592,7 +624,7 @@ def main() -> None:  # noqa: PLR0915
         return [np.round(np.percentile(x, v, 0), 1).tolist() for v in (5, 50, 95)]
 
     acc0 = dict(pl.read_parquet(BASE_ACCURACY).iter_rows())
-    info = information(p, c)
+    info = information(p_fit, c_fit)
     # Difficulty on the index scale: the index of the capability at which a benchmark's curve
     # reaches Brier skill 50 (mu = C_b / 4), anchored on every draw, then the median over draws.
     with np.errstate(over="ignore", divide="ignore"):
@@ -614,7 +646,7 @@ def main() -> None:  # noqa: PLR0915
         med = float(np.median(obs)) * 100
         area = board.AREA_EXTRA.get(nm) or area_of.get(board.AREA_NAME.get(nm, nm))
         area_ss.setdefault(board.AREA_LABEL.get(area, "Other"), []).append((info[k], ss))
-        cb = c.filter(b=k)
+        cb = c_fit.filter(b=k)
         bench.append(
             {
                 "name": nm,
@@ -683,8 +715,12 @@ def main() -> None:  # noqa: PLR0915
     beat = beat_chance(p, len(models))
     data = {
         "edition": "0.3",
-        "board_revision": board.LEADERBOARD_REVISION[:8],
-        "board_date": board.LEADERBOARD_DATE,
+        "board_revision": a.board_revision[:8],
+        "board_date": a.board_date,
+        "n_board": lb.height,
+        "n_fit": len(listed.fitted),
+        "n_new": len(listed.new),
+        "n_left": len(set(listed.fitted) - set(models)),
         "versions": {k: version(k) for k in ("pymc", "nutpie")},
         "built": a.built,
         "grid": grid.tolist(),
@@ -737,8 +773,9 @@ def main() -> None:  # noqa: PLR0915
         write_release(
             persistent(a.release),
             c=c,
+            c_fit=c_fit,
             p=p,
-            models=models,
+            listed=listed,
             benches=benches,
             rows=rows,
             bmeta=bmeta,

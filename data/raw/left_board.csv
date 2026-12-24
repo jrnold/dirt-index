@@ -1,0 +1,17 @@
+model_id,di_model
+di__adjudex08bv5,Adjudex-0.8B v5
+di__aleriajudge111,Aleria Judge 1.1.1 (Gemma 4 31B)
+di__knowline31bgen15,KnowLine 31B Gen1.5
+di__knowline9bgen1,KnowLine 9B Gen1
+di__onejev16g31b,OneJev1.6g-31B
+di__piccolo4b,Piccolo 4B
+di__pkukclmeteor08b,PKU-KCL-Meteor-0.8B
+di__pkukclmeteor2b,PKU-KCL-Meteor-2B
+di__reax13,REAX 1.3
+di__saif08blightningv03,Saif 0.8B Lightning v0.3
+di__saif4bv2,Saif 4B v2
+di__sieve31bv3,Sieve 31B v3
+di__vela3fast,"vLLM-SR vela3-fast (Vela 3.0, 0.4B)"
+di__verdin4bv11,Verdin-4B v1.1
+di__wemmjev27b,WeMM-JEV-27B
+empiriolabsai__aplomb-1,Aplomb 1

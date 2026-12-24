@@ -3,6 +3,55 @@
 Changes to the DIRT Index: the benchmarks, the method, and so the scores and ranks. Versions are
 alpha (0.x): any version may change scores and ranks.
 
+## 0.5 (unreleased)
+
+### Models
+
+- The index lists 273 models (was 184). 105 joined the Decision Index board after 0.4 and have a
+  public run file that matches the board's scores (`data/raw/runs_new.csv`); the page marks them
+  "new". 16 of 0.4's models have left the board and are no longer listed
+  (`data/raw/left_board.csv`). The board snapshot is now revision `c6b3e4ab` (2026-12-21).
+- LP-Decision-4B is left out: its public file scores 88% on GSM8K and the board has 73%, so it
+  isn't the run the board graded.
+- Several new models score far better on the public suite, which the index uses, than on the
+  board's private tests. lg-decision-4B is 2nd on the index and 170th of the 273 on the private
+  Full score, and six Starlord models answer 63% to 84% of HLE correctly, where the best fitted
+  model answers 43%. The index can't tell capability from training on public questions.
+
+### Method
+
+- The benchmark curves are frozen at the 0.4 fit (184 models, the 16 that left included). A new
+  model gets a capability from its own scores on those curves, one draw per posterior draw, with
+  the fit's likelihood and a N(0, 1) prior (`scripts/fit_new.py`). So no fitted model's index
+  changed; only ranks did. Jev 1.14 is still the reference at 50.
+- New models are scored on exactly the questions the 0.4 cells use, whatever they answered.
+- Spearman with the board's private Full score is 93.2% over the 273 models (94.4% over 0.4's 184).
+
+### Method checks
+
+- Fitted models put through the new scoring path reproduce their 0.4 cells to 2e-14, and placed on
+  the frozen curves they land within 0.0074 of their fitted capability (median posterior SD 0.10),
+  with a median ratio of posterior SDs of 1.01.
+- About 0.14% of 0.4's resampling refits sit in a worse local mode for some model. The new models'
+  resampling intervals use the best mode.
+
+- 90% intervals for single scores cover 86% for the bottom third of models by capability and 96%
+  for the top third (leave-one-out, on the 0.4 fit), because each benchmark has one noise term for
+  all models. Undercoverage at very low and very high scores is mostly an effect of grouping scores
+  by their outcome (JRN-692, `docs/notes/2026-12-23-coverage-by-band.md`).
+
+### Dataset
+
+- `models` gains `in_fit`: whether the model helped set the curves. `cells` has 10,354 rows,
+  `index_draws` 1,375,000 and `capability_draws` 1,100,000. The benchmark tables' curve columns are
+  unchanged; `n_models` and `median_brier_skill` cover the listed models.
+
+### Code
+
+- Stages `runs-new`, `cells-new` and `fit-new`; the `fit` stage is frozen. `scripts/listing.py`
+  decides which models are listed.
+- `scripts/run_new_local_models.py` runs hosted models on OpenRouter under a spending cap.
+
 ## 0.4 (2026-12-15)
 
 ### Benchmarks

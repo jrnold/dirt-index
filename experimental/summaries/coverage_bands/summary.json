@@ -1,0 +1,76 @@
+{
+  "name": "coverage_bands",
+  "title": "Interval coverage by score band",
+  "issue": "JRN-692",
+  "passed": false,
+  "checks": {
+    "data inputs changed since the outputs were made": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "cells with Pareto k above 0.7": {
+      "value": 0.0,
+      "rule": "== 0",
+      "passed": true
+    },
+    "Observed Brier skill: groups below the expected range (90%)": {
+      "value": 1.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "Predicted Brier skill: groups below the expected range (90%)": {
+      "value": 2.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "Third of models by capability: groups below the expected range (90%)": {
+      "value": 1.0,
+      "rule": "== 0",
+      "passed": false
+    },
+    "benchmarks below the expected range (90%)": {
+      "value": 1.0,
+      "rule": "== 0",
+      "passed": false
+    }
+  },
+  "metrics": {
+    "cells": 6975,
+    "coverage_90": 91.46953405017922,
+    "observed_band": {
+      "below_0": {
+        "covered": 78.36198179979777,
+        "expected": 82.99263784461152
+      },
+      "97_and_above": {
+        "covered": 68.8622754491018,
+        "expected": 69.62893670096663
+      }
+    },
+    "predicted_band": {
+      "below_0": {
+        "covered": 89.83739837398375,
+        "expected": 89.97086720867209
+      },
+      "97_and_above": {
+        "covered": 83.33333333333334,
+        "expected": 90.04545454545455
+      }
+    },
+    "third": {
+      "bottom": {
+        "covered": 85.91916558018254,
+        "expected": 90.00347674923947
+      },
+      "top": {
+        "covered": 95.62818336162988,
+        "expected": 90.05878607809848
+      }
+    }
+  },
+  "inputs": {
+    "data/experimental/coverage_bands/cells.parquet": "39825f6de0503ed695f6133979d48a5c.dir (data/experimental/coverage_bands)",
+    "data/experimental/coverage_bands/coverage.parquet": "39825f6de0503ed695f6133979d48a5c.dir (data/experimental/coverage_bands)"
+  }
+}

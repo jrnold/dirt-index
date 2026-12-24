@@ -1,6 +1,6 @@
 [project]
 name = "dirt-index"
-version = "0.4.0"
+version = "0.5.0"
 description = "DIRT Index (Decision IRT Index): one latent capability per decision model, estimated from Brier scores"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
