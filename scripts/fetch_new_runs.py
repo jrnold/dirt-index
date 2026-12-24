@@ -4,7 +4,8 @@
 
 Reads data/raw/runs_new.csv (the columns of runs.csv) and writes data/runs_new/<model_id>/. These
 models are not in the fit: scripts/score_new.py scores them and scripts/fit_new.py places them on
-the fitted benchmark curves. Never distributed.
+the fitted benchmark curves. Rows with source "local" are our own paid runs, already in
+data/local_runs_new/ (scripts/run_new_local_models.py), and aren't downloaded. Never distributed.
 """
 
 from __future__ import annotations
@@ -20,10 +21,13 @@ from dirt.paths import persistent
 
 RUNS_NEW = Path("data/raw/runs_new.csv")
 RUNS_NEW_DIR = Path("data/runs_new")
+LOCAL_RUNS_NEW = Path("data/local_runs_new")
 
 
 def new_results_file(row: dict[str, str]) -> Path:
     """Where a new model's results file goes."""
+    if row["source"] == "local":
+        return LOCAL_RUNS_NEW / row["local_name"] / "results.jsonl.gz"
     return RUNS_NEW_DIR / row["model_id"] / Path(row["results_file"]).name
 
 
@@ -44,7 +48,7 @@ def fetch(row: dict[str, str]) -> str:
 def main() -> None:
     """Download every run in the list."""
     persistent(RUNS_NEW_DIR).mkdir(parents=True, exist_ok=True)
-    rows = list(pl.read_csv(RUNS_NEW).iter_rows(named=True))
+    rows = list(pl.read_csv(RUNS_NEW).filter(source="hf").iter_rows(named=True))
     with ThreadPoolExecutor(6) as ex:
         for line in ex.map(fetch, rows):
             print(line, flush=True)

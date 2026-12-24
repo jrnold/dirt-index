@@ -66,7 +66,8 @@ def rejected(model: str, row: dict[str, Any]) -> bool:
     and question names of 1 to 64 plain characters. Rows are never altered to fit, only left out.
     """
     return model.startswith("google/") and (
-        str(row["state"]) == "" or not all(re.fullmatch(r"[\w-]{1,64}", k) for k in row["questions"])
+        str(row["state"]) == ""
+        or not all(re.fullmatch(r"[\w-]{1,64}", k) for k in row["questions"])
     )
 
 
