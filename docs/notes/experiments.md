@@ -18,3 +18,10 @@
 - Estimate for the rest, from Jev 1.14's tokens on each row left: Jev 1.16 $4.18, GPT-6 Luna $14.24,
   Gemini $20.21, Microsoft $8.49 and Liquid $8.49 in all, $55.61 with what is spent. Solar
   doesn't fit.
+- Second session, 10:33 to 11:18 PST (the key's limit was raised): Jev 1.16 finished, 140,620
+  answers, $4.07. GPT-6 Luna stopped at 113,607 ($12.19) because the kit, on resuming, retries
+  failures first and gives up after five in a row, and refusals fail every time. Gemini reached
+  32,920 ($7.28). The runner now sends only open rows and never repeats a final failure.
+- GPT-6 Luna answers some questions with "refusal" (158 so far, 0.1%). Google's API rejects rows
+  whose state is an empty string (Humicroedit, iSarcasmEval, GPQA Diamond: 3,226 rows) and 7
+  BFCL-tool-selection rows with long question names. Both are left unanswered, not altered.

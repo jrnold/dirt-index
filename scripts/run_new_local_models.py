@@ -23,11 +23,13 @@ import argparse
 import gzip
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from run_local_models import N_BASE, base_shards, merge
 
@@ -50,8 +52,22 @@ MODELS = {
 }
 PASSES = 3
 REFUSED = ("401 Unauthorized", "402 Payment", "403 Forbidden")
+# Failures that sending the row again won't change: an answer the kit can't read, which is what a
+# model's refusal looks like, or a request the provider rejects.
+FINAL = ("Type mismatch", "400 Bad Request")
 MAX_REFUSED = 100  # refusals in one session before everything stops
 MAX_FAILED = 0.05  # share of rows that may end without an answer in a merged run
+
+
+def rejected(model: str, row: dict[str, Any]) -> bool:
+    """Whether the provider can't take a row as the suite has it.
+
+    Google's API needs a state that isn't "" (Humicroedit, iSarcasmEval and GPQA Diamond have none)
+    and question names of 1 to 64 plain characters. Rows are never altered to fit, only left out.
+    """
+    return model.startswith("google/") and (
+        str(row["state"]) == "" or not all(re.fullmatch(r"[\w-]{1,64}", k) for k in row["questions"])
+    )
 
 
 @dataclass
@@ -63,8 +79,8 @@ class Meter:
     tokens: int = 0
     cost: float = 0.0  # dollars, as OpenRouter reports them
     done: set[str] = field(default_factory=set)
-    seen: set[str] = field(default_factory=set)
     refused: int = 0
+    final: set[str] = field(default_factory=set)
 
     def read(self) -> int:
         """Tokens so far."""
@@ -79,9 +95,10 @@ class Meter:
                     u = (r.get("response") or {}).get("usage") or {}
                     self.tokens += int(u.get("input_tokens") or u.get("prompt_tokens") or 0)
                     self.cost += float(u.get("cost") or 0)
-                    self.seen.add(r["run_id"])
                     if r["status"] == "error":
                         self.refused += any(x in str(r.get("error")) for x in REFUSED)
+                        if any(x in str(r.get("error")) for x in FINAL):
+                            self.final.add(r["run_id"])
                     else:
                         self.done.add(r["run_id"])
         return self.tokens
@@ -164,14 +181,17 @@ class Run:
         """Rows with a final status."""
         return sum(len(m.done) for m in self.meters)
 
+    def open_rows(self) -> int:
+        """Rows without an answer or a failure that would only repeat."""
+        return ROWS - sum(len(m.done | m.final) for m in self.meters)
+
     def refused(self) -> int:
         """Requests the API turned away for the key or its credit."""
         return sum(m.refused for m in self.meters)
 
     def complete(self) -> bool:
-        """Whether every row was tried and nearly all were answered."""
-        tried = sum(len(m.seen) for m in self.meters)
-        return tried == ROWS and self.answered() >= (1 - MAX_FAILED) * ROWS
+        """Whether no row is open and nearly all were answered."""
+        return self.open_rows() == 0 and self.answered() >= (1 - MAX_FAILED) * ROWS
 
     def worst_left(self) -> float:
         """Worst-case dollars still to spend: the rows left, at Jev 1.14's tokens for each.
@@ -191,14 +211,27 @@ class Run:
         self.passes += 1
         self.procs = []
         for s in range(self.n):
-            rows = self.work / f"{self.name}-rows{s}.jsonl.gz"
-            if not rows.exists():
-                part = rows.with_name(rows.name + ".part")
-                with gzip.open(part, "wt") as o:
-                    for k in range(s, N_BASE, self.n):
-                        with gzip.open(base[k], "rt") as f:
-                            o.writelines(f)
-                part.rename(rows)
+            rows, m = self.work / f"{self.name}-rows{s}.jsonl.gz", self.meters[s]
+            m.read()
+            # Only the rows still open: the kit gives up when the first five it tries fail, which
+            # is what happens when it starts with a model's refusals.
+            settled, left = m.done | m.final, 0
+            part = rows.with_name(rows.name + ".part")
+            with gzip.open(part, "wt", compresslevel=1) as o:
+                for k in range(s, N_BASE, self.n):
+                    with gzip.open(base[k], "rt") as f:
+                        for line in f:
+                            row = json.loads(line)
+                            if (i := row["_evaluation"]["run_id"]) in settled:
+                                continue
+                            if rejected(self.model, row):
+                                m.final.add(i)
+                                continue
+                            o.write(line)
+                            left += 1
+            part.rename(rows)
+            if left == 0:
+                continue
             cmd = [str(kit / ".venv/bin/python"), "-m", "decision_index", "run"]
             cmd += ["--engine", "http", "--option", f"base_url={BASE}"]
             cmd += ["--option", f"model={self.model}", "--edition", "0.3"]
@@ -230,9 +263,9 @@ def drive(
     runs: list[Run], budget: float, *, at_once: int, kit: Path, base: list[Path], tok: str
 ) -> None:
     """Run the models in order, at most at_once together, inside the budget."""
-    todo, going = [r for r in runs if r.answered() < ROWS or not r.spent()], []
     for r in runs:
         r.spent()
+    todo, going = [r for r in runs if not (OUT / r.name / "results.jsonl.gz").exists()], []
     shown, before = 0.0, sum(r.refused() for r in runs)
     try:
         while todo or going:
@@ -243,7 +276,7 @@ def drive(
             if sum(r.refused() for r in runs) - before > MAX_REFUSED:
                 raise SystemExit(f"the API is refusing requests; key has {key_left(tok)} left")
             for r in [r for r in going if not r.running()]:
-                if r.answered() < ROWS and r.passes < PASSES:
+                if r.open_rows() and r.passes < PASSES:
                     r.start(kit, base, tok)
                     continue
                 going.remove(r)
