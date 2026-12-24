@@ -56,6 +56,15 @@ def _init(kept: pl.DataFrame, kept_custom: pl.DataFrame) -> None:
     _W["kept"], _W["kept_custom"] = kept, kept_custom
 
 
+def answered_sizes(items: pl.DataFrame, resp: pl.DataFrame) -> pl.DataFrame:
+    """A benchmark's questions, less the option counts the model answered no question of.
+
+    score_benchmark scores each option count on its own and can't take one without answers.
+    """
+    got = items.join(resp.select("item_id"), on="item_id", how="semi")["n_options"].unique()
+    return items.filter(pl.col("n_options").is_in(got.to_list()))
+
+
 def score_model(job: tuple[str, str]) -> pl.DataFrame:
     """One model's cells, in build_cells.py's columns."""
     path, model_id = Path(job[0]), job[1]
@@ -70,7 +79,7 @@ def score_model(job: tuple[str, str]) -> pl.DataFrame:
     resp = resp.join(items.select("item_id", "benchmark_id"), on="item_id")
     # Recalibration maps are fitted on every answer, as in score.py; the questions are cut after.
     scored = [
-        score_benchmark(items.filter(benchmark_id=b), r.drop("benchmark_id"))
+        score_benchmark(answered_sizes(items.filter(benchmark_id=b), r), r.drop("benchmark_id"))
         for (b,), r in resp.sort("benchmark_id").group_by("benchmark_id", maintain_order=True)
     ]
     parts = []

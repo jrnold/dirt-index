@@ -35,7 +35,7 @@ fit_checks:
   seed: 0
 site:
   anchor: di__jev1140
-  built: "2026-12-23"
+  built: "2026-12-24"
   # the board snapshot the listing uses (sizes, organizations, Full scores, who is still on it)
   board_revision: c6b3e4abc7b1ef119bf9dffcf88d66f564d17f19
   board_date: "2026-12-21"

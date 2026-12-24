@@ -25,3 +25,15 @@
 - GPT-6 Luna answers some questions with "refusal" (158 so far, 0.1%). Google's API rejects rows
   whose state is an empty string (Humicroedit, iSarcasmEval, GPQA Diamond: 3,226 rows) and 7
   BFCL-tool-selection rows with long question names. Both are left unanswered, not altered.
+- Third session, 11:21 to 13:01 PST: GPT-6 Luna finished with 140,435 answers ($14.13; 185
+  refusals) and Gemini with 135,819 ($12.90; 2,310 rows sent and rejected, the rest of its missing
+  rows never sent). Stopped with HTTP 402 when the OpenRouter account ran out of credit ($50 bought,
+  shared with other keys), not at the key's limit. Kept 116,858 answers from Microsoft ($5.42) and
+  85,452 from Liquid ($4.16). $40.68 spent in all. Three Microsoft rows are too large for its API
+  (HTTP 413), which now counts as final.
+- Correction: Google was seen to reject only empty states and names over 64 characters. The runner
+  also held back all 1,565 ACOS rows because their question names contain `#`; they were never sent.
+  The filter is fixed, and they go to Gemini in the next session. Of iSarcasmEval's 4,600 rows only
+  400 have an empty state, so Gemini keeps a score there.
+- Estimate for the rest: Microsoft $6.03 and Liquid $5.31 in all, so about $1.76 more. Solar
+  ($10.11) now fits under the $58 cap too.

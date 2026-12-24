@@ -23,7 +23,6 @@ import argparse
 import gzip
 import json
 import os
-import re
 import subprocess
 import time
 import urllib.request
@@ -54,7 +53,7 @@ PASSES = 3
 REFUSED = ("401 Unauthorized", "402 Payment", "403 Forbidden")
 # Failures that sending the row again won't change: an answer the kit can't read, which is what a
 # model's refusal looks like, or a request the provider rejects.
-FINAL = ("Type mismatch", "400 Bad Request")
+FINAL = ("Type mismatch", "400 Bad Request", "413 Payload Too Large")
 MAX_REFUSED = 100  # refusals in one session before everything stops
 MAX_FAILED = 0.05  # share of rows that may end without an answer in a merged run
 
@@ -62,12 +61,12 @@ MAX_FAILED = 0.05  # share of rows that may end without an answer in a merged ru
 def rejected(model: str, row: dict[str, Any]) -> bool:
     """Whether the provider can't take a row as the suite has it.
 
-    Google's API needs a state that isn't "" (Humicroedit, iSarcasmEval and GPQA Diamond have none)
-    and question names of 1 to 64 plain characters. Rows are never altered to fit, only left out.
+    Google's API needs a state that isn't "" (all of Humicroedit and GPQA Diamond and part of
+    iSarcasmEval have none) and question names of at most 64 characters. Rows are never altered to
+    fit, only left out. Only what the API was seen to reject belongs here.
     """
     return model.startswith("google/") and (
-        str(row["state"]) == ""
-        or not all(re.fullmatch(r"[\w-]{1,64}", k) for k in row["questions"])
+        str(row["state"]) == "" or any(len(k) > 64 for k in row["questions"])
     )
 
 
@@ -266,7 +265,9 @@ def drive(
     """Run the models in order, at most at_once together, inside the budget."""
     for r in runs:
         r.spent()
-    todo, going = [r for r in runs if not (OUT / r.name / "results.jsonl.gz").exists()], []
+    # A merged run goes again only for rows still open, such as ones once left out by mistake.
+    merged = {r.name for r in runs if (OUT / r.name / "results.jsonl.gz").exists()}
+    todo, going = [r for r in runs if r.name not in merged or r.open_rows()], []
     shown, before = 0.0, sum(r.refused() for r in runs)
     try:
         while todo or going:

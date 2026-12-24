@@ -13,7 +13,7 @@ Results: <https://jrnold.github.io/dirt-index/>
 
 The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from Brier scores on the
 [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (38
-benchmarks, 289 models): every benchmark the kit's own index uses, with PhishNChips split into its
+benchmarks, 292 models): every benchmark the kit's own index uses, with PhishNChips split into its
 choice and yes/no questions. The benchmarks the kit's index leaves out are left out here too (see
 `EXCLUDED_BENCHMARKS` in `src/dirt/board.py`; RouterBench is never scored). BRIGHT, ToolRet,
 ChessBench and Habermas, which the kit scores with its own scorers, get Brier scores built for

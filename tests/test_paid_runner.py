@@ -59,4 +59,5 @@ def test_google_rejects_empty_text_and_long_names_only() -> None:
     assert runner.rejected("google/gemini-decision-2", {"state": "", "questions": ok})
     assert runner.rejected("google/gemini-decision-2", {"state": "x", "questions": long})
     assert not runner.rejected("google/gemini-decision-2", {"state": {}, "questions": ok})
+    assert not runner.rejected("google/gemini-decision-2", {"state": "x", "questions": {"A#B": {}}})
     assert not runner.rejected("typesafe/jev-1.16", {"state": "", "questions": long})

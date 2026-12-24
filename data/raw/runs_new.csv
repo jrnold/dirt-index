@@ -104,3 +104,6 @@ yunqu__mentat-Spice-4B,mentat-Spice-4B,hf,yunqu/mentat-Spice-4B-decision-index-r
 zils-ai__z3-flash-weekly-2026-w51,z3-flash weekly (2026-w51),hf,zils-ai/z3-flash-w51-decision-index,7bd2c9fc880420b475934c004bb0c7fee0d5bc3e,runs/z3-flash-weekly-2026-w51/results.jsonl.gz,"",runs/z3-flash-weekly-2026-w51,apache-2.0,false
 zils-ai__z3-lite-weekly-2026-w51,z3-lite weekly (2026-w51),hf,zils-ai/z3-lite-w51-decision-index,5f853484e315e7824fde7e4600d8cc373c1b7ff0,runs/z3-lite-weekly-2026-w51/results.jsonl.gz,"",runs/z3-lite-weekly-2026-w51,apache-2.0,false
 zils-ai__z3-mini-weekly-2026-w51,z3-mini weekly (2026-w51),hf,zils-ai/z3-mini-w51-decision-index,d0ad2ffd60b2196de44820dd8100fa109d994dc9,runs/z3-mini-weekly-2026-w51/results.jsonl.gz,"",runs/z3-mini-weekly-2026-w51,apache-2.0,false
+di__jev116,Jev 1.16,local,,,,jev116,runs/jev116,,false
+di__gpt6lunadec,GPT-6 Luna Decisions,local,,,,gpt6lunadec,runs/gpt6lunadec,,false
+di__geminidec2,Gemini Decision 2,local,,,,geminidec2,runs/geminidec2,,false

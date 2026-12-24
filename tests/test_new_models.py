@@ -13,6 +13,7 @@ from scipy.stats import kstest
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 from build_site import full_ranks  # ty: ignore[import-not-found]
 from fit_new import draw, logpost, place_model  # ty: ignore[import-not-found]
+from score_new import answered_sizes  # ty: ignore[import-not-found]
 
 from dirt.model import W_MAX
 
@@ -98,3 +99,9 @@ def test_rank_gap_counts_places_above_the_full_score_rank() -> None:
     # ranks by Full score: 4, 1, 2 (tied), 2 (tied), none
     got = full_ranks([1, 2, 3, 4, 5], [10.0, 90.0, 50.0, 50.0, None])
     assert got == [(4, 3), (1, -1), (2, -1), (2, -2), (None, None)]
+
+
+def test_option_counts_without_answers_are_left_out() -> None:
+    items = pl.DataFrame({"item_id": ["a", "b", "c"], "n_options": [2, 2, 5]})
+    got = answered_sizes(items, pl.DataFrame({"item_id": ["a"]}))
+    assert got["item_id"].to_list() == ["a", "b"]

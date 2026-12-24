@@ -68,6 +68,7 @@ from dirt.paths import (
 UNIFORM_ID = "uniform_guess"
 BASE_RATE_ID = "base_rate_model"
 GAP_BADGE = 50  # places higher than by Full score; under 2% of the fitted models reach it
+OFF_BOARD = Path("data/raw/off_board.csv")
 N_DRAWS = 400  # posterior draws of the index shipped for the comparison tab
 
 
@@ -316,7 +317,7 @@ def write_release(  # noqa: PLR0915
             "n_benchmarks": int(n_cells[m]),
             "is_anchor": bool(r["ref"]),
             "in_fit": m not in listed.new,
-            "on_board": m not in listed.left,
+            "on_board": bool(r["on_board"]),
             "board_rank": bm.get("rank"),
             "board_full_score": bm.get("full_score"),
             "full_score_rank": r["full_rank"],
@@ -501,6 +502,11 @@ def main() -> None:  # noqa: PLR0915
         for r in board.board()[0].iter_rows(named=True)
         if r["model"] in gone
     }
+    on_board = set(lb["model"])
+    # Models we ran that the board has never listed: only who makes them, and no scores.
+    for r in pl.read_csv(OFF_BOARD).iter_rows(named=True):
+        if r["model_id"] in names and names[r["model_id"]] not in bmeta:
+            bmeta[names[r["model_id"]]] = {k: r[k] for k in ("organization", "kind")}
     th = p["theta"]
     theta = th.mean(0)
 
@@ -619,6 +625,8 @@ def main() -> None:  # noqa: PLR0915
             "ref": j == j_ref,
             "new": m in listed.new,
             "left": m in listed.left,
+            "on_board": name in on_board and m not in listed.left,
+            "own": listed.runs[m]["source"] == "local",
         }
         if s_boot is not None:
             row["idx_b"] = [rnd(s_boot["lo"][j]), rnd(s_boot["hi"][j])]
