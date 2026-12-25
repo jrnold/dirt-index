@@ -7,10 +7,13 @@ The DIRT Index (Decision IRT Index): code, pipeline and page. See `README.md` fo
 - Never write fits, draws or other results to `/tmp`, `$TMPDIR` or a session scratchpad; scripts
   check their outputs with `dirt.paths.persistent`.
 - Never commit or publish question text, answer keys or model run files: `data/suite/`,
-  `data/runs/`, `data/local_runs/`, `data/scores/` and `data/scores_custom/` stay local (and in
+  `data/runs/`, `data/runs_new/`, `data/local_runs/`, `data/local_runs_new/`, `data/scores/` and `data/scores_custom/` stay local (and in
   Jeff's private remote).
   Only per-cell aggregates and metadata are in git.
-- `local-runs` is frozen: it calls paid APIs. Never unfreeze or run it without Jeff asking.
+- `local-runs` is frozen: it calls paid APIs. Never unfreeze or run it without Jeff asking. The same
+  goes for `scripts/run_new_local_models.py`.
+- `fit` is frozen: the benchmark curves stay at the 0.4 fit, with Jev 1.14 at 50, and new models are
+  placed on them (README, "Models added after the fit"). Don't refit without Jeff asking.
 - Experimental models (not part of the index or the page) live in `src/dirt_experimental`,
   with their own pipeline, `experimental/dvc.yaml`, and outputs in `data/experimental/`. The main
   build never runs them. Run them from `experimental/` with `dvc repro --downstream lock`, or

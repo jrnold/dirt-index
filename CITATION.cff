@@ -15,9 +15,9 @@ keywords:
   - benchmarks
 abstract: >-
   The Decision IRT (item response theory) Index: one latent capability per decision model,
-  estimated from Brier scores on the Jev Decision Index 0.3 public suite (38 benchmarks, 184
+  estimated from Brier scores on the Jev Decision Index 0.3 public suite (38 benchmarks, 295
   models), with 90% posterior and benchmark-resampling intervals for scores and ranks. Alpha
-  version 0.4.
+  version 0.5.
 references:
   - type: software
     title: "Decision Index"

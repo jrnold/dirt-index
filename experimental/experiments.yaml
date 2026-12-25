@@ -94,3 +94,15 @@ investigations:
     code: src/dirt_experimental/ceiling.py
     stages: "`ceiling-fit@*`, `ceiling-compare`"
     outputs: data/experimental/ceiling/
+  coverage_bands:
+    issue: JRN-692
+    question: Do the index's prediction intervals undercover at very low and very high scores?
+    status: done
+    verdict: >-
+      Mostly an artifact of banding cells by their outcome: a correct model would show nearly the
+      same. The real failure is by capability: 90% intervals cover 86% for the bottom third of
+      models and 96% for the top third. That supports a noise multiplier per model (JRN-693).
+    note: docs/notes/2026-12-23-coverage-by-band.md
+    code: src/dirt_experimental/coverage_bands.py
+    stages: "`coverage-bands`"
+    outputs: data/experimental/coverage_bands/

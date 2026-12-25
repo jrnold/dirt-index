@@ -6,7 +6,7 @@ stages:
     deps:
     - path: uv.lock
       hash: md5
-      md5: 204c8bfd23d844a4cd84fcf28253941a
+      md5: faac9d7b944725ca92ca007f2f091c7b
       size: 375538
     outs:
     - path: experimental/requirements.lock
@@ -3181,8 +3181,8 @@ stages:
     deps:
     - path: experimental/experiments.yaml
       hash: md5
-      md5: ed741c866b22b3d491912a792bc1b26b
-      size: 4891
+      md5: 7c147a7c1a030726a09e63daba3b3e38
+      size: 5523
     - path: experimental/requirements.lock
       hash: md5
       md5: 54f29c6a38cf2ea0a708485d744d3d33
@@ -3195,6 +3195,10 @@ stages:
       hash: md5
       md5: 5f6c75ab072b82fb2032f55c7cfe54ed
       size: 1925
+    - path: experimental/summaries/coverage_bands/summary.json
+      hash: md5
+      md5: 2592f0e1dde066ed2a23d0aec0717eda
+      size: 1987
     - path: experimental/summaries/custom_benchmarks/summary.json
       hash: md5
       md5: 4d6865afaef2cdde77fa41ab6a64e0f9
@@ -3226,8 +3230,8 @@ stages:
     outs:
     - path: experimental/README.md
       hash: md5
-      md5: c8ba60bb28624b3d943b81b76519a912
-      size: 5251
+      md5: 7ce7dc87f06e6b7269eadaa1a24fe461
+      size: 5920
   scorecard:
     cmd: uv run --frozen --group experimental python -m 
       dirt_experimental.scorecard --frontier 20 --n-boot 1000 --n-sub 30 
@@ -3525,3 +3529,85 @@ stages:
       hash: md5
       md5: 053fa45ab73f5cca7bbc809b2064542d
       size: 4331
+  coverage-bands:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.coverage_bands
+    deps:
+    - path: data/cells
+      hash: md5
+      md5: 3b97952ea07ccd3dc4c767f757511f63.dir
+      size: 312034
+      nfiles: 3
+    - path: data/fits/index.nc
+      hash: md5
+      md5: c25f29bde477758f1b5cbf81ae7cc8d2
+      size: 79336306
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: scripts/fit_checks.py
+      hash: md5
+      md5: 1cb84a48caf72e04e0d06578ca586a04
+      size: 13488
+    - path: src/dirt
+      hash: md5
+      md5: 070ae64ef601ac3503d6df12658600e0.dir
+      size: 83048
+      nfiles: 11
+    - path: src/dirt_experimental/coverage_bands.py
+      hash: md5
+      md5: d8e384f26c6e119a26cbef80ab116850
+      size: 6951
+    outs:
+    - path: data/experimental/coverage_bands
+      hash: md5
+      md5: 39825f6de0503ed695f6133979d48a5c.dir
+      size: 233033
+      nfiles: 2
+  summarize-coverage_bands:
+    cmd: uv run --frozen --group experimental python -m 
+      dirt_experimental.summary run coverage_bands
+    deps:
+    - path: data/experimental/coverage_bands
+      hash: md5
+      md5: 39825f6de0503ed695f6133979d48a5c.dir
+      size: 233033
+      nfiles: 2
+    - path: dvc.lock
+      hash: md5
+      md5: e0f6953d8d101f5bc8e4839f2a334ee9
+      size: 21842
+    - path: experimental/requirements.lock
+      hash: md5
+      md5: 54f29c6a38cf2ea0a708485d744d3d33
+      size: 27526
+    - path: src/dirt_experimental/coverage_bands.py
+      hash: md5
+      md5: d8e384f26c6e119a26cbef80ab116850
+      size: 6951
+    - path: src/dirt_experimental/summaries/__init__.py
+      hash: md5
+      md5: 6c8e5f6a36fb0ef14248c933d90432c7
+      size: 2179
+    - path: src/dirt_experimental/summaries/coverage_bands.py
+      hash: md5
+      md5: a1fe137e9a5f5d1286eb4cd0080c371a
+      size: 3501
+    - path: src/dirt_experimental/summary.py
+      hash: md5
+      md5: b1bcac9405442f4a7fab3c9fe5813a1d
+      size: 18986
+    outs:
+    - path: experimental/summaries/coverage_bands/metrics.json
+      hash: md5
+      md5: 120b794aaef8acfdcca9fdfd7cee8827
+      size: 748
+    - path: experimental/summaries/coverage_bands/summary.json
+      hash: md5
+      md5: 2592f0e1dde066ed2a23d0aec0717eda
+      size: 1987
+    - path: experimental/summaries/coverage_bands/summary.md
+      hash: md5
+      md5: e7269f8aa9dd60ec349293b6b1b20ee6
+      size: 6948

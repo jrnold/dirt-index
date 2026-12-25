@@ -51,22 +51,28 @@ def copy(tmp_path: Path) -> Path:
 def test_bump_then_release(copy: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     v = load(copy)
     monkeypatch.setattr(v.subprocess, "run", lambda *_a, **_k: None)  # no uv lock on a copy
-    v.bump("0.5")
-    assert v.project_version() == "0.5.0"
+    # the repo may be between versions: start from a released one
+    if v.newest_heading()[1] == "unreleased":
+        v.release("2027-01-01")
+    major, minor, _ = v.project_version().split(".")
+    new, later = f"{major}.{int(minor) + 1}", f"{major}.{int(minor) + 2}"
+    v.bump(new)
+    assert v.project_version() == f"{new}.0"
     assert v.problems() == []
-    assert v.newest_heading() == ("0.5", "unreleased")
+    assert v.newest_heading() == (new, "unreleased")
     with pytest.raises(SystemExit, match="unreleased"):
-        v.bump("0.6")
+        v.bump(later)
     v.release("2027-01-02")
-    assert v.newest_heading() == ("0.5", "2027-01-02")
+    assert v.newest_heading() == (new, "2027-01-02")
     with pytest.raises(SystemExit, match="already released"):
         v.release("2027-01-03")
 
 
 def test_drift_is_caught(copy: Path) -> None:
     v = load(copy)
+    now = v.shown(v.project_version())
     card = copy / "release/README.md"
-    card.write_text(card.read_text().replace("Alpha version 0.4,", "Alpha version 0.3,"))
+    card.write_text(card.read_text().replace(f"Alpha version {now},", "Alpha version 0.1,"))
     assert any("release/README.md" in p for p in v.problems())
     with pytest.raises(SystemExit, match="not after"):
-        v.bump("0.4")
+        v.bump(now)

@@ -1,0 +1,6 @@
+model_id,organization,kind
+di__gpt6lunadec,OpenAI,hosted API
+di__geminidec2,Google,hosted API
+di__msdecision11,Microsoft,hosted API
+di__liquidd13ultra,Liquid AI,hosted API
+di__solardecide,Upstage,hosted API

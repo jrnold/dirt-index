@@ -725,6 +725,40 @@ stages:
       - experimental/summaries/ceiling/metrics.json:
           cache: false
 
+  # Leave-one-out interval coverage by score band, against what a correct model would show.
+  coverage-bands:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.coverage_bands
+    deps:
+      - data/cells
+      - data/fits/index.nc
+      - src/dirt
+      - scripts/fit_checks.py
+      - src/dirt_experimental/coverage_bands.py
+      - experimental/requirements.lock
+    outs:
+      - data/experimental/coverage_bands
+
+  summarize-coverage_bands:
+    wdir: ..
+    cmd: uv run --frozen --group experimental python -m dirt_experimental.summary run coverage_bands
+    deps:
+      - data/experimental/coverage_bands
+      - src/dirt_experimental/summary.py
+      - src/dirt_experimental/summaries/__init__.py
+      - src/dirt_experimental/summaries/coverage_bands.py
+      - src/dirt_experimental/coverage_bands.py
+      - dvc.lock  # the staleness check compares with the main pipeline's outputs
+      - experimental/requirements.lock
+    outs:
+      - experimental/summaries/coverage_bands/summary.md:
+          cache: false
+      - experimental/summaries/coverage_bands/summary.json:
+          cache: false
+    metrics:
+      - experimental/summaries/coverage_bands/metrics.json:
+          cache: false
+
   # The register: experimental/README.md, from experiments.yaml and the summaries.
   summaries-readme:
     wdir: ..
@@ -739,6 +773,7 @@ stages:
       - experimental/summaries/kit_exclusions/summary.json
       - experimental/summaries/scorecard/summary.json
       - experimental/summaries/ceiling/summary.json
+      - experimental/summaries/coverage_bands/summary.json
       - src/dirt_experimental/summary.py
       - experimental/requirements.lock
     outs:

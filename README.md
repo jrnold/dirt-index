@@ -8,12 +8,12 @@ Results: <https://jrnold.github.io/dirt-index/>
 
 **Status: active.** Leaderboard updated as models are added.
 
-**Alpha version 0.4, a work in progress:** the method, scores and ranks may change. See
+**Alpha version 0.5, a work in progress:** the method, scores and ranks may change. See
 [CHANGELOG.md](CHANGELOG.md).
 
 The Decision IRT (item response theory) Index: one latent capability per decision model, estimated from Brier scores on the
 [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public suite (38
-benchmarks, 184 models): every benchmark the kit's own index uses, with PhishNChips split into its
+benchmarks, 295 models): every benchmark the kit's own index uses, with PhishNChips split into its
 choice and yes/no questions. The benchmarks the kit's index leaves out are left out here too (see
 `EXCLUDED_BENCHMARKS` in `src/dirt/board.py`; RouterBench is never scored). BRIGHT, ToolRet,
 ChessBench and Habermas, which the kit scores with its own scorers, get Brier scores built for
@@ -34,7 +34,7 @@ The page is `site/index.html`, a single file built from `site/index.template.htm
 | `scripts/` | One entry point per pipeline stage, plus `rebuild_suite.sh`, `upload_release.py` and `version.py` (see "Versions and releases") |
 | `data/raw/` | In git: the pinned run list (`runs.csv`) and the kit's 0.3 recipe |
 | `data/reference/` | In git: the cells as first built in `system1-bench`, which `cells` compares against |
-| `data/suite/`, `data/runs/`, `data/local_runs/`, `data/scores/`, `data/scores_custom/` | Questions, answer keys and run files: built locally, never distributed |
+| `data/suite/`, `data/runs/`, `data/runs_new/`, `data/local_runs/`, `data/local_runs_new/`, `data/scores/`, `data/scores_custom/` | Questions, answer keys and run files: built locally, never distributed |
 | `data/cells/`, `data/fits/`, `data/boot/`, `data/checks/` | Stage outputs, built by `dvc repro` and not distributed |
 | `site/` | The page template and the built page (git) |
 | `dvc.yaml`, `params.yaml` | The pipeline and its settings |
@@ -48,6 +48,16 @@ with a per-benchmark noise SD τ_b that shrinks near both bounds. Capability θ 
 each draw; slopes, intercepts and the pooled noise have the priors given in
 `src/dirt/model.py` and on the page. Brier skill is measured against the uniform guess
 (1/K on every option).
+
+## Models added after the fit
+
+The benchmark curves are frozen at the 0.4 fit of 184 models. To add a model, put its pinned run
+file in `data/raw/runs_new.csv` and run `dvc repro site`: `runs-new` downloads it, `cells-new`
+scores it on the fit's questions, and `fit-new` places it on every posterior draw of the frozen
+curves. Fitted models' scores don't move. A fitted model that leaves the board goes in
+`data/raw/left_board.csv`; it stays listed, with the details the board last had for it. After changing the scoring or
+placement code, run `scripts/score_new.py --check 6` and `scripts/fit_new.py --check`, which put
+fitted models through the same path and fail if they don't match the fit.
 
 ## Run it
 
@@ -103,7 +113,11 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `score` | Score every answer: stated, recalibrated and base-rate Brier scores (7.3 GB peak) | 22 min |
 | `score-custom` | Score BRIGHT, ToolRet, ChessBench and Habermas per query, position or group, every loss family | 5 min |
 | `cells` | Common questions, cells, uniform-guess and most-common-answer references | 2 min |
-| `fit` | NUTS fit of the index model, 4 chains × 1,000 draws after 3,000 tuning steps | 3 min |
+| `runs-new` | Download the public run files of models added after the fit | 5 min |
+| `local-runs-new` | Frozen: the six hosted models we ran after the fit, made by `scripts/run_new_local_models.py` | hours, paid |
+| `cells-new` | Score them on the fit's questions | 12 min |
+| `fit-new` | Place them on the frozen curves | 2 min |
+| `fit` | Frozen: NUTS fit of the index model, 4 chains × 1,000 draws after 3,000 tuning steps | 3 min |
 | `holdout` | The same with 10% of cells held out, and their predictive check | 2 min |
 | `boot@family`, `boot@area` | 500 MAP refits each, with Bayesian bootstrap weights on families or capability areas | 20 min each |
 | `domain-fit` | Does one capability fit each domain? | 4 min |
@@ -142,7 +156,7 @@ pre-push hook checks this, and passes when no remote is configured.
 
 ## Versions and releases
 
-`pyproject.toml` holds the version (`0.4.0`); readers see it as `0.4` in this README, the dataset
+`pyproject.toml` holds the version (such as `0.5.0`); readers see it as `0.5` in this README, the dataset
 card, the page and the newest `CHANGELOG.md` heading. `scripts/version.py` keeps them in step, and
 `tests/test_version.py` fails if they drift.
 

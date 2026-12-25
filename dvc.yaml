@@ -89,7 +89,10 @@ stages:
     outs:
       - data/cells
 
+  # Frozen since 0.5: the benchmark curves stay as fitted on 0.4's 184 models, and later models
+  # are placed on them (fit-new). Unfreezing it changes every score.
   fit:
+    frozen: true
     cmd: >-
       uv run --frozen python scripts/fit.py --out data/fits/index
       --seed ${fit.seed} --draws ${fit.draws} --tune ${fit.tune}
@@ -104,6 +107,63 @@ stages:
       - data/fits/index.nc
       - data/fits/index_summary.parquet
       - data/fits/index_train.npy
+
+  # Models that joined the board after the fit: downloaded, scored on the fit's questions, and
+  # placed on its frozen curves. They never change the curves or a fitted model's capability.
+  runs-new:
+    cmd: uv run --frozen python scripts/fetch_new_runs.py
+    deps:
+      - data/raw/runs_new.csv
+      - scripts/fetch_new_runs.py
+    outs:
+      # Pushed to the private remote as a backup, like data/runs. Never distributed.
+      - data/runs_new
+
+  # Our own later runs, of hosted models on OpenRouter. Frozen: paid and not deterministic.
+  local-runs-new:
+    cmd: uv run --frozen python scripts/run_new_local_models.py --kit ${local.kit} --budget 58
+    frozen: true
+    deps:
+      - scripts/run_new_local_models.py
+      - scripts/run_local_models.py
+    outs:
+      - data/local_runs_new
+
+  cells-new:
+    cmd: uv run --frozen python scripts/score_new.py --workers 4
+    deps:
+      - data/runs_new
+      - data/local_runs_new
+      - data/scores
+      - data/scores_custom
+      - data/cells
+      - data/raw/runs.csv
+      - data/raw/runs_new.csv
+      - src/dirt/scoring
+      - src/dirt/board.py
+      - scripts/score_new.py
+      - scripts/fetch_new_runs.py
+      - scripts/build_cells.py
+      - requirements.lock
+    params:
+      - scoring.toml:
+    outs:
+      - data/cells_new
+
+  fit-new:
+    cmd: uv run --frozen python scripts/fit_new.py --workers 7
+    deps:
+      - data/cells_new
+      - data/cells
+      - data/fits/index.nc
+      - data/boot/family.nc
+      - data/boot/area.nc
+      - src/dirt
+      - scripts/fit_new.py
+      - scripts/domain_fit.py
+      - requirements.lock
+    outs:
+      - data/fits_new
 
   holdout:
     cmd: >-
@@ -225,6 +285,7 @@ stages:
   site:
     cmd: >-
       uv run --frozen python scripts/build_site.py --anchor ${site.anchor} --built ${site.built}
+      --board-revision ${site.board_revision} --board-date ${site.board_date}
       --release data/release
     deps:
       - data/fits/index.nc
@@ -236,10 +297,18 @@ stages:
       - data/checks/coverage.parquet
       - data/checks/fit_checks.json
       - data/cells
+      - data/cells_new
+      - data/fits_new
       - data/raw/runs.csv
+      - data/raw/runs_new.csv
+      - data/raw/left_board.csv
+      - data/raw/off_board.csv
       - data/raw/kit/index-0.3.json
       - src/dirt
       - scripts/build_site.py
+      - scripts/listing.py
+      - scripts/fit_new.py
+      - scripts/fetch_new_runs.py
       - scripts/holdout_check.py
       - site/index.template.html
       - requirements.lock

@@ -227,7 +227,9 @@ details.more-math[open] { padding-bottom: 8px; }
       <dt>Calibration cost</dt><dd>The index points the model loses because its stated probabilities miss the rates it achieves. Lower is better. Index = resolution index − calibration cost.</dd>
       <dt>× better than guessing</dt><dd>Ratio of a uniform guess's typical wrong-answer probability to the model's, on the reference yes/no benchmark: 1 / (1 − index/100). Index 0 is 1.0× (same as a 50/50 guess) and index 50 is 2.0× (half as much probability left on the wrong answer).</dd>
       <dt>Size</dt><dd>Parameter count as the Jev Decision Index lists it; * marks an estimate.</dd>
-      <dt>Reference</dt><dd>Jev 1.14 is fitted like every other model, but the scale puts it at exactly 50 in every draw, so its index has no interval. Its rank still has one, because the other models move around it.</dd>
+      <dt>New</dt><dd>A model that joined after the benchmark curves were fitted. It is placed on those curves from its own scores, so it changes no other model's score, only the ranks.</dd>
+      <dt>Rank gap</dt><dd>A model that ranks at least <span class="gap-badge"></span> places higher here than by the Jev Decision Index's Full score, among the models listed here. Its index may not carry over to questions it hasn't seen. The badge doesn't say why, and it changes no score or rank.</dd>
+      <dt>Reference</dt><dd>Jev 1.14 is one of the fitted models, but the scale puts it at exactly 50 in every draw, so its index has no interval. Its rank still has one, because the other models move around it.</dd>
     </dl>
     <h3 id="frontier">Frontier</h3>
     <p class="note" id="sz-note"></p>
@@ -364,7 +366,7 @@ details.more-math[open] { padding-bottom: 8px; }
   <section id="v-method" hidden class="method">
     <div class="prose" id="method-body">
     <h2>How the index is built</h2>
-    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general capability for decision models, built from 38 benchmarks. It estimates how hard each benchmark is and how capable each model is together, by comparing models wherever they ran the same benchmarks. Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 38 to be placed on the scale.</p>
+    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general capability for decision models, built from 38 benchmarks. It estimates how hard each benchmark is and how capable each model is together, by comparing models wherever they ran the same benchmarks. That fit used <span class="n-fit"></span> models; the <span class="n-new"></span> models added since are placed on the same scale without changing it (see <a href="#method" class="to-frozen">Frozen benchmark curves</a>). Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 38 to be placed on the scale.</p>
     <p>This estimation methodology is based on <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory (IRT)</a>, hence the extremely clever acronym for this index. IRT has previously been applied to LLM benchmarks in the <a href="https://epoch.ai/eci?view=graph&amp;tab=release-date" target="_blank" rel="noopener">Epoch Capabilities Index (ECI)</a>.</p>
     <p>There are three steps: score each model on each benchmark, estimate capability from those scores, and put capability on a 0 to 100 scale.</p>
 
@@ -381,6 +383,14 @@ details.more-math[open] { padding-bottom: 8px; }
     <p>Benchmarks differ in their number of options, so the page's charts show <b>Brier skill</b>, the score relative to a uniform guess, in points:</p>
     <div class="math">\[ S_{jb} = 100\left(1 - \frac{\mathrm{BS}_{jb}}{C_b}\right) \]</div>
     <p>\(C_b\) is the Brier score of putting equal probability on every option: \(1 - 1/K\) for \(K\) options, averaged over the benchmark's questions. 100 is perfect, 0 matches a uniform guess, and below 0 is worse than one.</p>
+
+    <h3>Which questions count</h3>
+    <p>Not every model answered every question: some run files have gaps, and some providers reject certain questions or models refuse them. A missing answer is left out, not scored as wrong. Two rules keep the scores comparable:</p>
+    <ul>
+      <li><b>Questions.</b> A question counts only if at least 95% of the <span class="n-fit"></span> fitted models answered it. New models are scored on the same questions and don't change which ones count. GSM8K is the exception: its questions were reissued under new ids, so each model has one of two copies, and all of them count.</li>
+      <li><b>Benchmarks.</b> A model that answered fewer than half of a benchmark's questions gets no score on it, because the questions a model leaves out aren't a random sample. Its capability then rests on its other benchmarks. <span id="n-short"></span></li>
+    </ul>
+    <p>Between those limits, a model that skipped questions it would have got wrong can score a little too high.</p>
 
     <h3>Scoring the responses, and the metric for each benchmark</h3>
     <p>The index scores what the model said about the question it was asked: the probabilities it stated. It doesn't score what someone might do with those probabilities. With a proper score, the model does best on average by stating what it believes, whatever the user then does with it. A user who acts on the probabilities in the way that is best for their own costs gets the most from a model that states them honestly.</p>
@@ -417,7 +427,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <h3>From scores to capability</h3>
     <p>Each model has one latent capability \(\theta_j\). Each benchmark has a curve that turns capability into an expected Brier score, with a <b>location</b> \(\delta_b\) (higher is harder) and a <b>slope</b> \(\alpha_b\):</p>
     <div class="math">\[ \frac{\text{expected }\mathrm{BS}_{jb}}{2} = \operatorname{logit}^{-1}\!\big(\alpha_b\,(\delta_b - \theta_j)\big) \]</div>
-    <p>A steep benchmark separates models sharply over a narrow range of capability. On a flat one, capability barely moves the score, so it has little influence. A flat curve has several possible causes, listed under the figures. This is the two-parameter logistic model of <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory</a>, used for exams that give different students different questions: here the benchmarks are the questions and the models are the students. All capability parameters, locations and slopes are estimated together, and none is set by hand.</p>
+    <p>A steep benchmark separates models sharply over a narrow range of capability. On a flat one, capability barely moves the score, so it has little influence. A flat curve has several possible causes, listed under the figures. This is the two-parameter logistic model of <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory</a>, used for exams that give different students different questions: here the benchmarks are the questions and the models are the students. The locations, the slopes and the fitted models' capabilities are estimated together, and none is set by hand.</p>
     <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:8px 0 4px">
       <figure style="margin:0">
 <svg viewBox="0 -14 420 264" role="img" aria-label="Steep against flat (same difficulty)" style="width:100%;max-width:420px">
@@ -470,7 +480,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <p>Checking each question's results against the fitted capability can separate these causes, and that check is how the SGD bug was found. Whatever the cause, a flat curve moves little with capability, so the model gives it little weight.</p>
     <details class="more-math" id="model-math"><summary>The statistical model and its priors<small>equations, for statisticians</small></summary>
     <h3>The model</h3>
-    <p>Capability \(\theta_j\) is standardized to mean 0 and SD 1 across the <span class="n-models"></span> models in every posterior draw. The model is fitted to each Brier skill \(S_{jb}\), with its standard error \(\mathrm{se}_{jb}\) clustered by case:</p>
+    <p>Capability \(\theta_j\) is standardized to mean 0 and SD 1 across the <span class="n-fit"></span> fitted models in every posterior draw. The model is fitted to each Brier skill \(S_{jb}\), with its standard error \(\mathrm{se}_{jb}\) clustered by case:</p>
     <div class="math">\[ S_{jb} \sim t_3\!\left(S_b(\theta_j),\ \sigma_{jb}/\sqrt{3}\right), \quad \text{truncated to the scores that are possible} \]
 \[ S_b(\theta) = 100\left(1 - \frac{2}{C_b}\,\mu_b(\theta)\right), \qquad \mu_b(\theta) = \operatorname{logit}^{-1}\!\left(\beta_b - \alpha_b\,\theta\right) \]
 \[ \sigma_{jb}^2 = \mathrm{se}_{jb}^2 + \tau_b^2\, h_b(\theta_j), \qquad h_b(\theta) = \frac{\mu_b(\theta)\left(1 - \mu_b(\theta)\right)}{\mu_b^{*}\left(1 - \mu_b^{*}\right)} \]</div>
@@ -496,6 +506,16 @@ details.more-math[open] { padding-bottom: 8px; }
     <h3>Fit and sampling checks</h3>
     <p>The model is implemented in PyMC <span class="v-pymc"></span>, using the NUTS sampler in nutpie <span class="v-nutpie"></span>. There were <span id="diag-div">no</span> divergent transitions, the largest R-hat was <span id="diag-rhat">1.006</span>, and the smallest bulk effective sample size was <span id="diag-ess">984</span> (4 chains × 1,000 draws after 3,000 tuning steps). Full sampling, predictive accuracy, calibration and simulation checks appear in <a href="#method" id="to-checks">Model checks and validation</a> below.</p>
     </details>
+
+    <h3 id="frozen">Frozen benchmark curves</h3>
+    <p>The benchmark curves were fitted once, for version 0.4 (December 2026), on <span class="n-fit"></span> models, and have been frozen since. Each benchmark's slope \(\alpha_b\), intercept \(\beta_b\) and noise \(\tau_b\) keep the values from that fit, and so does the index scale, with Jev 1.14 at 50. Adding a model therefore changes no other model's index, only the ranks.</p>
+    <p><b>What is frozen.</b> All 4,000 posterior draws of the curves, not just their averages, so a new model's interval still includes the uncertainty about the curves. The 500 resampled fits behind each of the two wider kinds of interval are frozen too.</p>
+    <p><b>How a new model is placed.</b> It is scored on the same questions as the fitted models. Its capability is then worked out from its own scores alone, using the model above with the curves held fixed. For each draw \(d\) of the curves, one capability is drawn from</p>
+    <div class="math">\[ p\!\left(\theta_j \mid S_j, \alpha^{(d)}, \beta^{(d)}, \tau^{(d)}\right) \propto \mathcal{N}(\theta_j \mid 0, 1) \prod_{b} p\!\left(S_{jb} \mid \theta_j, \alpha_b^{(d)}, \beta_b^{(d)}, \tau_b^{(d)}\right) \]</div>
+    <p>The prior is the spread of capability among the fitted models, which have mean 0 and SD 1. In each resampled fit, the new model gets the single most likely capability under that fit's curves and weights, as the fitted models do.</p>
+    <p><b>Does it give the same answer?</b> Putting the fitted models through the same steps moves no model's average capability by more than 0.0075, against a typical posterior SD of 0.10.</p>
+    <p><b>Models that left.</b> <span class="n-left"></span> of the <span class="n-fit"></span> fitted models have since left the Decision Index board. They stay in the curves and in the rankings, with their size, organization and Full score as the board last listed them.</p>
+    <p><b>What freezing costs.</b> The <span class="n-new"></span> new models can't correct a curve. If newer models behave differently on a benchmark, for example because they were trained on its questions, its curve doesn't adapt, and the difference shows up in their scores instead. The influence shares, benchmark noise and model checks on this page also describe the fitted models only.</p>
 
     <h3>The index scale</h3>
     <p>Capability has no natural units, so the index translates it into performance on an imaginary reference benchmark of yes/no questions, half with the answer yes. Three reference cases say what the numbers mean:</p>
@@ -535,19 +555,19 @@ details.more-math[open] { padding-bottom: 8px; }
 
     <h3>What influence means</h3>
     <p>More informative benchmarks are those that more cleanly separate more capable models from less capable ones. Steep curves with small errors carry the most information. But steep isn't the same as difficult: slope says how sharply a benchmark separates models, and difficulty says where. Easy informative benchmarks separate the weakest models from mid-level ones; hard ones separate the strongest models from mid-level ones.</p>
-    <p>No one sets a benchmark's influence, and the index isn't a weighted average of benchmark scores: the fit finds the capability that best explains all of a model's scores at once. A benchmark's influence is a result of the model, measuring how much it counted in that fit. It is its share of the information about capability: the squared slope of its curve at each model's capability, divided by that score's error variance, summed over the models that ran it, at the posterior means:</p>
+    <p>No one sets a benchmark's influence, and the index isn't a weighted average of benchmark scores: a model's capability is the one that best explains all of its scores at once. A benchmark's influence is a result of the model, measuring how much it counted in that fit. It is its share of the information about capability: the squared slope of its curve at each model's capability, divided by that score's error variance, summed over the fitted models that ran it, at the posterior means:</p>
     <div class="math">\[ \text{influence}_b = 100\,\frac{I_b}{\sum_{b'} I_{b'}}, \qquad I_b = \sum_{j} \frac{S_b'(\theta_j)^2}{\sigma_{jb}^2} \]</div>
     <p>Here \(S_b'(\theta)\) is the slope of the benchmark's curve, in Brier skill points per unit of capability, and \(\sigma_{jb}\) is the error SD from the model above.</p>
-    <p>NLI4CT and ANLI, both language understanding, have the two largest influences (15% and 14%). They separate models in the middle and upper part of the field, where most models are: they reach Brier skill 50 at an index of 48 and 56, and the median model is at 45. The rest of the influence is spread over many benchmarks with smaller shares each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
+    <p>NLI4CT and ANLI, both language understanding, have the two largest influences (15% and 14%). They separate models in the middle and upper part of the field, where most models are: they reach Brier skill 50 at an index of 48 and 56, and the median model is at <span id="med-index"></span>. The rest of the influence is spread over many benchmarks with smaller shares each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
 
     <h3>What the intervals mean</h3>
     <p>The leaderboard shows a 90% interval to represent the uncertainty of each score. You choose what it allows for:</p>
     <ul>
       <li><b>Same benchmarks,</b> the default: how well these 38 benchmarks pin the model down.</li>
-      <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 38 benchmarks form 37 families, because the two PhishNChips phishing benchmarks share a source. The families get random weights, which average 1, and the model is refitted, 500 times. This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of capability across the population of benchmarks the suite is drawn from.</li>
+      <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 38 benchmarks form 37 families, because the two PhishNChips phishing benchmarks share a source. The families get random weights, which average 1, and the model is refitted, 500 times. New models are placed on each refit's curves (see <a href="#method" class="to-frozen">Frozen benchmark curves</a>). This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of capability across the population of benchmarks the suite is drawn from.</li>
       <li><b>New domains:</b> the same, weighting the five domains, for the luck of which kinds of task were included.</li>
     </ul>
-    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over <span id="cov-seeds">20</span> simulated datasets, the same-benchmarks intervals cover <span id="cov-idx">90</span>% of the true index values and <span id="cov-rk">91</span>% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
+    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over <span id="cov-seeds">20</span> datasets simulated from the fit, the fitted models' same-benchmarks intervals cover <span id="cov-idx">90</span>% of the true index values and <span id="cov-rk">91</span>% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
 
     <div id="method-checks-wrap" hidden>
     <h3 id="method-checks">Model checks and validation</h3>
@@ -565,6 +585,8 @@ details.more-math[open] { padding-bottom: 8px; }
     <p class="note">Share of observed cell scores falling inside the model's equal-tailed predictive intervals at each nominal level, plus 90% coverage at the extremes.</p>
     <div class="scroll"><table class="why" id="chk-cov"><thead><tr><th>Interval</th><th>Target</th><th class="num">In-sample</th><th class="num">PSIS-LOO</th><th class="num">10% holdout</th></tr></thead><tbody></tbody></table></div>
 
+    <p class="note"><b>Calibration differs by capability.</b> The 90% leave-one-out intervals cover 86% of the benchmark scores of the weakest third of the fitted models, 93% for the middle third and 96% for the strongest third. The model gives each benchmark one noise level, a compromise between erratic weak models and steady strong ones. So weak models' index intervals are probably somewhat too narrow and strong models' somewhat too wide. Correcting this needs a new fit.</p>
+
     <h4>Distributional checks (LOO-PIT and PPP)</h4>
     <p class="note">Probability integral transform (PIT) checks on leave-one-out predictive quantiles, and posterior predictive p-values (PPP) comparing observed dispersion with datasets simulated from the posterior.</p>
     <div class="scroll"><table class="why" id="chk-dist"><thead><tr><th>Statistic</th><th>Target</th><th class="num">Result</th><th>What it checks</th></tr></thead><tbody></tbody></table></div>
@@ -573,10 +595,11 @@ details.more-math[open] { padding-bottom: 8px; }
 
     <h3>Common questions</h3>
     <dl>
-      <dt>Which models are included?</dt><dd>184: every <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> entry with public results on its 0.3 public suite, plus three without run files that we ran ourselves: Jev 1.14 (TypeSafe), Perplexity Decider v1.3 and Perplexity Decider Flash v1.3. Source: edition <span class="edition"></span>, revision <span class="board-rev"></span>.</dd>
+      <dt>Which models are included?</dt><dd><span class="n-models"></span>. The benchmark curves were fitted on <span class="n-fit"></span> models: every <a href="https://github.com/apolinario/decision-index" target="_blank" rel="noopener">Jev Decision Index</a> entry with public results on its 0.3 public suite, plus three without run files that we ran ourselves: Jev 1.14 (TypeSafe), Perplexity Decider v1.3 and Perplexity Decider Flash v1.3. Those curves are now frozen (see Methodology). <span class="n-left"></span> of the fitted models have since left the board and stay listed with their last details there, and <span class="n-new"></span> newer models are placed on the curves, marked "new": <span class="n-new-public"></span> board entries with public results, and <span class="n-new-own"></span> hosted models we ran ourselves through OpenRouter in December 2026 (<span class="new-own"></span>). A question that a provider rejected or a model refused to answer is left out of that model's scores. Gemini Decision 2 has no score on Humicroedit, GPQA Diamond and ACOS, because Google's API rejects their questions. Solar Decide's API takes at most 26 options per question, so it has no score on BANKING77, API-Bank, CLINC150+OOS, POP909-CL and ChessBench. Source: edition <span class="edition"></span>, revision <span class="board-rev"></span>.</dd>
       <dt>Which benchmarks are included?</dt><dd>38: every benchmark the Jev Decision Index's own 0.3 index uses, with PhishNChips counted twice, once for its multiple-choice and once for its yes/no questions. BRIGHT, ToolRet, ChessBench and Habermas Machine are scored as described in the Methodology tab, because they have no single right answer per question. Left out, as the Decision Index leaves them out: MMLU, ARC-Easy, ARC-Challenge, SimpleBench, SGD/SGD-X and RouterBench. SGD's published questions were built with a bug that showed each question the whole dialogue, including the turns after the one asked about, and a few models on the board were run on corrected questions, so their SGD scores can't be compared with the rest. The kit fixed the bug on 2026-10-13 (commit 2d7791c).</dd>
-      <dt>Why is a model missing?</dt><dd>It has no downloadable, licensed run files on the 0.3 public suite, and we didn't run it ourselves. That is the case for the rest of the Jev Decision Index's 301 entries.</dd>
-      <dt>Why do some benchmarks have almost no influence?</dt><dd>Their curves are nearly flat where most models are, or their scores aren't predicted well from the other benchmarks. A curve is flat when a benchmark's questions vary widely in difficulty, when many of them barely track capability, or when nearly every model is at the floor or the ceiling (see Methodology). The benchmarks with an estimated influence of 0.05% or less:
+      <dt>Why is a model missing?</dt><dd>It has no downloadable, licensed run files on the 0.3 public suite, and we didn't run it ourselves. That is the case for most of the Jev Decision Index's other entries (it has <span class="n-board"></span> in all). A few have files that are gated or that don't match the scores on the board.</dd>
+      <dt>Why does a model rank much higher here than on the Decision Index board?</dt><dd>This index uses only the public questions, while most of the board's Full score comes from private ones. A model that has seen the public questions, or was tuned on them, can score well here without doing as well on new ones, and the index can't tell the difference. For example, lg-decision-4B is near the top here and <span id="lg-full"></span> of these models by Full score. The <span class="n-gap"></span> models that rank at least <span class="gap-badge"></span> places higher here are marked "rank gap". A model near the top on both lists can't have a gap that large, so a missing badge doesn't clear it. Compare the two under Validity before relying on a high rank.</dd>
+      <dt>Why do some benchmarks have almost no influence?</dt><dd>Their curves are nearly flat where most models are, or their scores aren't predicted well from the other benchmarks. A curve is flat when a benchmark's questions vary widely in difficulty, when many of them barely track capability, or when nearly every model is at the floor or the ceiling (see Methodology). The benchmarks with an estimated influence of 0.05% or less, described over the models the curves were fitted on:
         <ul>
           <li><b>ACOS.</b> All questions are yes/no, and 99.4% of the answers are no. Most models score near the top (median Brier skill 94.5), and the scores scatter far more than the curve explains.</li>
           <li><b>HLE.</b> Adversarial, not just hard. Its questions were kept only if frontier models got them wrong, so many have a plausible wrong answer that draws knowledgeable models in. Better models commit to that answer with confidence, while weaker ones spread their probability close to a uniform guess. Accuracy is low for everyone (median 13%, best 43%) and unrelated to the index (\(r = 0.03\)), but Brier skill falls as the index rises (\(r = -0.28\)), and miscalibration rises with it (\(r = 0.30\)). The median model scores −27, below a uniform guess. As a result, smaller models (4B parameters or fewer) often outscore much larger models on HLE because they hedge closer to a uniform guess rather than committing confidently to adversarial distractors, the reverse of the pattern on the other knowledge benchmarks.</li>
@@ -694,7 +717,7 @@ const anPct = n => (n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89)) ? `
   ver.textContent = "";
   const cl = document.createElement("a");
   cl.href = "https://github.com/jrnold/dirt-index/blob/main/CHANGELOG.md";
-  cl.target = "_blank"; cl.rel = "noopener"; cl.textContent = "Alpha version 0.4";
+  cl.target = "_blank"; cl.rel = "noopener"; cl.textContent = "Alpha version 0.5";
   ver.append(cl, `, built ${DATA.built}. This is a work in progress: the page, method, scores and ranks may change.`);
   const disc = document.getElementById("disclaimer");
   disc.textContent = `Community results from the Jev Decision Index, edition ${DATA.edition}, revision ${DATA.board_revision}, snapshot ${DATA.board_date}. Not affiliated with the Jev Decision Index maintainers or TypeSafe. `;
@@ -706,6 +729,16 @@ const anPct = n => (n === 8 || n === 11 || n === 18 || (n >= 80 && n <= 89)) ? `
 [[M.length, "models"], [B.length, "benchmarks"]]
   .forEach(([v, l]) => { const d = document.createElement("div"); d.className = "fact"; d.innerHTML = `<b>${v}</b><span></span>`; d.querySelector("span").textContent = l; document.getElementById("facts").appendChild(d); });
 document.querySelectorAll(".n-models").forEach(e => e.textContent = M.length);
+const bigGap = m => m.rank_gap != null && m.rank_gap >= DATA.gap_badge;
+const gapText = m => `Ranks ${m.rank[0]} here, on public questions, and ${m.full_rank} of ${M.filter(x => x.full_rank).length} by the board's Full score, which is mostly from private ones`;
+document.querySelectorAll(".gap-badge").forEach(e => e.textContent = DATA.gap_badge);
+document.getElementById("lg-full").textContent = "number " + M.find(m => m.name === "lg-decision-4B").full_rank;
+document.querySelectorAll(".n-gap").forEach(e => e.textContent = M.filter(bigGap).length);
+["fit", "new", "left", "board"].forEach(k => document.querySelectorAll(".n-" + k).forEach(e => e.textContent = DATA["n_" + k]));
+const newOwn = M.filter(m => m.new && m.own);
+document.querySelectorAll(".n-new-own").forEach(e => e.textContent = newOwn.length);
+document.querySelectorAll(".n-new-public").forEach(e => e.textContent = DATA.n_new - newOwn.length);
+document.querySelectorAll(".new-own").forEach(e => e.textContent = newOwn.map(m => m.name).join(", "));
 document.querySelectorAll(".ref-lbl").forEach(e => e.textContent = REF_NAME);
 
 // leaderboard
@@ -804,8 +837,9 @@ function renderLB() {
         if (m.pseudo) { const nm = document.createElement("span"); nm.textContent = m.name; td.appendChild(nm); }
         else { const a = document.createElement("a"); a.className = "row-link"; a.href = "#model/" + encodeURIComponent(m.name); a.textContent = m.name;
           a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); curModel = M.indexOf(m); go("model"); }; td.appendChild(a); }
-        if (m.ref || m.pseudo) { const b = document.createElement("span"); b.className = "badge"; b.textContent = m.pseudo ? "baseline" : "reference"; td.appendChild(b); }
+        if (m.ref || m.pseudo || m.new) { const b = document.createElement("span"); b.className = "badge"; b.textContent = m.pseudo ? "baseline" : m.ref ? "reference" : "new"; if (m.new) b.title = "Placed on the benchmark curves already fitted, which it did not help set"; td.appendChild(b); }
         const sm = document.createElement("small"); sm.textContent = (m.pseudo ? [m.kind, m.org] : [m.org]).filter(Boolean).join(" · "); td.appendChild(sm);
+        if (bigGap(m)) { const b = document.createElement("span"); b.className = "badge"; b.textContent = "rank gap"; b.title = gapText(m); b.style.margin = "0 6px 0 0"; sm.prepend(b); }
       } else if (k === "bar") {
         const W = BW, s = el("svg", { width: W, height: 16, viewBox: `0 0 ${W} 16`, "aria-hidden": "true" });
         const X = BX;
@@ -1264,7 +1298,7 @@ function renderModel() {
   const m = M[curModel]; sel.value = curModel;
   renderCal();
   document.getElementById("m-title").textContent = m.name;
-  document.getElementById("m-meta").textContent = [m.org, m.kind, m.base ? "base: " + m.base : null].filter(Boolean).join(" · ");
+  document.getElementById("m-meta").textContent = [m.org, m.kind, m.base ? "base: " + m.base : null, m.left ? "no longer on the Decision Index board" : !m.on_board && !m.pseudo ? "not on the Decision Index board" : null, bigGap(m) ? "rank gap: " + gapText(m).replace("Ranks", "ranks") : null].filter(Boolean).join(" · ");
   const miss = quant(B.map((b, k) => m.ss[k] == null ? null : Math.abs(m.ss[k] - interp(G, b.ss[1], m.theta))).filter(v => v != null), 0.5);
   document.getElementById("m-fit-note").textContent = `How well one capability describes this model: half of its scores are within ${fmt(miss)} points of their prediction. Unevenness compares its misses with the noise the fit expects on each benchmark, so a miss on a noisy benchmark counts for less. At ${fmt(m.uneven, 2)}, it is ${m.uneven > 1.2 ? "more uneven than chance alone usually gives, so the index describes it less well. That isn't worse: it may be a specialist" : m.uneven < 0.8 ? "steadier than chance alone usually gives, so the index describes it better than most" : "within the range chance alone usually gives (about 0.8 to 1.2)"}. ${M.filter(o => o.uneven < m.uneven).length} of the other ${M.length - 1} models are steadier.`;
   const st = document.getElementById("m-stat"); st.innerHTML = "";
@@ -1307,6 +1341,9 @@ document.getElementById("scale-text").textContent = `The constants \\(\\beta\\) 
 {
   const med = a => { const v = a.slice().sort((x, y) => x - y), n = v.length; return Math.round(n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2); };
   const R = M.filter(m => !m.pseudo);
+  document.getElementById("med-index").textContent = med(R.map(m => m.idx[0]));
+  const short = R.filter(m => m.ss.some(v => v == null));
+  document.getElementById("n-short").textContent = `${short.length} of the ${R.length} models lack at least one benchmark, ${short.filter(m => m.new).length} of them new.`;
   document.getElementById("rr-post").textContent = med(R.map(m => m.rank[2] - m.rank[1]));
   document.getElementById("rr-boot").textContent = med(R.filter(m => m.rank_b).map(m => m.rank_b[1] - m.rank_b[0]));
   document.getElementById("rr-area").textContent = med(R.filter(m => m.rank_a).map(m => m.rank_a[1] - m.rank_a[0]));
@@ -1326,6 +1363,7 @@ if (DATA.diagnostics) {
 {
   const toChk = document.getElementById("to-checks");
   if (toChk) toChk.onclick = e => { e.preventDefault(); goSection(document.getElementById("method-checks")); };
+  document.querySelectorAll(".to-frozen").forEach(e => { e.onclick = v => { v.preventDefault(); goSection(document.getElementById("frozen")); }; });
   const fc = DATA.fit_checks;
   if (fc) {
     document.getElementById("method-checks-wrap").hidden = false;

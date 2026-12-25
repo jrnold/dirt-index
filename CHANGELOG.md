@@ -3,6 +3,70 @@
 Changes to the DIRT Index: the benchmarks, the method, and so the scores and ranks. Versions are
 alpha (0.x): any version may change scores and ranks.
 
+## 0.5 (2026-12-25)
+
+### Models
+
+- The index lists 295 models (was 184). 105 joined the Decision Index board after 0.4 and have a
+  public run file that matches the board's scores (`data/raw/runs_new.csv`), and we ran six more
+  through OpenRouter: Jev 1.16, GPT-6 Luna Decisions, Gemini Decision 2, Microsoft Decision 1.1,
+  Liquid D1.3 Ultra and Solar Decide. The page marks them all
+  "new". All but Jev 1.16 are missing from the board, so they have no Full score. Questions a provider
+  rejected or a model refused are left out. Gemini has 35 of the 38 benchmarks: Google's API
+  rejects Humicroedit, GPQA Diamond and ACOS. Solar Decide has 33: its API takes at most 26 options
+  per question, which rules out BANKING77, API-Bank, CLINC150+OOS, POP909-CL and ChessBench.
+- 16 of 0.4's models have left the board; they stay listed, with the details the board last had
+  for them (`data/raw/left_board.csv`). The board snapshot is now revision `c6b3e4ab` (2026-12-21).
+- LP-Decision-4B is left out: its public file scores 88% on GSM8K and the board has 73%, so it
+  isn't the run the board graded.
+- Several new models score far better on the public suite, which the index uses, than on the
+  board's private tests. lg-decision-4B is 2nd on the index and 181st of the 290 with a private
+  Full score, and five Starlord models answer 63% to 84% of HLE correctly, where the best fitted
+  model answers 43%. The index can't tell capability from training on public questions.
+- The page marks a model "rank gap" when it ranks at least 50 places higher here than by Full
+  score, among the listed models. 13 models have the mark, 3 of them from the fit. It changes no
+  score or rank, and it can't flag a model near the top of both lists.
+
+### Method
+
+- The benchmark curves are frozen at the 0.4 fit (184 models, the 16 that left included). A new
+  model gets a capability from its own scores on those curves, one draw per posterior draw, with
+  the fit's likelihood and a N(0, 1) prior (`scripts/fit_new.py`). So no fitted model's index
+  changed; only ranks did. Jev 1.14 is still the reference at 50.
+- The Methodology tab explains the frozen curves: what is frozen, how a new model is placed and what
+  freezing costs.
+- The Methodology tab now says which questions count and how missing answers are handled, and that
+  the 90% intervals cover too little for weak models and too much for strong ones.
+- New models are scored on exactly the questions the 0.4 cells use, whatever they answered.
+- Spearman with the board's private Full score is 93.4% over the 290 models with one (94.4% over 0.4's 184).
+
+### Method checks
+
+- Fitted models put through the new scoring path reproduce their 0.4 cells to 2e-14, and placed on
+  the frozen curves they land within 0.0075 of their fitted capability (median posterior SD 0.10),
+  with a median ratio of posterior SDs of 1.01.
+- About 0.14% of 0.4's resampling refits sit in a worse local mode for some model. The new models'
+  resampling intervals use the best mode.
+
+- 90% intervals for single scores cover 86% for the bottom third of models by capability and 96%
+  for the top third (leave-one-out, on the 0.4 fit), because each benchmark has one noise term for
+  all models. Undercoverage at very low and very high scores is mostly an effect of grouping scores
+  by their outcome (JRN-692, `docs/notes/2026-12-23-coverage-by-band.md`).
+
+### Dataset
+
+- `models` gains `in_fit`, whether the model helped set the curves; `on_board`, whether the board
+  still lists it; and `full_score_rank` and `rank_gap`, its rank by Full score and how many places
+  higher the index ranks it. `cells` has 11,182 rows, `index_draws` 1,485,000 and
+  `capability_draws` 1,188,000. The benchmark tables' curve columns are
+  unchanged; `n_models` and `median_brier_skill` cover the listed models.
+
+### Code
+
+- Stages `runs-new`, `cells-new` and `fit-new`; the `fit` stage is frozen. `scripts/listing.py`
+  decides which models are listed.
+- `scripts/run_new_local_models.py` runs hosted models on OpenRouter under a spending cap.
+
 ## 0.4 (2026-12-15)
 
 ### Benchmarks
