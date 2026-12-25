@@ -3,7 +3,7 @@
 Changes to the DIRT Index: the benchmarks, the method, and so the scores and ranks. Versions are
 alpha (0.x): any version may change scores and ranks.
 
-## 0.5 (unreleased)
+## 0.5 (2026-12-25)
 
 ### Models
 
@@ -35,6 +35,8 @@ alpha (0.x): any version may change scores and ranks.
   changed; only ranks did. Jev 1.14 is still the reference at 50.
 - The Methodology tab explains the frozen curves: what is frozen, how a new model is placed and what
   freezing costs.
+- The Methodology tab now says which questions count and how missing answers are handled, and that
+  the 90% intervals cover too little for weak models and too much for strong ones.
 - New models are scored on exactly the questions the 0.4 cells use, whatever they answered.
 - Spearman with the board's private Full score is 93.4% over the 290 models with one (94.4% over 0.4's 184).
 

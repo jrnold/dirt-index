@@ -293,7 +293,7 @@ stages:
       nfiles: 5
   site:
     cmd: uv run --frozen python scripts/build_site.py --anchor di__jev1140 
-      --built 2026-12-24 --board-revision 
+      --built 2026-12-25 --board-revision 
       c6b3e4abc7b1ef119bf9dffcf88d66f564d17f19 --board-date 2026-12-21 --release
       data/release
     deps:
@@ -390,8 +390,8 @@ stages:
       size: 3627
     - path: site/index.template.html
       hash: md5
-      md5: 8645909715b369eb649d2c3d7ad06ea7
-      size: 189411
+      md5: 4c949dbbd4d6473ef69d29d3501cb77c
+      size: 191503
     - path: src/dirt
       hash: md5
       md5: 070ae64ef601ac3503d6df12658600e0.dir
@@ -401,7 +401,7 @@ stages:
       params.yaml:
         site:
           anchor: di__jev1140
-          built: '2026-12-24'
+          built: '2026-12-25'
           board_revision: c6b3e4abc7b1ef119bf9dffcf88d66f564d17f19
           board_date: '2026-12-21'
     outs:
@@ -412,8 +412,8 @@ stages:
       nfiles: 7
     - path: site/index.html
       hash: md5
-      md5: a9d2b10aedf5414d9f126e8fe17e4d2c
-      size: 1793179
+      md5: 765a3a000aea83dc5ad659ab7385798e
+      size: 1795271
   suite:
     cmd: uv run --frozen python scripts/import_suite.py --kit 
       ~/data/decision-index/kit --work ~/data/decision-index/work

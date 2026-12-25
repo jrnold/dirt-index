@@ -114,6 +114,7 @@ Run stages singly with `dvc repro <stage>`. Times are on an Apple M-series lapto
 | `score-custom` | Score BRIGHT, ToolRet, ChessBench and Habermas per query, position or group, every loss family | 5 min |
 | `cells` | Common questions, cells, uniform-guess and most-common-answer references | 2 min |
 | `runs-new` | Download the public run files of models added after the fit | 5 min |
+| `local-runs-new` | Frozen: the six hosted models we ran after the fit, made by `scripts/run_new_local_models.py` | hours, paid |
 | `cells-new` | Score them on the fit's questions | 12 min |
 | `fit-new` | Place them on the frozen curves | 2 min |
 | `fit` | Frozen: NUTS fit of the index model, 4 chains × 1,000 draws after 3,000 tuning steps | 3 min |
@@ -155,7 +156,7 @@ pre-push hook checks this, and passes when no remote is configured.
 
 ## Versions and releases
 
-`pyproject.toml` holds the version (`0.4.0`); readers see it as `0.4` in this README, the dataset
+`pyproject.toml` holds the version (such as `0.5.0`); readers see it as `0.5` in this README, the dataset
 card, the page and the newest `CHANGELOG.md` heading. `scripts/version.py` keeps them in step, and
 `tests/test_version.py` fails if they drift.
 

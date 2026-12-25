@@ -366,7 +366,7 @@ details.more-math[open] { padding-bottom: 8px; }
   <section id="v-method" hidden class="method">
     <div class="prose" id="method-body">
     <h2>How the index is built</h2>
-    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general capability for decision models, built from 38 benchmarks. It estimates how hard each benchmark is and how capable each model is together, by comparing models wherever they ran the same benchmarks. Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 38 to be placed on the scale.</p>
+    <p>The DIRT Index (Decision IRT, for item response theory) is one scale of general capability for decision models, built from 38 benchmarks. It estimates how hard each benchmark is and how capable each model is together, by comparing models wherever they ran the same benchmarks. That fit used <span class="n-fit"></span> models; the <span class="n-new"></span> models added since are placed on the same scale without changing it (see <a href="#method" class="to-frozen">Frozen benchmark curves</a>). Harder benchmarks are those that only better models do well on, and better models are those that do better on harder benchmarks. A model doesn't need to have run all 38 to be placed on the scale.</p>
     <p>This estimation methodology is based on <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory (IRT)</a>, hence the extremely clever acronym for this index. IRT has previously been applied to LLM benchmarks in the <a href="https://epoch.ai/eci?view=graph&amp;tab=release-date" target="_blank" rel="noopener">Epoch Capabilities Index (ECI)</a>.</p>
     <p>There are three steps: score each model on each benchmark, estimate capability from those scores, and put capability on a 0 to 100 scale.</p>
 
@@ -383,6 +383,14 @@ details.more-math[open] { padding-bottom: 8px; }
     <p>Benchmarks differ in their number of options, so the page's charts show <b>Brier skill</b>, the score relative to a uniform guess, in points:</p>
     <div class="math">\[ S_{jb} = 100\left(1 - \frac{\mathrm{BS}_{jb}}{C_b}\right) \]</div>
     <p>\(C_b\) is the Brier score of putting equal probability on every option: \(1 - 1/K\) for \(K\) options, averaged over the benchmark's questions. 100 is perfect, 0 matches a uniform guess, and below 0 is worse than one.</p>
+
+    <h3>Which questions count</h3>
+    <p>Not every model answered every question: some run files have gaps, and some providers reject certain questions or models refuse them. A missing answer is left out, not scored as wrong. Two rules keep the scores comparable:</p>
+    <ul>
+      <li><b>Questions.</b> A question counts only if at least 95% of the <span class="n-fit"></span> fitted models answered it. New models are scored on the same questions and don't change which ones count. GSM8K is the exception: its questions were reissued under new ids, so each model has one of two copies, and all of them count.</li>
+      <li><b>Benchmarks.</b> A model that answered fewer than half of a benchmark's questions gets no score on it, because the questions a model leaves out aren't a random sample. Its capability then rests on its other benchmarks. <span id="n-short"></span></li>
+    </ul>
+    <p>Between those limits, a model that skipped questions it would have got wrong can score a little too high.</p>
 
     <h3>Scoring the responses, and the metric for each benchmark</h3>
     <p>The index scores what the model said about the question it was asked: the probabilities it stated. It doesn't score what someone might do with those probabilities. With a proper score, the model does best on average by stating what it believes, whatever the user then does with it. A user who acts on the probabilities in the way that is best for their own costs gets the most from a model that states them honestly.</p>
@@ -419,7 +427,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <h3>From scores to capability</h3>
     <p>Each model has one latent capability \(\theta_j\). Each benchmark has a curve that turns capability into an expected Brier score, with a <b>location</b> \(\delta_b\) (higher is harder) and a <b>slope</b> \(\alpha_b\):</p>
     <div class="math">\[ \frac{\text{expected }\mathrm{BS}_{jb}}{2} = \operatorname{logit}^{-1}\!\big(\alpha_b\,(\delta_b - \theta_j)\big) \]</div>
-    <p>A steep benchmark separates models sharply over a narrow range of capability. On a flat one, capability barely moves the score, so it has little influence. A flat curve has several possible causes, listed under the figures. This is the two-parameter logistic model of <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory</a>, used for exams that give different students different questions: here the benchmarks are the questions and the models are the students. All capability parameters, locations and slopes are estimated together, and none is set by hand.</p>
+    <p>A steep benchmark separates models sharply over a narrow range of capability. On a flat one, capability barely moves the score, so it has little influence. A flat curve has several possible causes, listed under the figures. This is the two-parameter logistic model of <a href="https://en.wikipedia.org/wiki/Item_response_theory" target="_blank" rel="noopener">item response theory</a>, used for exams that give different students different questions: here the benchmarks are the questions and the models are the students. The locations, the slopes and the fitted models' capabilities are estimated together, and none is set by hand.</p>
     <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:8px 0 4px">
       <figure style="margin:0">
 <svg viewBox="0 -14 420 264" role="img" aria-label="Steep against flat (same difficulty)" style="width:100%;max-width:420px">
@@ -550,7 +558,7 @@ details.more-math[open] { padding-bottom: 8px; }
     <p>No one sets a benchmark's influence, and the index isn't a weighted average of benchmark scores: a model's capability is the one that best explains all of its scores at once. A benchmark's influence is a result of the model, measuring how much it counted in that fit. It is its share of the information about capability: the squared slope of its curve at each model's capability, divided by that score's error variance, summed over the fitted models that ran it, at the posterior means:</p>
     <div class="math">\[ \text{influence}_b = 100\,\frac{I_b}{\sum_{b'} I_{b'}}, \qquad I_b = \sum_{j} \frac{S_b'(\theta_j)^2}{\sigma_{jb}^2} \]</div>
     <p>Here \(S_b'(\theta)\) is the slope of the benchmark's curve, in Brier skill points per unit of capability, and \(\sigma_{jb}\) is the error SD from the model above.</p>
-    <p>NLI4CT and ANLI, both language understanding, have the two largest influences (15% and 14%). They separate models in the middle and upper part of the field, where most models are: they reach Brier skill 50 at an index of 48 and 56, and the median model is at 45. The rest of the influence is spread over many benchmarks with smaller shares each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
+    <p>NLI4CT and ANLI, both language understanding, have the two largest influences (15% and 14%). They separate models in the middle and upper part of the field, where most models are: they reach Brier skill 50 at an index of 48 and 56, and the median model is at <span id="med-index"></span>. The rest of the influence is spread over many benchmarks with smaller shares each. Influence adds to 100%; <span id="eff-text"></span> The Benchmarks tab ranks them, and the Domains tab sums them by domain and compares it with the official Decision Index's hand-set weights.</p>
 
     <h3>What the intervals mean</h3>
     <p>The leaderboard shows a 90% interval to represent the uncertainty of each score. You choose what it allows for:</p>
@@ -559,7 +567,7 @@ details.more-math[open] { padding-bottom: 8px; }
       <li><b>New benchmarks:</b> also the luck of which benchmarks were included. The unit is the benchmark family: a benchmark on its own, or benchmarks built from the same source, which count as one. The 38 benchmarks form 37 families, because the two PhishNChips phishing benchmarks share a source. The families get random weights, which average 1, and the model is refitted, 500 times. New models are placed on each refit's curves (see <a href="#method" class="to-frozen">Frozen benchmark curves</a>). This is a <a href="https://en.wikipedia.org/wiki/Bootstrapping_(statistics)#Bayesian_bootstrap" target="_blank" rel="noopener">Bayesian bootstrap</a>: it approximates the posterior of capability across the population of benchmarks the suite is drawn from.</li>
       <li><b>New domains:</b> the same, weighting the five domains, for the luck of which kinds of task were included.</li>
     </ul>
-    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over <span id="cov-seeds">20</span> simulated datasets, the same-benchmarks intervals cover <span id="cov-idx">90</span>% of the true index values and <span id="cov-rk">91</span>% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
+    <p>The last two are wider: the median rank range, the number of places between the top and bottom of a model's 90% rank interval, is <span id="rr-post"></span> places with the same benchmarks, <span id="rr-boot"></span> with new benchmarks and <span id="rr-area"></span> with new domains. Averaged over <span id="cov-seeds">20</span> datasets simulated from the fit, the fitted models' same-benchmarks intervals cover <span id="cov-idx">90</span>% of the true index values and <span id="cov-rk">91</span>% of the true ranks. Jev 1.14 is 50 by definition, so its index has no interval.</p>
 
     <div id="method-checks-wrap" hidden>
     <h3 id="method-checks">Model checks and validation</h3>
@@ -576,6 +584,8 @@ details.more-math[open] { padding-bottom: 8px; }
     <h4>Predictive calibration</h4>
     <p class="note">Share of observed cell scores falling inside the model's equal-tailed predictive intervals at each nominal level, plus 90% coverage at the extremes.</p>
     <div class="scroll"><table class="why" id="chk-cov"><thead><tr><th>Interval</th><th>Target</th><th class="num">In-sample</th><th class="num">PSIS-LOO</th><th class="num">10% holdout</th></tr></thead><tbody></tbody></table></div>
+
+    <p class="note"><b>Calibration differs by capability.</b> The 90% leave-one-out intervals cover 86% of the benchmark scores of the weakest third of the fitted models, 93% for the middle third and 96% for the strongest third. The model gives each benchmark one noise level, a compromise between erratic weak models and steady strong ones. So weak models' index intervals are probably somewhat too narrow and strong models' somewhat too wide. Correcting this needs a new fit.</p>
 
     <h4>Distributional checks (LOO-PIT and PPP)</h4>
     <p class="note">Probability integral transform (PIT) checks on leave-one-out predictive quantiles, and posterior predictive p-values (PPP) comparing observed dispersion with datasets simulated from the posterior.</p>
@@ -1331,6 +1341,9 @@ document.getElementById("scale-text").textContent = `The constants \\(\\beta\\) 
 {
   const med = a => { const v = a.slice().sort((x, y) => x - y), n = v.length; return Math.round(n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2); };
   const R = M.filter(m => !m.pseudo);
+  document.getElementById("med-index").textContent = med(R.map(m => m.idx[0]));
+  const short = R.filter(m => m.ss.some(v => v == null));
+  document.getElementById("n-short").textContent = `${short.length} of the ${R.length} models lack at least one benchmark, ${short.filter(m => m.new).length} of them new.`;
   document.getElementById("rr-post").textContent = med(R.map(m => m.rank[2] - m.rank[1]));
   document.getElementById("rr-boot").textContent = med(R.filter(m => m.rank_b).map(m => m.rank_b[1] - m.rank_b[0]));
   document.getElementById("rr-area").textContent = med(R.filter(m => m.rank_a).map(m => m.rank_a[1] - m.rank_a[0]));
