@@ -107,3 +107,6 @@ zils-ai__z3-mini-weekly-2026-w51,z3-mini weekly (2026-w51),hf,zils-ai/z3-mini-w5
 di__jev116,Jev 1.16,local,,,,jev116,runs/jev116,,false
 di__gpt6lunadec,GPT-6 Luna Decisions,local,,,,gpt6lunadec,runs/gpt6lunadec,,false
 di__geminidec2,Gemini Decision 2,local,,,,geminidec2,runs/geminidec2,,false
+di__msdecision11,Microsoft Decision 1.1,local,,,,msdecision11,runs/msdecision11,,false
+di__liquidd13ultra,Liquid D1.3 Ultra,local,,,,liquidd13ultra,runs/liquidd13ultra,,false
+di__solardecide,Solar Decide,local,,,,solardecide,runs/solardecide,,false

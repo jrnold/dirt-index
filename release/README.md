@@ -34,7 +34,7 @@ configs:
 **Alpha version 0.5, a work in progress:** the method, scores and ranks may change. Changes
 from earlier versions are in `CHANGELOG.md` at `jrnold/dirt-index`.
 
-The Decision IRT (item response theory) Index: one latent capability per decision model, estimated for 292 models from their Brier scores on 38
+The Decision IRT (item response theory) Index: one latent capability per decision model, estimated for 295 models from their Brier scores on 38
 benchmarks of the [Jev Decision Index](https://github.com/apolinario/decision-index) 0.3 public
 suite: every benchmark the kit's own index uses, with PhishNChips split into its choice and
 yes/no questions. This dataset holds the index, its intervals, the per-benchmark scores behind it,
@@ -98,7 +98,7 @@ The details are in `CHANGELOG.md` and `src/dirt/scoring/custom.py` at `jrnold/di
 
 ## Tables
 
-### `models` (294 rows: the 292 models and two pseudo-models, sorted by index)
+### `models` (297 rows: the 295 models and two pseudo-models, sorted by index)
 
 | Column | Meaning |
 |---|---|
@@ -112,11 +112,11 @@ The details are in `CHANGELOG.md` and `src/dirt/scoring/custom.py` at `jrnold/di
 | `n_benchmarks` | Benchmarks with a score for this model (cells covering under half a benchmark's questions are dropped) |
 | `is_anchor` | The model fixed at index 50 (Jev 1.14) |
 | `in_fit` | Whether the model is one of the 184 whose scores set the benchmark curves. The others joined later and are placed on those curves, which stay fixed |
-| `on_board` | False for the 16 fitted models that have left the leaderboard since; their board columns are from its 2026-11-12 snapshot, without a rank. Also false for GPT-6 Luna Decisions and Gemini Decision 2, which we ran and it has never listed; they have no board scores |
+| `on_board` | False for the 16 fitted models that have left the leaderboard since; their board columns are from its 2026-11-12 snapshot, without a rank. Also false for the five hosted models we ran that it has never listed (GPT-6 Luna Decisions, Gemini Decision 2, Microsoft Decision 1.1, Liquid D1.3 Ultra, Solar Decide); they have no board scores |
 | `is_pseudo_model` | One of the two pseudo-models (see below) |
 | `board_rank`, `board_full_score`, `board_public_score` | The leaderboard's rank, its Full score (graded on private test sets) and its public score |
 | `full_score_rank`, `rank_gap` | The model's rank by Full score among the models in this table, and how many places higher its index ranks it (negative if lower). The page marks gaps of 50 or more, since a large one means the index may not carry over to private questions |
-| `run_source` | `hub`: a public run file on the Hugging Face Hub; `own run`: run by us through the kit (Jev 1.14, Jev 1.16, Perplexity Decider v1.3 and Decider Flash v1.3, GPT-6 Luna Decisions, Gemini Decision 2) |
+| `run_source` | `hub`: a public run file on the Hugging Face Hub; `own run`: run by us through the kit (Jev 1.14, Jev 1.16, Perplexity Decider v1.3 and Decider Flash v1.3, GPT-6 Luna Decisions, Gemini Decision 2, Microsoft Decision 1.1, Liquid D1.3 Ultra, Solar Decide) |
 | `run_repo`, `run_revision`, `run_file` | The run file scored, pinned to a commit |
 | `run_license` | The license the run's submitter declared, if any |
 
@@ -134,7 +134,7 @@ them, and no rows in `cells`, since their Brier scores are columns there.
   It is shown for comparison only and anchors nothing. It sits a little above the uniform
   guess, because the base rates beat a uniform guess on imbalanced benchmarks.
 
-### `cells` (11,073 rows, one per model and benchmark)
+### `cells` (11,182 rows, one per model and benchmark)
 
 | Column | Meaning |
 |---|---|
@@ -175,7 +175,7 @@ comes from each kind of task, and so which benchmarks drive the ranking, not whi
 | `information_share` | Its share of the information about capability, in percent |
 | `official_weight` | The fixed weight the official Decision Index 0.3 gives the domain, in percent, for comparison |
 
-### `index_draws` (1,470,000 rows)
+### `index_draws` (1,485,000 rows)
 
 The index of every model in every posterior draw (4,000) and resample (500 families, 500
 domains), for comparisons the intervals above can't answer, such as the gap between two models.
@@ -184,7 +184,7 @@ pseudo-models are included; the uniform guess is 0 in every draw.
 Within one `interval` and `draw`, all models' values come from the same fit, so differences
 between models cancel what they share.
 
-### `capability_draws` (1,176,000 rows) and `benchmark_draws` (152,000 rows)
+### `capability_draws` (1,188,000 rows) and `benchmark_draws` (152,000 rows)
 
 The posterior draws of the model's parameters, 4,000 per parameter, for curves, bands and other
 quantities the tables above don't give. `draw` is the same draw in both tables and in
@@ -224,10 +224,10 @@ lo, mid, hi = np.percentile(curve, [5, 50, 95], axis=0)
   checked against the kit's published hashes.
 - **Runs:** the curves were fitted on 181 public run files pinned by commit, plus our own three
   runs through the kit. 16 of those models have left the leaderboard and stay listed (`on_board`). 105 newer
-  public run files, and three more runs of ours (Jev 1.16, GPT-6 Luna Decisions and Gemini
-  Decision 2, through OpenRouter in December 2026), are placed on the fitted curves. Questions a
+  public run files, and six more runs of ours (Jev 1.16, GPT-6 Luna Decisions, Gemini
+  Decision 2, Microsoft Decision 1.1, Liquid D1.3 Ultra and Solar Decide, through OpenRouter in December 2026), are placed on the fitted curves. Questions a
   provider rejected or a model refused are left out. Gemini has 35 benchmarks: Google's API rejects
-  Humicroedit and GPQA Diamond, and ACOS wasn't sent to it.
+  Humicroedit, GPQA Diamond and ACOS. Solar has 33: its API takes at most 26 options per question.
 - **Leaderboard:** `multimodalart/decision-index-leaderboard` at revision `c6b3e4ab`.
 - **Fit:** PyMC 6.4 with nutpie, 4 chains × 1,000 draws after 3,000 tuning steps.
 

@@ -130,7 +130,7 @@ stages:
       - data/local_runs_new
 
   cells-new:
-    cmd: uv run --frozen python scripts/score_new.py
+    cmd: uv run --frozen python scripts/score_new.py --workers 4
     deps:
       - data/runs_new
       - data/local_runs_new

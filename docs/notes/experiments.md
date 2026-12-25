@@ -45,3 +45,9 @@
   API-Bank, CLINC150+OOS and POP909-CL, and part of ChessBench. Those rows are not sent, and don't
   count toward the 95% a run must answer.
 - Fifth session, from 20:07 PST: Solar in 24 shards and the rest of Liquid.
+- Finished 23:15 PST: Liquid with 140,620 answers ($5.11) and Solar with 126,120 ($12.12, over its
+  $10.11 estimate: it counts more tokens than Jev 1.14). Solar's other 14,500 rows have more than
+  26 options.
+- Final cost: $54.26 by the runner's count (Jev 1.16 $4.07, GPT-6 Luna $14.13, Gemini $12.90,
+  Microsoft $5.93, Liquid $5.11, Solar $12.12), and $55.58 by the OpenRouter key's own usage. Both
+  are under the $58 cap.

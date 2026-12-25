@@ -7,12 +7,14 @@ alpha (0.x): any version may change scores and ranks.
 
 ### Models
 
-- The index lists 292 models (was 184). 105 joined the Decision Index board after 0.4 and have a
-  public run file that matches the board's scores (`data/raw/runs_new.csv`), and we ran three more
-  through OpenRouter: Jev 1.16, GPT-6 Luna Decisions and Gemini Decision 2. The page marks them all
-  "new". The last two aren't on the board, so they have no Full score. Questions a provider
+- The index lists 295 models (was 184). 105 joined the Decision Index board after 0.4 and have a
+  public run file that matches the board's scores (`data/raw/runs_new.csv`), and we ran six more
+  through OpenRouter: Jev 1.16, GPT-6 Luna Decisions, Gemini Decision 2, Microsoft Decision 1.1,
+  Liquid D1.3 Ultra and Solar Decide. The page marks them all
+  "new". All but Jev 1.16 are missing from the board, so they have no Full score. Questions a provider
   rejected or a model refused are left out. Gemini has 35 of the 38 benchmarks: Google's API
-  rejects Humicroedit and GPQA Diamond, and ACOS wasn't sent to it.
+  rejects Humicroedit, GPQA Diamond and ACOS. Solar Decide has 33: its API takes at most 26 options
+  per question, which rules out BANKING77, API-Bank, CLINC150+OOS, POP909-CL and ChessBench.
 - 16 of 0.4's models have left the board; they stay listed, with the details the board last had
   for them (`data/raw/left_board.csv`). The board snapshot is now revision `c6b3e4ab` (2026-12-21).
 - LP-Decision-4B is left out: its public file scores 88% on GSM8K and the board has 73%, so it
@@ -53,8 +55,8 @@ alpha (0.x): any version may change scores and ranks.
 
 - `models` gains `in_fit`, whether the model helped set the curves; `on_board`, whether the board
   still lists it; and `full_score_rank` and `rank_gap`, its rank by Full score and how many places
-  higher the index ranks it. `cells` has 11,073 rows, `index_draws` 1,470,000 and
-  `capability_draws` 1,176,000. The benchmark tables' curve columns are
+  higher the index ranks it. `cells` has 11,182 rows, `index_draws` 1,485,000 and
+  `capability_draws` 1,188,000. The benchmark tables' curve columns are
   unchanged; `n_models` and `median_brier_skill` cover the listed models.
 
 ### Code
