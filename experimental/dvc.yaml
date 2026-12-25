@@ -78,6 +78,11 @@ stages:
       - data/experimental/domain_factors/fits/testlet_holdout.nc
       - data/experimental/domain_factors/fits/bifactor_holdout.nc
       - data/experimental/domain_factors/fits/bifactor_r_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_p50_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_p25_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_pd_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_teq_holdout.nc
+      - data/experimental/domain_factors/fits/bifactor_lr_holdout.nc
       - data/experimental/domain_factors/fits/lkj_holdout.nc
       - data/experimental/domain_factors/fits/nn2p_holdout.nc
       - data/experimental/domain_factors/fits/nn3p_holdout.nc
@@ -91,7 +96,9 @@ stages:
       - data/experimental/domain_factors/compare/elpd_diffs.parquet
 
   compare-bifactor:
-    foreach: [testlet, bifactor, bifactor_r]
+    foreach:
+      [testlet, bifactor, bifactor_r, bifactor_p50, bifactor_p25, bifactor_pd, bifactor_teq,
+       bifactor_lr]
     do:
       wdir: ..
       cmd: >-

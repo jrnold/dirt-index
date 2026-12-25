@@ -16,6 +16,15 @@ domain_factors:
     testlet: {adaptation: diag, draws: 1000, tune: 2000}
     bifactor: {adaptation: diag, draws: 3000, tune: 3000}
     bifactor_r: {adaptation: low_rank, draws: 1000, tune: 2000}
+    # bifactor with tighter angle pooling (phi_s prior scale 0.5, 0.25); same sampler as bifactor.
+    bifactor_p50: {adaptation: diag, draws: 3000, tune: 3000}
+    bifactor_p25: {adaptation: diag, draws: 3000, tune: 3000}
+    # bifactor with a spread of angles per domain, or equal angles in Tools; same sampler as bifactor.
+    bifactor_pd: {adaptation: diag, draws: 3000, tune: 3000}
+    bifactor_teq: {adaptation: diag, draws: 3000, tune: 3000}
+    # bifactor itself with the low-rank mass matrix: BFCL's and When2Call's domain loading and
+    # noise tau correlate -0.8 to -0.9 in the posterior, which a diagonal mass matrix can't follow.
+    bifactor_lr: {adaptation: low_rank, draws: 3000, tune: 3000}
     lkj: {adaptation: low_rank, draws: 1000, tune: 2000}
     nn2p: {adaptation: low_rank, draws: 1000, tune: 2000}
     nn3p: {adaptation: low_rank, draws: 1000, tune: 2000}

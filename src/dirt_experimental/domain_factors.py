@@ -25,7 +25,18 @@ The models, all as model.build except for the curve (d(b) the benchmark's domain
   benchmark with its own split between general and domain capability, the angles pooled within
   domains (see build_bifactor); the testlet is its limit with equal angles in a domain.
 - bifactor_r: bifactor with correlated domain factors, u_j. ~ MVN(0, R), R ~ LKJ(4).
-  Compare these with compare-bifactor --name {testlet,bifactor,bifactor_r}.
+- bifactor_p50, bifactor_p25: bifactor with the angles pooled harder within domains, the spread
+  phi_s ~ HalfNormal(0.5) or HalfNormal(0.25) instead of HalfNormal(1). A domain factor that one
+  or two benchmarks carry (Tools in v0.4) is identified only through their product of loadings,
+  which trades off with their noise tau; pooling borrows the angle from the domain's other
+  benchmarks.
+- bifactor_pd: bifactor with a spread of angles per domain, phi_s_d ~ HalfNormal(1), so a domain
+  whose benchmarks split alike is pooled hard without the others' spread.
+- bifactor_teq: bifactor with equal angles within Tools & automation (s = 0 there), the
+  testlet's restriction in that domain only; the other domains share phi_s ~ HalfNormal(1).
+- bifactor_lr: bifactor itself, sampled with the low-rank mass matrix (params.yaml) instead of
+  the diagonal one: the same model and prior.
+  Compare these with compare-bifactor --name {testlet,bifactor,bifactor_r,bifactor_p50,...}.
 - lkj: mu_jb = sigmoid(c_b - alpha_b theta_{j,d(b)}), a capability per domain, theta_j. ~ MVN(0, R)
   with R ~ LKJ(2) and unit SDs (the prior, not standardization, sets location and scale). The
   index is a fixed weighted average of the domain capabilities (equal or official weights),
@@ -69,7 +80,22 @@ from dirt_experimental.cells import load_cells
 
 OUT = Path("data/experimental/domain_factors")
 # The models with a stage in experimental/dvc.yaml, in the order compare reports them.
-MODELS = ("one", "testlet", "bifactor", "bifactor_r", "lkj", "nn2p", "nn3p")
+MODELS = (
+    "one",
+    "testlet",
+    "bifactor",
+    "bifactor_r",
+    "bifactor_p50",
+    "bifactor_p25",
+    "bifactor_pd",
+    "bifactor_teq",
+    "bifactor_lr",
+    "lkj",
+    "nn2p",
+    "nn3p",
+)
+# The domain whose angles bifactor_teq holds equal: in v0.4 only two of its benchmarks carry it.
+EQUAL_ANGLE_DOMAIN = "Tools & automation"
 
 
 def fit_path(name: str, kind: str = "index") -> Path:
@@ -170,13 +196,22 @@ PHI_M0 = float(logit(np.arctan(0.33) / (np.pi / 2)))  # prior center: domain loa
 
 
 def build_bifactor(
-    c: pl.DataFrame, train: np.ndarray, *, correlated: bool = False, eta: float = 4.0
+    c: pl.DataFrame,
+    train: np.ndarray,
+    *,
+    correlated: bool = False,
+    eta: float = 4.0,
+    phi_s_sd: float = 1.0,
+    phi_s_by_domain: bool = False,
+    equal_angles: tuple[str, ...] = (),
 ) -> pm.Model:
     """General capability plus one specific to each domain; each benchmark splits its loading.
 
     eta_jb = r_b (cos phi_b theta_j + sin phi_b u_{j,d(b)}), so alpha_b = r_b cos phi_b loads on
     general capability and lam_b = r_b sin phi_b on the domain factor, both >= 0. The angles are
-    pooled within domains: phi_b / (pi / 2) = logistic(m_d + s z_b). With s -> 0 this is the
+    pooled within domains: phi_b / (pi / 2) = logistic(m_d + s z_b), s ~ HalfNormal(phi_s_sd),
+    one s per domain if phi_s_by_domain, and s = 0 (equal angles) in the domains named in
+    equal_angles. With s -> 0 this is the
     proportional testlet, sigma_d = tan phi_d. theta is standardized within draws, as in
     model.build. u is standardized within draws and independent, or, if correlated,
     u_j. ~ MVN(0, R) with R ~ LKJ(eta) and the prior setting location and scale (as lkj).
@@ -200,10 +235,19 @@ def build_bifactor(
         else:
             u = pm.Deterministic("u", (uz - uz.mean(0)) / uz.std(0))
         m_d = pm.Normal("phi_m", PHI_M0, 1.0, shape=D)
-        s = pm.HalfNormal("phi_s", 1.0)
+        s = pm.HalfNormal("phi_s", phi_s_sd, shape=D if phi_s_by_domain else ())
+        s_b = s[dom] if phi_s_by_domain else s * np.ones(B)
+        if equal_angles:
+            # phi_z only where angles are free: an unused phi_z sits at 0 with zero gradient, which
+            # nutpie rejects as an initial point.
+            free = np.flatnonzero([names[d] not in equal_angles for d in dom])
+            z_phi = pm.Normal("phi_z", 0.0, 1.0, shape=len(free))
+            dev = pt.set_subtensor(pt.zeros(B)[free], s_b[free] * z_phi)
+        else:
+            dev = s_b * pm.Normal("phi_z", 0.0, 1.0, shape=B)
         phi = pm.Deterministic(
             "phi_bs",
-            np.pi / 2 * pm.math.sigmoid(m_d[dom] + s * pm.Normal("phi_z", 0.0, 1.0, shape=B)),
+            np.pi / 2 * pm.math.sigmoid(m_d[dom] + dev),
         )
         r = pm.math.exp(pm.Normal("log_r_bs", 0.0, 1.5, shape=B))
         alpha = pm.Deterministic("alpha_bs", r * pt.cos(phi))
@@ -507,6 +551,14 @@ def fit(a: argparse.Namespace) -> None:
         "one": (model.build, model.start),
         "bifactor": (build_bifactor, start_bifactor),
         "bifactor_r": (lambda c, t: build_bifactor(c, t, correlated=True), start_bifactor),
+        "bifactor_p50": (lambda c, t: build_bifactor(c, t, phi_s_sd=0.5), start_bifactor),
+        "bifactor_p25": (lambda c, t: build_bifactor(c, t, phi_s_sd=0.25), start_bifactor),
+        "bifactor_pd": (lambda c, t: build_bifactor(c, t, phi_s_by_domain=True), start_bifactor),
+        "bifactor_teq": (
+            lambda c, t: build_bifactor(c, t, equal_angles=(EQUAL_ANGLE_DOMAIN,)),
+            start_bifactor,
+        ),
+        "bifactor_lr": (build_bifactor, start_bifactor),
     }[a.model]
     m = builder(c, train)
     mp = model.find_map(m, starter(c, train))
@@ -599,6 +651,12 @@ def compare(args: argparse.Namespace) -> None:  # noqa: ARG001
     pairs = [(m, "one skill") for m in by if m != "one skill"] + [
         ("bifactor", "testlet"),
         ("bifactor_r", "bifactor"),
+        ("bifactor_p50", "bifactor"),
+        ("bifactor_p25", "bifactor"),
+        ("bifactor_p25", "testlet"),
+        ("bifactor_pd", "bifactor"),
+        ("bifactor_teq", "bifactor"),
+        ("bifactor_lr", "bifactor"),
         ("lkj", "testlet"),
         ("lkj", "bifactor"),
         ("nn2p", "lkj"),
@@ -696,6 +754,14 @@ def noise(x: np.ndarray) -> dict[str, float]:
     }
 
 
+def print_phi_s(phi_s: np.ndarray, names: list[str]) -> None:
+    """The posterior median spread of angles within a domain: one, or one per domain."""
+    ps = np.median(phi_s, 0)
+    print(f"phi_s, spread of angles within a domain (logit): {np.round(ps, 3)}")
+    if np.ndim(ps):
+        print("  by domain:", dict(zip(names, np.round(ps, 3).tolist(), strict=True)))
+
+
 def compare_bifactor(args: argparse.Namespace) -> None:
     """A general-plus-domain fit (testlet, bifactor, bifactor_r) beside the one-capability fit."""
     c = load_cells()
@@ -726,7 +792,7 @@ def compare_bifactor(args: argparse.Namespace) -> None:
         print("domain share of each benchmark's systematic variance, lam^2 / (alpha^2 + lam^2):")
         print(rows.drop("benchmark_id"))
     if "phi_s" in p1:
-        print(f"phi_s, spread of angles within a domain (logit): {np.median(p1['phi_s']):.3f}")
+        print_phi_s(p1["phi_s"], names)
     rows.write_parquet(compare_path(f"{args.name}_loadings.parquet"), compression="zstd")
 
     rk = lambda x: np.argsort(np.argsort(-x))  # noqa: E731
@@ -872,6 +938,11 @@ def main() -> None:
             "testlet",
             "bifactor",
             "bifactor_r",
+            "bifactor_p50",
+            "bifactor_p25",
+            "bifactor_pd",
+            "bifactor_teq",
+            "bifactor_lr",
             "lkj",
             "lkj2",
             "nn2",
@@ -889,7 +960,20 @@ def main() -> None:
     g.add_argument("--name", default="lkj", choices=("lkj", "lkj2"))
     g.set_defaults(func=compare_lkj)
     g = sub.add_parser("compare-bifactor")
-    g.add_argument("--name", default="bifactor", choices=("testlet", "bifactor", "bifactor_r"))
+    g.add_argument(
+        "--name",
+        default="bifactor",
+        choices=(
+            "testlet",
+            "bifactor",
+            "bifactor_r",
+            "bifactor_p50",
+            "bifactor_p25",
+            "bifactor_pd",
+            "bifactor_teq",
+            "bifactor_lr",
+        ),
+    )
     g.set_defaults(func=compare_bifactor)
     g = sub.add_parser("compare-nn2")
     g.add_argument("--name", default="nn2p", choices=("nn2", "nn2o", "nn2p", "nn3p"))
