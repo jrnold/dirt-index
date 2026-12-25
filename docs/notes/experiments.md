@@ -37,3 +37,11 @@
   400 have an empty state, so Gemini keeps a score there.
 - Estimate for the rest: Microsoft $6.03 and Liquid $5.31 in all, so about $1.76 more. Solar
   ($10.11) now fits under the $58 cap too.
+- Fourth session, 19:52 to 20:03 PST, after $20 of credit was added: Microsoft finished with 140,617
+  answers ($5.93; three rows too large). Gemini was sent ACOS: all 120 requests were rejected (HTTP
+  400), so the first filter was right about `#` in question names, and Gemini has no ACOS score.
+  That failure stopped the other models too; a failed model no longer does.
+- Solar's API takes at most 26 options per question (HTTP 422). That leaves out all of BANKING77,
+  API-Bank, CLINC150+OOS and POP909-CL, and part of ChessBench. Those rows are not sent, and don't
+  count toward the 95% a run must answer.
+- Fifth session, from 20:07 PST: Solar in 24 shards and the rest of Liquid.

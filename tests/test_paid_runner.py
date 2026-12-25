@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import sys
 from pathlib import Path
@@ -54,10 +55,47 @@ def test_a_refused_answer_is_final_and_too_many_block_the_merge(
     assert (run.open_rows(), run.complete()) == (0, False)
 
 
-def test_google_rejects_empty_text_and_long_names_only() -> None:
+def test_google_rejects_empty_text_and_odd_names_only() -> None:
     ok, long = {"answer": {}}, {"a" * 65: {}}
     assert runner.rejected("google/gemini-decision-2", {"state": "", "questions": ok})
     assert runner.rejected("google/gemini-decision-2", {"state": "x", "questions": long})
     assert not runner.rejected("google/gemini-decision-2", {"state": {}, "questions": ok})
-    assert not runner.rejected("google/gemini-decision-2", {"state": "x", "questions": {"A#B": {}}})
+    assert runner.rejected("google/gemini-decision-2", {"state": "x", "questions": {"A#B": {}}})
     assert not runner.rejected("typesafe/jev-1.16", {"state": "", "questions": long})
+
+
+def test_solar_takes_at_most_26_options() -> None:
+    def asks(n: int) -> dict[str, object]:
+        return {"state": "x", "questions": {"q1": {"criteria": {str(i): "" for i in range(n)}}}}
+
+    assert runner.rejected("upstage/solar-decide", asks(27))
+    assert not runner.rejected("upstage/solar-decide", asks(26))
+    assert not runner.rejected("typesafe/jev-1.16", asks(151))
+
+
+@pytest.mark.parametrize("shards", [2, 8, 24])
+def test_every_open_row_goes_to_exactly_one_shard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shards: int
+) -> None:
+    monkeypatch.setattr(runner, "ROWS", 80)
+    monkeypatch.setattr(runner.subprocess, "Popen", lambda *_, **__: None)
+    base = []
+    for k in range(runner.N_BASE):
+        base.append(tmp_path / f"shard{k}.jsonl.gz")
+        with gzip.open(base[k], "wt") as f:
+            for i in range(10):
+                n = 27 if i == 9 else 2
+                asked = {"q1": {"criteria": {str(j): "" for j in range(n)}}}
+                r = {"state": "x", "questions": asked, "_evaluation": {"run_id": str(10 * k + i)}}
+                f.write(json.dumps(r) + "\n")
+    run = runner.Run("solardecide", tmp_path, shards, {})
+    f = tmp_path / "run-solardecide/s1/results.jsonl"
+    f.parent.mkdir(parents=True)
+    f.write_text(row(0) + row(11))  # answered under any sharding
+    run.start(tmp_path, base, "")
+    sent = []
+    for s in range(shards):
+        with gzip.open(tmp_path / f"solardecide-rows{s}.jsonl.gz", "rt") as g:
+            sent += [int(json.loads(x)["_evaluation"]["run_id"]) for x in g]
+    assert sorted(sent) == [i for i in range(80) if i % 10 != 9 and i not in (0, 11)]
+    assert (len(run.rejected), run.open_rows()) == (8, 70)

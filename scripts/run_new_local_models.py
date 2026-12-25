@@ -23,6 +23,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.request
@@ -55,18 +56,26 @@ REFUSED = ("401 Unauthorized", "402 Payment", "403 Forbidden")
 # model's refusal looks like, or a request the provider rejects.
 FINAL = ("Type mismatch", "400 Bad Request", "413 Payload Too Large")
 MAX_REFUSED = 100  # refusals in one session before everything stops
-MAX_FAILED = 0.05  # share of rows that may end without an answer in a merged run
+MAX_FAILED = 0.05  # share of the rows a provider can take that may end without an answer
+MAX_OPTIONS = {"upstage/solar-decide": 26}  # most options per question, from its API's error
+SHARDS = {"solardecide": 24}  # slow to answer, and the kit sends one request at a time per shard
 
 
 def rejected(model: str, row: dict[str, Any]) -> bool:
     """Whether the provider can't take a row as the suite has it.
 
     Google's API needs a state that isn't "" (all of Humicroedit and GPQA Diamond and part of
-    iSarcasmEval have none) and question names of at most 64 characters. Rows are never altered to
-    fit, only left out. Only what the API was seen to reject belongs here.
+    iSarcasmEval have none) and question names of 1 to 64 plain characters (ACOS's contain "#").
+    Rows are never altered to fit, only left out. Only what the API was seen to reject belongs here.
     """
+    most = MAX_OPTIONS.get(model)
+    if most is not None and any(
+        len(q.get("criteria") or {}) > most for q in row["questions"].values()
+    ):
+        return True
     return model.startswith("google/") and (
-        str(row["state"]) == "" or any(len(k) > 64 for k in row["questions"])
+        str(row["state"]) == ""
+        or not all(re.fullmatch(r"[\w-]{1,64}", k) for k in row["questions"])
     )
 
 
@@ -171,6 +180,7 @@ class Run:
         self.meters = [Meter(self.dir / f"s{s}" / "results.jsonl") for s in range(shards)]
         self.procs: list[subprocess.Popen[bytes]] = []
         self.passes = 0
+        self.rejected: set[str] = set()  # rows the provider can't take, found on starting
 
     def spent(self) -> float:
         """Dollars so far, from reported tokens."""
@@ -179,26 +189,31 @@ class Run:
 
     def answered(self) -> int:
         """Rows with a final status."""
-        return sum(len(m.done) for m in self.meters)
+        return len(self.done())
+
+    def done(self) -> set[str]:
+        """The rows answered, in any shard."""
+        return {i for m in self.meters for i in m.done}
 
     def open_rows(self) -> int:
         """Rows without an answer or a failure that would only repeat."""
-        return ROWS - sum(len(m.done | m.final) for m in self.meters)
+        return ROWS - len(self.done().union(self.rejected, *(m.final for m in self.meters)))
 
     def refused(self) -> int:
         """Requests the API turned away for the key or its credit."""
         return sum(m.refused for m in self.meters)
 
     def complete(self) -> bool:
-        """Whether no row is open and nearly all were answered."""
-        return self.open_rows() == 0 and self.answered() >= (1 - MAX_FAILED) * ROWS
+        """Whether no row is open and nearly all the provider can take were answered."""
+        takes = ROWS - len(self.rejected)
+        return self.open_rows() == 0 and self.answered() >= (1 - MAX_FAILED) * takes
 
     def worst_left(self) -> float:
         """Worst-case dollars still to spend: the rows left, at Jev 1.14's tokens for each.
 
         Scaled by this model's own tokens on the rows it has done, once those are a tenth.
         """
-        done = set().union(*(m.done for m in self.meters))
+        done = self.done()
         tokens, cost = sum(m.tokens for m in self.meters), sum(m.cost for m in self.meters)
         ahead = sum(t for r, t in self.per_row.items() if r not in done)
         behind = sum(self.per_row.values()) - ahead
@@ -210,22 +225,28 @@ class Run:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.passes += 1
         self.procs = []
-        for s in range(self.n):
-            rows, m = self.work / f"{self.name}-rows{s}.jsonl.gz", self.meters[s]
+        for m in self.meters:
             m.read()
-            # Only the rows still open: the kit gives up when the first five it tries fail, which
-            # is what happens when it starts with a model's refusals.
-            settled, left = m.done | m.final, 0
+        # Only the rows still open: the kit gives up when the first five it tries fail, which is
+        # what happens when it starts with a model's refusals.
+        settled = self.done().union(*(m.final for m in self.meters))
+        # A shard takes whole base files, or with more shards than files, an equal part of one.
+        parts = max(1, self.n // N_BASE)
+        for s in range(self.n):
+            rows = self.work / f"{self.name}-rows{s}.jsonl.gz"
+            left = 0
             part = rows.with_name(rows.name + ".part")
             with gzip.open(part, "wt", compresslevel=1) as o:
-                for k in range(s, N_BASE, self.n):
+                for k in range(s % N_BASE, N_BASE, self.n):
                     with gzip.open(base[k], "rt") as f:
-                        for line in f:
+                        for at, line in enumerate(f):
+                            if at % parts != s // N_BASE:
+                                continue
                             row = json.loads(line)
                             if (i := row["_evaluation"]["run_id"]) in settled:
                                 continue
                             if rejected(self.model, row):
-                                m.final.add(i)
+                                self.rejected.add(i)
                                 continue
                             o.write(line)
                             left += 1
@@ -261,20 +282,19 @@ class Run:
 
 def drive(
     runs: list[Run], budget: float, *, at_once: int, kit: Path, base: list[Path], tok: str
-) -> None:
-    """Run the models in order, at most at_once together, inside the budget."""
+) -> list[str]:
+    """Run the models in order, at most at_once together, inside the budget; name the failures."""
     for r in runs:
         r.spent()
-    # A merged run goes again only for rows still open, such as ones once left out by mistake.
-    merged = {r.name for r in runs if (OUT / r.name / "results.jsonl.gz").exists()}
-    todo, going = [r for r in runs if r.name not in merged or r.open_rows()], []
+    todo, going = [r for r in runs if not (OUT / r.name / "results.jsonl.gz").exists()], []
+    failed: list[str] = []
     shown, before = 0.0, sum(r.refused() for r in runs)
     try:
         while todo or going:
             spent = sum(r.spent() for r in runs)
             if spent >= budget:
                 print(f"budget reached: ${spent:.2f}; stopping every shard", flush=True)
-                return
+                return failed
             if sum(r.refused() for r in runs) - before > MAX_REFUSED:
                 raise SystemExit(f"the API is refusing requests; key has {key_left(tok)} left")
             for r in [r for r in going if not r.running()]:
@@ -283,7 +303,9 @@ def drive(
                     continue
                 going.remove(r)
                 if not r.complete():
-                    raise SystemExit(f"{r.name}: stopped at {r.answered():,} answers, not merged")
+                    failed.append(f"{r.name}: stopped at {r.answered():,} answers, not merged")
+                    print(failed[-1], flush=True)
+                    continue
                 ok = merge(r.dir, persistent(OUT / r.name / "results.jsonl.gz"))
                 print(f"{r.name}: done, {ok:,} ok rows, ${r.spent():.2f}", flush=True)
             while todo and len(going) < at_once:
@@ -304,6 +326,7 @@ def drive(
     finally:
         for r in going:
             r.stop()
+    return failed
 
 
 def main() -> None:
@@ -321,7 +344,7 @@ def main() -> None:
     check_prices(a.models)
     work = persistent(a.work)
     per_row = row_tokens(work)
-    runs = [Run(n, work, a.shards, per_row) for n in a.models]
+    runs = [Run(n, work, SHARDS.get(n, a.shards), per_row) for n in a.models]
     if a.plan:
         total = 0.0
         for r in runs:
@@ -352,7 +375,8 @@ def main() -> None:
                 p.wait()
             print(f"{r.name}: {r.spent():.5f} dollars, {r.answered()} answered")
         return
-    drive(runs, a.budget, at_once=a.at_once, kit=a.kit, base=base, tok=tok)
+    if failed := drive(runs, a.budget, at_once=a.at_once, kit=a.kit, base=base, tok=tok):
+        raise SystemExit("; ".join(failed))
 
 
 if __name__ == "__main__":
