@@ -6,8 +6,8 @@ stages:
     deps:
     - path: uv.lock
       hash: md5
-      md5: faac9d7b944725ca92ca007f2f091c7b
-      size: 375538
+      md5: 4322bce4f33f013e776a137177eeba55
+      size: 374265
     outs:
     - path: experimental/requirements.lock
       hash: md5
